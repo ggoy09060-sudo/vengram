@@ -66,7 +66,10 @@ swift_library(
     module_name = "TelegramUI",
     srcs = glob([
         "Sources/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: Vengram core, hook points, menu and feature modules
+        "//Vengram/VGHooks:TelegramUIHookSources",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
@@ -82,6 +85,16 @@ swift_library(
         "//conditions:default": [],
     }),
     deps = [
+        # VENGRAM: Vengram core, hook points, menu and feature modules
+        "//Vengram/VGCore:VGCore",
+        "//Vengram/VGHooks:VGHooks",
+        "//Vengram/VGSettingsUI:VGSettingsUI",
+        "//Vengram/Features:VGFeatures",
+        # VENGRAM: imported directly by upstream files the features own (W2-3, W2-4)
+        "//Vengram/Features/Shared:VGFeaturesShared",
+        "//Vengram/Features/Appearance:VGAppearanceSettings",
+        # VENGRAM: Swiftgram-parity points imported by OpenUrl and the link menu (W5-SG)
+        "//Vengram/Features/Extras:VGExtrasHooks",
         "//submodules/CrashReporting:CrashReporting",
         "//third-party/recaptcha:RecaptchaEnterprise",
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",

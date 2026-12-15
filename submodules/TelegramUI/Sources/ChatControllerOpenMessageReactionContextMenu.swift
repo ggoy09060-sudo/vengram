@@ -368,6 +368,7 @@ extension ChatControllerImpl {
                 }
                 items.context = self.context
                 items.previewReaction = reactionFile
+                vgAppendReactionMenuActions(&items, context: self.context, reaction: value, dismiss: { dismissController?({}) }) // VENGRAM: features' actions on a reaction, e.g. «Добавить в мой набор» (VGReactionMenuHooks)
                 
                 self.canReadHistory.set(false)
                 

@@ -18,6 +18,7 @@ import TelegramVoip
 import MetalEngine
 import DeviceAccess
 import LibYuvBinding
+import VGCallsMediaHooks // VENGRAM: Vengram call overlay (VGCallsMediaHooks.screenOverlay)
 import TelegramUIPreferences
 
 final class CallControllerNodeV2: ViewControllerTracingNode, CallControllerNodeProtocol, ASGestureRecognizerDelegate {
@@ -96,6 +97,8 @@ final class CallControllerNodeV2: ViewControllerTracingNode, CallControllerNodeP
     private var panGestureState: PanGestureState?
     private var notifyDismissedInteractivelyOnPanGestureApply: Bool = false
     
+    private var vgOverlay: VGCallScreenOverlay? // VENGRAM: soundboard, stats, recording indicator, masks column
+    
     private var signalQualityTimer: Foundation.Timer?
 
     // Debug Settings ▸ "Call video debug controls".
@@ -125,6 +128,10 @@ final class CallControllerNodeV2: ViewControllerTracingNode, CallControllerNodeP
         
         self.view.addSubview(self.containerView)
         self.containerView.addSubview(self.callScreen)
+        
+        // VENGRAM: Vengram call overlay above the call screen (VGCallsMediaHooks.screenOverlay)
+        self.vgOverlay = VGCallsMediaHooks.makeScreenOverlay(VGCallScreen(context: call.context, call: call, groupCall: nil, audioDevice: (call as? PresentationCallImpl)?.sharedAudioContext?.audioDevice, present: { [weak self] controller in self?.present?(controller) }))
+        if let vgOverlay = self.vgOverlay { self.containerView.addSubview(vgOverlay.view) }
         
         // UIKit posts orientation changes only while someone generates them; the camera capturer
         // does so only while the local camera is on, and the remote video must follow the phone
@@ -336,6 +343,7 @@ final class CallControllerNodeV2: ViewControllerTracingNode, CallControllerNodeP
         self.audioOutputCheckTimer?.invalidate()
         self.signalQualityTimer?.invalidate()
         self.applicationInForegroundDisposable?.dispose()
+        self.vgOverlay?.screenWillClose() // VENGRAM: see vgOverlay
         self.videoDebugStatsDisposable?.dispose()
     }
 
@@ -994,6 +1002,13 @@ self.callScreen.update(
                 state: callScreenState,
                 transition: ComponentTransition(transition)
             )
+        }
+        // VENGRAM: see vgOverlay
+        if let vgOverlay = self.vgOverlay {
+            var vgIsTerminated = false
+            if let lifecycleState = self.callScreenState?.lifecycleState, case .terminated = lifecycleState { vgIsTerminated = true }
+            transition.updateFrame(view: vgOverlay.view, frame: CGRect(origin: CGPoint(), size: layout.size))
+            vgOverlay.update(size: layout.size, insets: layout.insets(options: [.statusBar]), state: VGCallScreenState(hasLocalVideo: self.callScreenState?.localVideo != nil, signalQuality: self.smoothSignalQuality.flatMap { Int(round($0)) }, activeSince: self.callStartTimestamp, isTerminated: vgIsTerminated), transition: transition)
         }
     }
 }

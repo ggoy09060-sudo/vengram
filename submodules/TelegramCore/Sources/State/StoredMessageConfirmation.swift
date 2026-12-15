@@ -2,6 +2,7 @@ import Foundation
 import Postbox
 import SwiftSignalKit
 internal import TelegramApi
+import VGCore // VENGRAM: hook points (VGHookPoint.isEmpty)
 import MtProtoKit
 
 /// What the server said about stored Cloud messages a regular-chat history fill did not get back, which it
@@ -318,7 +319,10 @@ func applyStoredMessageConfirmation(transaction: Transaction, accountPeerId: Pee
         return message.stableVersion == version
     }
 
-    let missingIds = confirmation.missing.sorted().filter(isUnchanged)
+    var missingIds = confirmation.missing.sorted().filter(isUnchanged)
+    // VENGRAM: features may keep what the confirmation found deleted on the server (VGUpdateHooks.messagesWillBeDeleted,
+    // `.historyValidation`); a kept one stays stored and the fill closes its hole over it (Holes.swift)
+    if !VGUpdateHooks.messagesWillBeDeleted.isEmpty { missingIds = vgMessageIdsToDelete(missingIds, source: .historyValidation, transaction: transaction, accountPeerId: accountPeerId) }
     var refreshed: [StoreMessage] = []
     for message in confirmation.existing {
         if case let .Id(id) = message.id, isUnchanged(id) {

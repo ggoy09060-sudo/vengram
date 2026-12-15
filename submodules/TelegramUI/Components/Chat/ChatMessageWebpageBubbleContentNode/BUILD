@@ -29,6 +29,8 @@ swift_library(
         "//submodules/TelegramUI/Components/Chat/ChatMessageAttachedContentNode",
         "//submodules/TelegramUI/Components/Chat/ChatHistoryEntry",
         "//submodules/TelegramUI/Components/ChatControllerInteraction",
+        # VENGRAM: Swiftgram-parity settings (W5-SG)
+        "//Vengram/Features/Shared:VGFeaturesShared",
     ],
     visibility = [
         "//visibility:public",

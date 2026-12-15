@@ -10,6 +10,8 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = [
+        # VENGRAM: Vengram (W2-3)
+        "//Vengram/VGHooks:VGHooks",
         "//submodules/ShimmerEffect",
         "//submodules/AsyncDisplayKit",
         "//submodules/SSignalKit/SwiftSignalKit",

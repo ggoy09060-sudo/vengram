@@ -5,11 +5,20 @@ swift_library(
     module_name = "ShareExtensionContext",
     srcs = glob([
         "Sources/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: Vengram core and the shared part of the features
+        "//Vengram/VGHooks:ShareExtensionHookSources",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
     deps = [
+        # VENGRAM: Vengram core and the shared part of the features
+        "//Vengram/VGCore:VGCore",
+        "//Vengram/Features/Shared:VGFeaturesShared",
+        # VENGRAM: outgoing photo size, quality and watermark (VGShareExtensionPhotos.swift)
+        "//submodules/ImageCompression:ImageCompression",
+        "//Vengram/Features/CameraMasks:VGCameraPipeline",
         "//submodules/AsyncDisplayKit",
         "//submodules/Display",
         "//submodules/TelegramCore",

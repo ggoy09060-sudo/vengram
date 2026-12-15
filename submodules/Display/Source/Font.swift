@@ -161,6 +161,8 @@ public struct Font {
     
     public static func with(size: CGFloat, design: Design = .regular, weight: Weight = .regular, width: Width = .standard, traits: Traits = []) -> UIFont {
         let key = "\(size)_\(design.key)_\(weight.key)_\(width.key)_\(traits.rawValue)"
+        // VENGRAM: custom font family (VGFontHooks.font); nil = upstream font
+        if let font = VGFontHooks.substitute(VGFontRequest(kind: .composed, size: size, design: design, weight: weight, traits: traits)) { return font }
         
         if let cachedFont = self.cache.get(key) {
             return cachedFont
@@ -289,18 +291,26 @@ public struct Font {
     }
     
     public static func regular(_ size: CGFloat) -> UIFont {
+        // VENGRAM: custom font family (VGFontHooks.font)
+        if let font = VGFontHooks.substitute(VGFontRequest(kind: .regular, size: size)) { return font }
         return UIFont.systemFont(ofSize: size)
     }
     
     public static func medium(_ size: CGFloat) -> UIFont {
+        // VENGRAM: custom font family (VGFontHooks.font)
+        if let font = VGFontHooks.substitute(VGFontRequest(kind: .medium, size: size)) { return font }
         return UIFont.systemFont(ofSize: size, weight: UIFont.Weight.medium)
     }
     
     public static func semibold(_ size: CGFloat) -> UIFont {
+        // VENGRAM: custom font family (VGFontHooks.font)
+        if let font = VGFontHooks.substitute(VGFontRequest(kind: .semibold, size: size)) { return font }
         return UIFont.systemFont(ofSize: size, weight: UIFont.Weight.semibold)
     }
     
     public static func bold(_ size: CGFloat) -> UIFont {
+        // VENGRAM: custom font family (VGFontHooks.font)
+        if let font = VGFontHooks.substitute(VGFontRequest(kind: .bold, size: size)) { return font }
         if #available(iOS 8.2, *) {
             return UIFont.boldSystemFont(ofSize: size)
         } else {
@@ -313,10 +323,14 @@ public struct Font {
     }
     
     public static func light(_ size: CGFloat) -> UIFont {
+        // VENGRAM: custom font family (VGFontHooks.font)
+        if let font = VGFontHooks.substitute(VGFontRequest(kind: .light, size: size)) { return font }
         return UIFont.systemFont(ofSize: size, weight: UIFont.Weight.light)
     }
     
     public static func semiboldItalic(_ size: CGFloat) -> UIFont {
+        // VENGRAM: custom font family (VGFontHooks.font)
+        if let font = VGFontHooks.substitute(VGFontRequest(kind: .semiboldItalic, size: size)) { return font }
         if let descriptor = UIFont.systemFont(ofSize: size).fontDescriptor.withSymbolicTraits([.traitBold, .traitItalic]) {
             return UIFont(descriptor: descriptor, size: size)
         } else {
@@ -325,6 +339,8 @@ public struct Font {
     }
     
     public static func mediumItalic(_ size: CGFloat) -> UIFont {
+        // VENGRAM: custom font family (VGFontHooks.font)
+        if let font = VGFontHooks.substitute(VGFontRequest(kind: .mediumItalic, size: size)) { return font }
         if let descriptor = UIFont.systemFont(ofSize: size, weight: .medium).fontDescriptor.withSymbolicTraits([.traitItalic]) {
             return UIFont(descriptor: descriptor, size: size)
         } else {
@@ -349,6 +365,8 @@ public struct Font {
     }
     
     public static func italic(_ size: CGFloat) -> UIFont {
+        // VENGRAM: custom font family (VGFontHooks.font)
+        if let font = VGFontHooks.substitute(VGFontRequest(kind: .italic, size: size)) { return font }
         return UIFont.italicSystemFont(ofSize: size)
     }
 }

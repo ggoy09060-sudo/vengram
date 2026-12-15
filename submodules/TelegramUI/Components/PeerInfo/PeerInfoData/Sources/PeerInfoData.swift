@@ -16,6 +16,7 @@ import PhotoResources
 import PeerInfoPaneNode
 import WebUI
 import WalletContext
+import VGFeaturesShared // VENGRAM: Swiftgram-parity settings (W5-SG)
 
 public enum PeerInfoUpdatingAvatar {
     case none
@@ -1041,6 +1042,7 @@ public func peerInfoScreenSettingsData(context: AccountContext, peerId: EnginePe
         if let appConfiguration, let data = appConfiguration.data, let enableQR = data["qr_login_camera"] as? Bool, enableQR {
             enableQRLogin = true
         }
+        if VGExtrasPolicy.alwaysShowsQRLogin { enableQRLogin = true } // VENGRAM: «Добавить устройство» in Settings too, like the «Устройства» screen (VGExtrasPolicy)
         
         var suggestPasswordSetup = false
         if suggestions.contains(.setupPassword), let hasPassword, !hasPassword {
@@ -1596,7 +1598,7 @@ public func peerInfoScreenData(
             let forcedLinkedCommunityId = Atomic<EnginePeer.Id?>(value: nil)
             
             return combineLatest(
-                context.account.viewTracker.peerView(peerId, updateData: true),
+                vgRepublishOnLocalGiftsChange(context.account.viewTracker.peerView(peerId, updateData: true), account: context.account, peerId: peerId), // VENGRAM: the «Gifts» tab follows local-only gifts at once (VGGiftHooks.invalidate)
                 peerInfoAvailableMediaPanes(context: context, peerId: peerId, chatLocation: chatLocation, isMyProfile: isMyProfile, chatLocationContextHolder: chatLocationContextHolder, sharedMediaFromForumTopic: sharedMediaFromForumTopic),
                 context.engine.data.subscribe(TelegramEngine.EngineData.Item.NotificationSettings.Global()),
                 secretChatKeyFingerprint,
@@ -1625,7 +1627,7 @@ public func peerInfoScreenData(
                 if isMyProfile {
                     availablePanes?.insert(.stories, at: 0)
                     if availablePanes != nil, profileGiftsContext != nil, let cachedData = peerView.cachedData as? CachedUserData {
-                        if let starGiftsCount = cachedData.starGiftsCount, starGiftsCount > 0 {
+                        if (cachedData.starGiftsCount ?? 0) > 0 || vgProfileHasLocalGifts(account: context.account, peerId: peerId) { // VENGRAM: local-only gifts show the tab too (VGGiftHooks.hasLocalGifts)
                             availablePanes?.insert(.gifts, at: 1)
                         }
                     }
@@ -2515,7 +2517,7 @@ public func peerInfoIsCopyProtected(data: PeerInfoScreenData, sharedMediaFromFor
     }
     var isCopyProtected = false
     if let cachedUserData = data.cachedData as? CachedUserData, cachedUserData.flags.contains(.copyProtectionEnabled) || cachedUserData.flags.contains(.myCopyProtectionEnabled) {
-        isCopyProtected = true
+        isCopyProtected = data.peer.flatMap { VGRestrictionHooks.peerCopyProtectionApplies(true, peerId: $0.id) } ?? true // VENGRAM: features may lift a private chat's protection (VGRestrictionHooks.copyProtection)
     } else if let peer = data.peer, peer.isCopyProtectionEnabled {
         isCopyProtected = true
     }
@@ -2792,7 +2794,7 @@ public func peerInfoHeaderButtons(peer: EnginePeer?, cachedData: EngineCachedPee
                 result.append(.message)
             }
             result.append(.mute)
-            if case let .broadcast(info) = channel.info, info.flags.contains(.hasMonoforum), !channel.hasPermission(.manageDirect) {
+            if case let .broadcast(info) = channel.info, info.flags.contains(.hasMonoforum), !channel.hasPermission(.manageDirect), !(hasDiscussion && VGExtrasPolicy.showsDiscussionWithDirectMessages) { // VENGRAM: «Обсуждение» next to «Сообщение» (VGExtrasPolicy.showsDiscussionWithDirectMessages)
             } else if hasDiscussion {
                 result.append(.discussion)
             }

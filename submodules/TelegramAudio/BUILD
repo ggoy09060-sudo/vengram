@@ -7,12 +7,17 @@ swift_library(
     module_name = "TelegramAudio",
     srcs = glob([
         "Sources/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: built-in microphone policy of the voice zone (W3-1)
+        "//Vengram/Features/Voice:TelegramAudioPoints",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
     deps = [
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
+        # VENGRAM: hook point container (VGHookPoint)
+        "//Vengram/VGCore:VGCore",
     ],
     visibility = [
         "//visibility:public",

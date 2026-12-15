@@ -690,6 +690,7 @@ private enum DebugControllerSection: Int32 {
     case accounts
     case resetApp
     case sticker
+    case vengram // VENGRAM: «Новые сообщения (GG)», its own block above EXPERIMENTS
     case experiments
     case translation
     case videoExperiments2
@@ -808,6 +809,8 @@ private enum DebugControllerEntry: ItemListNodeEntry {
     case versionInfo(PresentationTheme)
     case collectCpuProfile
     case sendProfileLogs
+    case vgNewMessages(Bool) // VENGRAM: «Новые сообщения (GG)»
+    case vgNewMessagesInfo // GHOST
 
     var section: ItemListSectionId {
         switch self {
@@ -841,6 +844,8 @@ private enum DebugControllerEntry: ItemListNodeEntry {
             return DebugControllerSection.info.rawValue
         case .collectCpuProfile, .sendProfileLogs:
             return DebugControllerSection.profiling.rawValue
+        case .vgNewMessages, .vgNewMessagesInfo: // GHOST
+            return DebugControllerSection.vengram.rawValue
         }
     }
 
@@ -1095,6 +1100,10 @@ private enum DebugControllerEntry: ItemListNodeEntry {
             return 111
         case .sendProfileLogs:
             return 112
+        case .vgNewMessages: // VENGRAM: ids past Telegram's, in a section of their own
+            return 1000
+        case .vgNewMessagesInfo: // GHOST
+            return 1001
         }
     }
 
@@ -2424,6 +2433,27 @@ private enum DebugControllerEntry: ItemListNodeEntry {
                     }
                 })
             })
+        // VENGRAM: «Новые сообщения (GG)»: one switch for the CoreList chat backend and the bubble-free mode. On: CoreList
+        // (chats opened afterwards), bubbles off, Appearance ▸ Bubble Mode and Text Size ▸ New York offered (see
+        // `vgNewMessages`). Off: all three back as Telegram has them.
+        case let .vgNewMessages(value):
+            return ItemListSwitchItem(presentationData: presentationData, systemStyle: .glass, title: "Новые сообщения (GG)", value: value, sectionId: self.section, style: .blocks, updated: { value in
+                let _ = arguments.sharedContext.accountManager.transaction ({ transaction in
+                    transaction.updateSharedData(ApplicationSpecificSharedDataKeys.experimentalUISettings, { settings in
+                        var settings = settings?.get(ExperimentalUISettings.self) ?? ExperimentalUISettings.defaultSettings
+                        settings.coreListChatBackend = value
+                        settings.vgNewMessages = value
+                        return EnginePreferencesEntry(settings)
+                    })
+                }).start()
+                let _ = updatePresentationThemeSettingsInteractively(accountManager: arguments.sharedContext.accountManager, { current in
+                    var current = current
+                    current.chatBubbleSettings.bubbleMode = !value
+                    return current
+                }).start()
+            })
+        case .vgNewMessagesInfo:
+            return ItemListTextItem(presentationData: presentationData, text: .plain("Новый движок списка сообщений и режим без пузырей. Действует на чаты, открытые после включения. В «Оформлении» появится переключатель «Режим пузырей»."), sectionId: self.section)
         case .sendProfileLogs:
             return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, title: "Send Profile Logs", label: "", sectionId: self.section, style: .blocks, action: {
                 let logsPath = arguments.sharedContext.basePath + "/logs/profile-logs"
@@ -2561,6 +2591,11 @@ private func debugControllerEntries(context: AccountContext?, sharedContext: Sha
         entries.append(.resetWebViewCache(presentationData.theme))
     }
 
+    if isMainApp {
+        // VENGRAM: «Новые сообщения (GG)», appended here because its section sorts right before EXPERIMENTS
+        entries.append(.vgNewMessages(experimentalSettings.vgNewMessages && experimentalSettings.coreListChatBackend))
+        entries.append(.vgNewMessagesInfo)
+    }
     entries.append(.experimentsHeader(presentationData.theme))
     if isMainApp {
         entries.append(.keepChatNavigationStack(presentationData.theme, experimentalSettings.keepChatNavigationStack))

@@ -145,6 +145,11 @@ swift_library(
         "//submodules/TelegramUI/Components/AlertComponent/AlertHeaderComponent",
         "//submodules/TelegramUI/Components/AvatarComponent",
         "//submodules/TelegramUI/Components/GlassControls",
+        # VENGRAM: extension points of Vengram call features (W3-3)
+        "//Vengram/Features/CallsMedia/Hooks:VGCallsMediaHooks",
+        "//Vengram/Features/CallsMedia/CallAudio:VGCallAudio",
+        # VENGRAM: call camera points of Vengram (virtual camera capturer, W3-2)
+        "//Vengram/Features/CameraMasks:VGCallCameraHooks",
     ],
     visibility = [
         "//visibility:public",

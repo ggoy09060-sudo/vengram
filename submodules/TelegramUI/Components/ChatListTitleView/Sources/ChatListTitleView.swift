@@ -82,7 +82,7 @@ public final class ChatListTitleView: UIView, NavigationBarTitleView, Navigation
         self._title = title
         
         if self._title != oldValue {
-            self.titleNode.attributedText = NSAttributedString(string: self.title.text, font: titleFont, textColor: self.theme.rootController.navigationBar.primaryTextColor)
+            self.titleNode.attributedText = NSAttributedString(string: vgChatListTitleText(self.title), font: titleFont, textColor: self.theme.rootController.navigationBar.primaryTextColor) // VENGRAM: connection text can be hidden (VGChatListTitleHooks)
             self.buttonView.accessibilityLabel = self.title.text
             self.activityIndicator.isHidden = !self.title.activity
            
@@ -215,7 +215,7 @@ public final class ChatListTitleView: UIView, NavigationBarTitleView, Navigation
     public var theme: PresentationTheme {
         didSet {
             if self.theme !== oldValue {
-                self.titleNode.attributedText = NSAttributedString(string: self.title.text, font: titleFont, textColor: self.theme.rootController.navigationBar.primaryTextColor)
+                self.titleNode.attributedText = NSAttributedString(string: vgChatListTitleText(self.title), font: titleFont, textColor: self.theme.rootController.navigationBar.primaryTextColor) // VENGRAM: connection text can be hidden (VGChatListTitleHooks)
                 
                 self.lockView.updateTheme(self.theme)
                 

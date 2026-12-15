@@ -858,6 +858,9 @@ private final class LimitSheetContent: CombinedComponent {
             let isPremiumDisabled: Bool
             if case .storiesChannelBoost = subject {
                 isPremiumDisabled = false
+            } else if case .accounts = subject, !VGLimitHooks.premiumRaisesAccountLimit {
+                // VENGRAM: Premium adds no accounts over the account limit (VGLimitHooks.accountLimit): "limit reached" with OK, no Premium offer
+                isPremiumDisabled = true
             } else {
                 isPremiumDisabled = premiumConfiguration.isPremiumDisabled
             }
@@ -1068,8 +1071,9 @@ private final class LimitSheetContent: CombinedComponent {
                     string = strings.Premium_MaxFileSizeNoPremiumText(dataSizeString(premiumLimit, formatting: DataSizeStringFormatting(strings: environment.strings, decimalSeparator: environment.dateTimeFormat.decimalSeparator))).string
                 }
             case .accounts:
-                let limit = 3
-                let premiumLimit = limit + 1
+                // VENGRAM: both limits go through VGLimitHooks.accountLimit (empty point = 3 and 4)
+                let limit = VGLimitHooks.maximumNumberOfAccounts(isPremium: false)
+                let premiumLimit = VGLimitHooks.maximumNumberOfAccounts(isPremium: true)
                 iconName = "Premium/Account"
                 badgeText = "\(component.count)"
                 string = component.count >= premiumLimit ? strings.Premium_MaxAccountsFinalText("\(premiumLimit)").string : strings.Premium_MaxAccountsText("\(limit)").string

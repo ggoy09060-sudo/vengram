@@ -47,6 +47,7 @@ import MessageHaptics
 import ChatMessageTransitionNode
 import ChatMessageSuggestedPostInfoNode
 import TelegramStringFormatting
+import VGHooks // VENGRAM: message decorations
 import StaticGlassBackground
 
 private let nameFont = Font.medium(14.0)
@@ -1067,6 +1068,8 @@ public class ChatMessageAnimatedStickerItemNode: ChatMessageItemView {
                 needsShareButton = false
             }
             
+            // VENGRAM: features may resize stickers, dice and big emoji and hide their time (VGMessageLayoutHooks.sticker)
+            let vgSticker = VGMessageLayoutHooks.stickerLayout(message: item.message, context: item.context)
             var isEmoji = false
             if let _ = telegramDice {
                 imageSize = displaySize
@@ -1116,7 +1119,7 @@ public class ChatMessageAnimatedStickerItemNode: ChatMessageItemView {
                 
                 let maximumContentWidth = floor(tmpWidth - layoutConstants.bubble.edgeInset - layoutConstants.bubble.edgeInset - layoutConstants.bubble.contentInsets.left - layoutConstants.bubble.contentInsets.right - avatarInset)
 
-                let font = Font.regular(fontSizeForEmojiString(item.message.text))
+                let font = Font.regular(floor(fontSizeForEmojiString(item.message.text) * vgSticker.scale)) // VENGRAM: see vgSticker; emoji drawn as text scale by their font
                 let textColor = item.presentationData.theme.theme.list.itemPrimaryTextColor
                 let attributedText = stringWithAppliedEntities(item.message.text, entities: item.message.textEntitiesAttribute?.entities ?? [], baseColor: textColor, linkColor: textColor, baseFont: font, linkFont: font, boldFont: font, italicFont: font, boldItalicFont: font, fixedFont: font, blockQuoteFont: font, message: item.message, adjustQuoteFontSize: true)
                 textLayoutAndApply = textLayout(TextNodeLayoutArguments(attributedString: attributedText, backgroundColor: nil, maximumNumberOfLines: 0, truncationType: .end, constrainedSize: CGSize(width: maximumContentWidth, height: CGFloat.greatestFiniteMagnitude), alignment: .natural))
@@ -1126,6 +1129,7 @@ public class ChatMessageAnimatedStickerItemNode: ChatMessageItemView {
                 
                 imageInset = 0.0
             }
+            if vgSticker.scale != 1.0 && textLayoutAndApply == nil { imageSize = vgSticker.scaledSize(imageSize, maxWidth: params.width - params.leftInset - params.rightInset - 100.0) } // VENGRAM: see vgSticker; bigger stickers stay within the chat's width
                         
             var layoutInsets = UIEdgeInsets(top: mergedTop.merged ? layoutConstants.bubble.mergedSpacing : layoutConstants.bubble.defaultSpacing, left: 0.0, bottom: mergedBottom.merged ? layoutConstants.bubble.mergedSpacing : layoutConstants.bubble.defaultSpacing, right: 0.0)
             if dateHeaderAtBottom.hasDate && dateHeaderAtBottom.hasTopic {
@@ -1210,7 +1214,8 @@ public class ChatMessageAnimatedStickerItemNode: ChatMessageItemView {
             // Large emoji are set as text, and their line box reaches well past the glyphs: without bubbles the row leaves
             // the room below them out (unless reactions keep the time there), and under a name the room above them too.
             if isBubbleless, emojiString != nil {
-                let emojiInsets = chatMessageBubblelessLargeEmojiInsets(emojiHeight: fontSizeForEmojiString(item.message.text), hasReactions: !dateReactionsAndPeers.reactions.isEmpty, underHeader: bubblelessHeader != nil)
+                // VENGRAM: the emoji's font is scaled by vgSticker, its insets go by the same height
+                let emojiInsets = chatMessageBubblelessLargeEmojiInsets(emojiHeight: floor(fontSizeForEmojiString(item.message.text) * vgSticker.scale), hasReactions: !dateReactionsAndPeers.reactions.isEmpty, underHeader: bubblelessHeader != nil)
                 if dateReactionsAndPeers.reactions.isEmpty {
                     imageBottomPadding = emojiInsets.bottom
                 }
@@ -1284,7 +1289,8 @@ public class ChatMessageAnimatedStickerItemNode: ChatMessageItemView {
             var replyIsLoading = false
             var inlineBotNameString: String?
             for attribute in item.message.attributes {
-                if let attribute = attribute as? InlineBotMessageAttribute {
+                // VENGRAM: features may hide "via @bot" (VGMessageDecorationHooks)
+                if let attribute = attribute as? InlineBotMessageAttribute, !VGMessageDecorationHooks.hidesViaBot(item.message, context: item.context) {
                     if let peerId = attribute.peerId, let bot = item.message.peers[peerId] as? TelegramUser {
                         inlineBotNameString = bot.addressName
                     } else {
@@ -1859,6 +1865,7 @@ public class ChatMessageAnimatedStickerItemNode: ChatMessageItemView {
                     let dateAndStatusFrame = CGRect(origin: CGPoint(x: max(displayLeftInset, updatedImageFrame.maxX - dateAndStatusSize.width - 4.0), y: updatedImageFrame.maxY - dateAndStatusSize.height - 4.0 + imageBottomPadding), size: dateAndStatusSize)
                     animation.animator.updateFrame(layer: strongSelf.dateAndStatusNode.layer, frame: dateAndStatusFrame, completion: nil)
                     dateAndStatusApply(animation)
+                    if VGMessageLayoutHooks.adjustsStickers { strongSelf.dateAndStatusNode.isHidden = !vgSticker.showsTime } // VENGRAM: see vgSticker
                     if case .customChatContents = item.associatedData.subject {
                         strongSelf.dateAndStatusNode.isHidden = true
                     } else if hidesStatusForBubbleless {
@@ -1866,7 +1873,7 @@ public class ChatMessageAnimatedStickerItemNode: ChatMessageItemView {
                         strongSelf.dateAndStatusNode.isHidden = true
                     } else if strongSelf.hidesStatusWithoutBubbles {
                         strongSelf.hidesStatusWithoutBubbles = false
-                        strongSelf.dateAndStatusNode.isHidden = false
+                        strongSelf.dateAndStatusNode.isHidden = VGMessageLayoutHooks.adjustsStickers && !vgSticker.showsTime // VENGRAM: back from bubble-free mode the time follows vgSticker (upstream: false)
                     }
 
                     if needsReplyBackground {

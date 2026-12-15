@@ -2,6 +2,7 @@ import Foundation
 import UIKit
 import TelegramPresentationData
 import DeviceAccess
+import VGHooks // VENGRAM: features' quick actions (VGAppShortcutHooks)
 
 enum ApplicationShortcutItemType: String {
     case search
@@ -10,17 +11,23 @@ enum ApplicationShortcutItemType: String {
     case savedMessages
     case account
     case appIcon
+    case vgFeature // VENGRAM: a feature's quick action; it goes out with its own type string (`vgFeatureItem.type`)
 }
 
 struct ApplicationShortcutItem: Equatable {
     let type: ApplicationShortcutItemType
     let title: String
     let subtitle: String?
+    var vgFeatureItem: VGAppShortcutItem? = nil // VENGRAM: set for `.vgFeature` only
 }
 
 @available(iOS 9.1, *)
 extension ApplicationShortcutItem {
     func shortcutItem() -> UIApplicationShortcutItem {
+        // VENGRAM: a feature's quick action keeps its own type and SF Symbol (VGAppShortcutHooks)
+        if let vgFeatureItem = self.vgFeatureItem {
+            return UIApplicationShortcutItem(type: vgFeatureItem.type, localizedTitle: vgFeatureItem.title, localizedSubtitle: vgFeatureItem.subtitle, icon: UIApplicationShortcutIcon(systemImageName: vgFeatureItem.systemImageName), userInfo: nil)
+        }
         let icon: UIApplicationShortcutIcon
         switch self.type {
             case .search:
@@ -35,6 +42,8 @@ extension ApplicationShortcutItem {
                 icon = UIApplicationShortcutIcon(templateImageName: "Shortcuts/Account")
             case .appIcon:
                 icon = UIApplicationShortcutIcon(templateImageName: "Shortcuts/AppIcon")
+            case .vgFeature: // VENGRAM: answered above
+                icon = UIApplicationShortcutIcon(type: .favorite)
         }
         return UIApplicationShortcutItem(type: self.type.rawValue, localizedTitle: self.title, localizedSubtitle: self.subtitle, icon: icon, userInfo: nil)
     }

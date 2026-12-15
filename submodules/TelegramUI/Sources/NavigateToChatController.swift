@@ -20,8 +20,11 @@ import SavedMessagesScreen
 import WallpaperGalleryScreen
 import ChatMessageNotificationItem
 import FaceScanScreen
+import VGHooks // VENGRAM: chat screen points
 
 public func navigateToChatControllerImpl(_ params: NavigateToChatControllerParams) {
+    // VENGRAM: features may ask for a passcode before a chat opens (VGChatScreenHooks.openChat)
+    if VGChatScreenHooks.interceptOpenChat(params, proceed: { navigateToChatControllerImpl(params) }) { return }
     if case let .peer(peer) = params.chatLocation {
         let _ = params.context.engine.peers.ensurePeerIsLocallyAvailable(peer: peer).startStandalone()
     }

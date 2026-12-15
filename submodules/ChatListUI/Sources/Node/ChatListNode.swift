@@ -331,6 +331,7 @@ public struct ChatListNodeState: Equatable {
     public var selectedPeerMap: [EnginePeer.Id: EnginePeer]
     public var selectedThreadIds: Set<Int64>
     public var archiveStoryState: StoryState?
+    public var vgAccessoryPeerIds: Set<EnginePeer.Id> = Set() // VENGRAM: chats a feature decorates in place of the preview (VGChatListHooks.accessoryPeers)
     
     public init(
         presentationData: ChatListPresentationData,
@@ -405,6 +406,9 @@ public struct ChatListNodeState: Equatable {
             return false
         }
         if lhs.archiveStoryState != rhs.archiveStoryState {
+            return false
+        }
+        if lhs.vgAccessoryPeerIds != rhs.vgAccessoryPeerIds { // VENGRAM: see vgAccessoryPeerIds
             return false
         }
         return true
@@ -1550,6 +1554,7 @@ public final class ChatListNode: ListViewImpl {
     public private(set) var isUnreadOnly: Bool = false
     private let chatListDisposable = MetaDisposable()
     private var activityStatusesDisposable: Disposable?
+    private var vgAccessoryPeersDisposable: Disposable? // VENGRAM: see ChatListNodeState.vgAccessoryPeerIds
     
     private let scrollToTopOptionPromise = Promise<ChatListGlobalScrollOption>(.none)
     public var scrollToTopOption: Signal<ChatListGlobalScrollOption, NoError> {
@@ -2442,7 +2447,7 @@ public final class ChatListNode: ListViewImpl {
         let chatListFilters: Signal<[ChatListFilter]?, NoError>
         if case .chatList = mode {
             chatListFilters = combineLatest(queue: .mainQueue(),
-                context.engine.peers.updatedChatListFilters(),
+                vgChatListFolders(context.engine.peers.updatedChatListFilters(), context: context), // VENGRAM: no tag of a hidden folder on chat rows (VGChatListHooks.folders)
                 context.engine.data.subscribe(
                     TelegramEngine.EngineData.Item.ChatList.FiltersDisplayTags()
                 )
@@ -2502,7 +2507,7 @@ public final class ChatListNode: ListViewImpl {
             
             let innerIsMainTab = location == .chatList(groupId: .root) && chatListFilter == nil
             
-            var (rawEntries, isLoading) = chatListNodeEntriesForView(view: update.list, state: state, savedMessagesPeer: savedMessagesPeer, foundPeers: state.foundPeers, hideArchivedFolderByDefault: hideArchivedFolderByDefault, displayArchiveIntro: displayArchiveIntro, mode: mode, chatListLocation: location, contacts: contacts, accountPeerId: accountPeerId, isMainTab: innerIsMainTab)
+            var (rawEntries, isLoading) = chatListNodeEntriesForView(view: update.list, state: state, savedMessagesPeer: savedMessagesPeer, foundPeers: state.foundPeers, hideArchivedFolderByDefault: hideArchivedFolderByDefault, displayArchiveIntro: displayArchiveIntro, mode: mode, chatListLocation: location, contacts: contacts, accountPeerId: accountPeerId, isMainTab: innerIsMainTab, vgContext: context) // VENGRAM: promoted chat policy (VGChatListHooks.hidesPromoChat)
             if isSideList, case .savedMessagesChats = location, let parentPeer = accountIsPremiumAndPeer.parentPeer, let allThreadsEntry = chatListSideListAllThreadsEntry(entries: rawEntries, parentPeer: parentPeer) {
                 rawEntries.append(allThreadsEntry)
                 rawEntries.sort()
@@ -3239,6 +3244,17 @@ public final class ChatListNode: ListViewImpl {
             }
         })
         
+        // VENGRAM: rows of chats a feature decorates (download status) re-lay out when the set changes (VGChatListHooks.accessoryPeers)
+        if case .chatList = location, let vgAccessoryPeers = vgChatListAccessoryPeers(context: context) {
+            self.vgAccessoryPeersDisposable = (vgAccessoryPeers |> deliverOnMainQueue).startStrict(next: { [weak self] peerIds in
+                self?.updateState { state in
+                    var state = state
+                    state.vgAccessoryPeerIds = peerIds
+                    return state
+                }
+            })
+        }
+        
         self.reorderItem = { [weak self] fromIndex, toIndex, transactionOpaqueState -> Signal<Bool, NoError> in
             guard let strongSelf = self, let filteredEntries = (transactionOpaqueState as? ChatListOpaqueTransactionState)?.chatListView.filteredEntries else {
                 return .single(false)
@@ -3522,6 +3538,7 @@ public final class ChatListNode: ListViewImpl {
         self.pollFilterUpdatesDisposable?.dispose()
         self.chatFilterUpdatesDisposable?.dispose()
         self.updateIsMainTabDisposable?.dispose()
+        self.vgAccessoryPeersDisposable?.dispose() // VENGRAM: see vgAccessoryPeersDisposable
     }
     
     func updateFilter(_ filter: ChatListFilter?) {

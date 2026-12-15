@@ -12,6 +12,11 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = [
+        # VENGRAM: Vengram hook points
+        "//Vengram/VGCore:VGCore",
+        "//Vengram/VGHooks:VGHooks",
+        # VENGRAM: appearance snapshot (status line, checkmarks, hidden reactions) — W2-4
+        "//Vengram/Features/Appearance:VGAppearanceSettings",
         "//submodules/AsyncDisplayKit",
         "//submodules/TelegramCore",
         "//submodules/Display",

@@ -59,6 +59,8 @@ enum SettingsSearchableItemIcon {
     case myProfile
     case gift
     case powerSaving
+    // VENGRAM: Vengram rows in Telegram's settings search (VGSettingsSearchBridge.swift)
+    case vengram
 }
 
 public enum SettingsSearchableItemPresentation {
@@ -4465,6 +4467,9 @@ func settingsSearchableItems(
         
         let helpItems = helpSearchableItems(context: context)
         allItems.append(contentsOf: helpItems)
+        
+        // VENGRAM: Vengram menu rows (VGSettingsSearchBridge.swift)
+        allItems.append(contentsOf: vgSettingsSearchableItems(context: context))
                 
         let deleteAccount = SettingsSearchableItem(
             id: "delete-account",

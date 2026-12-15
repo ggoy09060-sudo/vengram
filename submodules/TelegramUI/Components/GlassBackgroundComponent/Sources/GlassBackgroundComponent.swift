@@ -6,6 +6,7 @@ import ComponentDisplayAdapters
 import UIKitRuntimeUtils
 import CoreImage
 import AppBundle
+import VGAppearanceSettings // VENGRAM: «Жидкое стекло» settings (OWN1108)
 
 private final class ContentContainer: UIView {
     private let maskContentView: UIView
@@ -578,6 +579,10 @@ public class GlassBackgroundView: UIView {
             }
         }
     }
+    // VENGRAM: «Размытие» of «Жидкое стекло» set `nativeBlurRadius` (an owner's own value is left alone)
+    private var vgOwnsBlurRadius = false
+    /// VENGRAM: drawn exactly as its owner asks, whatever «Жидкое стекло» says (glass bubbles have their own look).
+    public var vgKeepsOwnLook = false
     
     private let foregroundView: UIImageView?
     /// The custom glass's shadow image (internal for the tests).
@@ -674,7 +679,7 @@ public class GlassBackgroundView: UIView {
     }
 
     public override init(frame: CGRect) {
-        if #available(iOS 26.0, *), !GlassBackgroundView.useCustomGlassImpl {
+        if #available(iOS 26.0, *), !GlassBackgroundView.vgUsesCustomGlass { // VENGRAM: «Стекло: Telegram» (OWN1108)
             self.legacyView = nil
             self.legacyHighlightContainerView = nil
             self.legacyHighlightClippingContext = nil
@@ -806,6 +811,12 @@ public class GlassBackgroundView: UIView {
     }
 
     func update(size: CGSize, shape: Shape, isDark: Bool, tintColor: TintColor, isInteractive: Bool = false, isVisible: Bool = true, transition: ComponentTransition) {
+        // VENGRAM: «Жидкое стекло» (OWN1108, 2026-11-09): tint, style, colour, rounding, press and blur
+        let vgGlass = self.vgKeepsOwnLook ? VGGlassAppearance() : vgGlassAppearance()
+        let tintColor = vgGlassTint(tintColor, glass: vgGlass, isDark: isDark, isNative: self.nativeView != nil)
+        let shape = vgGlassShape(shape, glass: vgGlass)
+        let isInteractive = isInteractive && vgGlass.isInteractive
+        self.vgApplyBlur(vgGlass)
         
         if let glassHighlightRecognizer = self.glassHighlightRecognizer {
             glassHighlightRecognizer.isEnabled = isInteractive
@@ -1038,6 +1049,23 @@ public class GlassBackgroundView: UIView {
         EffectSettingsContainerView.applyGlassBlurRadius(radius, toLayerTree: nativeParamsView.layer, depth: 0)
     }
 
+    /// VENGRAM: «Размытие» of «Жидкое стекло» (2026-11-09), the system's glass only. A blur the owner set
+    /// itself (the context menu's) is kept.
+    private func vgApplyBlur(_ glass: VGGlassAppearance) {
+        guard self.nativeParamsView != nil else {
+            return
+        }
+        if !glass.followsSystem && glass.blurRadius > 0.0 {
+            if self.nativeBlurRadius == nil || self.vgOwnsBlurRadius {
+                self.vgOwnsBlurRadius = true
+                self.nativeBlurRadius = CGFloat(glass.blurRadius)
+            }
+        } else if self.vgOwnsBlurRadius {
+            self.vgOwnsBlurRadius = false
+            self.nativeBlurRadius = nil
+        }
+    }
+
     public static var morphBlurRadius: CGFloat? {
         get {
             let value = EffectSettingsContainerView.morphGlassBlurRadius
@@ -1072,7 +1100,7 @@ public final class GlassBackgroundContainerView: UIView {
     /// Whether containers merge the glass shapes in them: native glass does, the custom implementation (before iOS 26, or
     /// `GlassBackgroundView.useCustomGlassImpl`) only stacks them.
     public static var mergesShapes: Bool {
-        if #available(iOS 26.0, *), !GlassBackgroundView.useCustomGlassImpl {
+        if #available(iOS 26.0, *), !GlassBackgroundView.vgUsesCustomGlass { // VENGRAM: «Стекло: Telegram» (OWN1108)
             return true
         }
         return false
@@ -1080,7 +1108,7 @@ public final class GlassBackgroundContainerView: UIView {
 
     public init(spacing: CGFloat = 7.0) {
         self.spacing = spacing
-        if #available(iOS 26.0, *), !GlassBackgroundView.useCustomGlassImpl {
+        if #available(iOS 26.0, *), !GlassBackgroundView.vgUsesCustomGlass { // VENGRAM: «Стекло: Telegram» (OWN1108)
             let effect = UIGlassContainerEffect()
             effect.spacing = spacing
             let nativeView = UIVisualEffectView(effect: effect)

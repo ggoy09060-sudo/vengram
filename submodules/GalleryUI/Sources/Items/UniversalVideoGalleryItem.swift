@@ -39,6 +39,7 @@ import BundleIconComponent
 import VideoPlaybackControlsComponent
 import PhotoResources
 import GlassBackgroundComponent
+import VGHooks // VENGRAM: gallery points
 
 public enum UniversalVideoGalleryItemContentInfo {
     case message(Message, GalleryMediaSubject?)
@@ -248,6 +249,8 @@ private final class UniversalVideoGalleryItemOverlayNode: GalleryOverlayContentN
             return
         }
         self.message = message
+        // VENGRAM: features may turn off sponsored messages in videos (VGChatScreenHooks.showsAdMessages)
+        if !VGChatScreenHooks.showsAdMessages(context: context, peerId: message.id.peerId) { return }
         
         let adContext = context.engine.messages.adMessages(peerId: message.id.peerId, messageId: message.id)
         self.adContext = adContext
@@ -1373,6 +1376,9 @@ final class UniversalVideoGalleryItemNode: ZoomableContentGalleryItemNode {
             }
         }
                 
+        // VENGRAM: overlays over the video follow the layout and the controls, e.g. subtitles (VGGalleryHooks.videoItemDidLayout)
+        if !VGGalleryHooks.videoItemDidLayout.isEmpty { VGGalleryHooks.notifyVideoItemDidLayout(itemNode: self, size: layout.size, bottomInset: (self.areControlsVisible && !hideControls) ? max(self.footerContentNode.bounds.height, layout.intrinsicInsets.bottom) : layout.intrinsicInsets.bottom, transition: transition) }
+
         if dismiss {
             self.dismiss()
         }
@@ -2047,6 +2053,8 @@ final class UniversalVideoGalleryItemNode: ZoomableContentGalleryItemNode {
         }
         
         self.item = item
+        // VENGRAM: features attach to the video item, e.g. subtitles (VGGalleryHooks.videoItemDidLoad)
+        if !VGGalleryHooks.videoItemDidLoad.isEmpty, let vgVideoNode = self.videoNode { let vgInfo = self.contentInfo(); VGGalleryHooks.notifyVideoItemDidLoad(context: item.context, message: vgInfo?.message, file: vgInfo?.file, itemNode: self, status: vgVideoNode.status) }
 
         if let _ = item.content as? NativeVideoContent {
             self.playbackRate = item.playbackRate()
@@ -2952,6 +2960,7 @@ final class UniversalVideoGalleryItemNode: ZoomableContentGalleryItemNode {
     }
     
     override func maybePerformActionForSwipeDismiss() -> Bool {
+        if !VGGalleryHooks.allowsSwipeToPictureInPicture(context: self.context) { return false } // VENGRAM: features may turn the swipe into a plain dismiss (VGGalleryHooks.swipeToPictureInPicture)
         if let data = self.context.currentAppConfiguration.with({ $0 }).data {
             if let _ = data["ios_killswitch_disable_swipe_pip"] {
                 return false
@@ -3956,6 +3965,9 @@ final class UniversalVideoGalleryItemNode: ZoomableContentGalleryItemNode {
                 }
             }
 
+            // VENGRAM: features add gallery menu items (VGGalleryHooks.menuItems)
+            let vgMessage = strongSelf.contentInfo()?.message
+            items = VGGalleryHooks.appendMenuItems(items, context: strongSelf.context, message: vgMessage, kind: .video, isCopyProtected: (vgMessage?.isCopyProtected() ?? false) || item.peerIsCopyProtected || vgMessage?.paidContent != nil) // VENGRAM: + whether the media is protected, as for «Save»
             return (items, topItems)
         }
     }

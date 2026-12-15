@@ -13,6 +13,7 @@ import RichTextEditorMediaView
 import RichTextEditorUIKit
 import InstantPageUI
 import BrowserUI
+import VGFeaturesShared // VENGRAM: Vengram message settings (W2-3)
 
 func chatInputFormulaRenderResult(context: RichTextFormulaRenderContext) -> RichTextFormulaRenderResult? {
     guard let attachment = instantPageMathAttachment(
@@ -372,6 +373,9 @@ func inputPanelForChatPresentationIntefaceState(_ chatPresentationInterfaceState
             switch channel.info {
             case .broadcast:
                 if chatPresentationInterfaceState.interfaceState.editMessage != nil, channel.hasPermission(.editAllMessages) {
+                    displayInputTextPanel = true
+                } else if VGMessagesPolicy.isLocalCreatorMode(accountId: context.account.id, peerId: channel.id) {
+                    // VENGRAM: the local creator mode opens the composer; messages stay on this device (VGMessagesPolicy)
                     displayInputTextPanel = true
                 } else if !channel.hasPermission(.sendSomething) || !isMember {
                     if let currentPanel = (currentPanel as? ChatChannelSubscriberInputPanelNode) ?? (currentSecondaryPanel as? ChatChannelSubscriberInputPanelNode) {

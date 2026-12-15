@@ -16,6 +16,7 @@ import TelegramPresentationData
 import TelegramStringFormatting
 import ChatTimerScreen
 import NotificationPeerExceptionController
+import VGFeaturesShared // VENGRAM: Swiftgram-parity settings (W5-SG)
 
 public func archiveContextMenuItems(context: AccountContext, group: EngineChatList.Group, chatListController: ChatListMenuHost?) -> Signal<[ContextMenuItem], NoError> {
     let presentationData = context.sharedContext.currentPresentationData.with({ $0 })
@@ -107,7 +108,7 @@ public func chatContextMenuItems(context: AccountContext, peerId: EnginePeer.Id,
         }
 
         return combineLatest(
-            context.engine.peers.updatedChatListFilters()
+            vgChatListFolders(context.engine.peers.updatedChatListFilters(), context: context) // VENGRAM: features may hide folders, e.g. a locked secret folder (VGChatListHooks.folders)
             |> take(1),
             context.engine.peers.getPinnedItemIds(location: location)
         )
@@ -387,7 +388,7 @@ public func chatContextMenuItems(context: AccountContext, peerId: EnginePeer.Id,
                             }
                         }
                         
-                        let archiveEnabled = !isSavedMessages && peerId != EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(777000)) && peerId == context.account.peerId
+                        let archiveEnabled = !isSavedMessages && peerId != EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(777000)) && (peerId == context.account.peerId || VGExtrasPolicy.showsArchiveInChatMenu) // VENGRAM: «Архивировать в меню чата» — upstream's condition never holds here (VGExtrasPolicy)
                         if let group = peerGroup {
                             if archiveEnabled {
                                 let isArchived = group == .archive

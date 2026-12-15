@@ -16,6 +16,7 @@ import UndoUI
 import TelegramUIPreferences
 import TranslateUI
 import PremiumUI
+import VGFeaturesShared // VENGRAM: Vengram translation settings (W2-3)
 import AlertComponent
 import ContextUI
 
@@ -489,6 +490,8 @@ final class LocalizationListControllerNode: ViewControllerTracingNode {
         default:
             break
         }
+        // VENGRAM: «Перевод сообщений» whatever the server's translation config says, as in Swiftgram (VGMessagesPolicy)
+        if VGMessagesPolicy.translatesChatsWithoutPremium { translateButtonAvailable = true; chatTranslationAvailable = true }
         
         let previousState = Atomic<LocalizationListState?>(value: nil)
         let previousEntriesHolder = Atomic<([LanguageListEntry], PresentationTheme, PresentationStrings)?>(value: nil)
@@ -506,7 +509,8 @@ final class LocalizationListControllerNode: ViewControllerTracingNode {
                 return
             }
             
-            let isPremium = peer?.isPremium ?? false
+            // VENGRAM: «Translate entire chat» without Premium when Google / system translation is chosen (VGMessagesPolicy)
+            let isPremium = (peer?.isPremium ?? false) || VGMessagesPolicy.translatesChatsWithoutPremium
                         
             var entries: [LanguageListEntry] = []
             var activeLanguageCode: String?
@@ -613,6 +617,8 @@ final class LocalizationListControllerNode: ViewControllerTracingNode {
                 } else {
                     entries.append(.localizationTitle(text: presentationData.strings.Localization_InterfaceLanguage.uppercased(), section: LanguageListSection.official.rawValue))
                 }
+                // VENGRAM: «Дополнительные языки» — community translations from Telegram's platform (VGExtrasPolicy.extraLocalizations)
+                for info in VGExtrasPolicy.extraLocalizations where !existingIds.contains(info.languageCode) { existingIds.insert(info.languageCode); entries.append(.localization(index: entries.count, info: info, type: .official, selected: info.languageCode == activeLanguageCode, activity: applyingCode == info.languageCode, revealed: revealedCode == info.languageCode, editing: false)) }
                 for info in localizationListState.availableOfficialLocalizations {
                     if existingIds.contains(info.languageCode) {
                         continue

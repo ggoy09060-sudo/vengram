@@ -186,7 +186,7 @@ public extension MediaEditorScreenImpl {
                             defer {
                                 EngineTempBox.shared.dispose(tempFile)
                             }
-                            if let imageData = compressImageToJPEG(image, quality: 0.7, tempFilePath: tempFile.path) {
+                            if let imageData = compressImageToJPEG(image, quality: VGOutgoingImageHooks.jpegQuality(0.7, hd: false), tempFilePath: tempFile.path) { // VENGRAM: photo quality setting (VGOutgoingImageHooks.parameters)
                                 update((context.engine.messages.editStory(peerId: peer.id, id: storyItem.id, media: .image(dimensions: dimensions, data: imageData, stickers: result.stickers), mediaAreas: result.mediaAreas, text: updatedText, entities: updatedEntities, privacy: nil)
                                 |> deliverOnMainQueue).startStrict(next: { result in
                                     switch result {

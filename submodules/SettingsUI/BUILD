@@ -12,6 +12,13 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = [
+        # VENGRAM: Vengram menu (search bridge, W1-3)
+        "//Vengram/VGSettingsUI:VGSettingsUI",
+        # VENGRAM: imported directly by SettingsUI files the features own (W2-3 translation, W2-5 icon names)
+        "//Vengram/VGCore:VGCore",
+        "//Vengram/Features/Shared:VGFeaturesShared",
+        # VENGRAM: the own number as features show it on the change-number screen (W3-5)
+        "//Vengram/VGHooks:VGHooks",
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
         "//submodules/AsyncDisplayKit:AsyncDisplayKit",
         "//submodules/Display:Display",

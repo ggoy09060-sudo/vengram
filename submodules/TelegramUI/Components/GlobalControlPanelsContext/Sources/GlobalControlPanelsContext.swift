@@ -8,6 +8,7 @@ import TelegramUIPreferences
 import TelegramCallsUI
 import Display
 import UndoUI
+import VGFeaturesShared // VENGRAM: Swiftgram-parity settings (W5-SG)
 
 public final class GlobalControlPanelsContext {
     public final class MediaPlayback: Equatable {
@@ -349,9 +350,10 @@ public final class GlobalControlPanelsContext {
                     ),
                     context.account.stateManager.contactBirthdays,
                     starsSubscriptionsContextPromise.get(),
-                    accountFreezeConfiguration
+                    accountFreezeConfiguration,
+                    VGExtrasSettings.hidePremiumOffers.signal // VENGRAM: «Скрыть предложения Premium» applies at once (the panel is rebuilt on a change)
                 )
-                |> mapToSignal { suggestions, dismissedSuggestions, needsPasswordSetup, newSessionReviews, newBotConnectionReviews, data, birthdays, starsSubscriptionsContext, accountFreezeConfiguration -> Signal<ChatListNotice?, NoError> in
+                |> mapToSignal { suggestions, dismissedSuggestions, needsPasswordSetup, newSessionReviews, newBotConnectionReviews, data, birthdays, starsSubscriptionsContext, accountFreezeConfiguration, _ -> Signal<ChatListNotice?, NoError> in // VENGRAM: see above
                     let (accountPeer, birthday) = data
                     
                     if let newSessionReview = newSessionReviews.first {
@@ -412,9 +414,9 @@ public final class GlobalControlPanelsContext {
                         return .single(.setupPhoto(accountPeer))
                     } else if suggestions.contains(.gracePremium) {
                         return .single(.premiumGrace)
-                    } else if suggestions.contains(.xmasPremiumGift) {
+                    } else if suggestions.contains(.xmasPremiumGift), !VGExtrasPolicy.hidesPremiumOffers { // VENGRAM: «Скрыть предложения Premium» (VGExtrasPolicy)
                         return .single(.xmasPremiumGift)
-                    } else if suggestions.contains(.annualPremium) || suggestions.contains(.upgradePremium) || suggestions.contains(.restorePremium), let inAppPurchaseManager = context.inAppPurchaseManager {
+                    } else if suggestions.contains(.annualPremium) || suggestions.contains(.upgradePremium) || suggestions.contains(.restorePremium), !VGExtrasPolicy.hidesPremiumOffers, let inAppPurchaseManager = context.inAppPurchaseManager { // VENGRAM: see above
                         return inAppPurchaseManager.availableProducts
                         |> map { products -> ChatListNotice? in
                             if products.count > 1 {

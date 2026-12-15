@@ -12,6 +12,7 @@ import TelegramCore
 import MultilineTextComponent
 import LegacyComponents
 import SliderComponent
+import VGFeaturesShared // VENGRAM: Swiftgram-parity settings (W5-SG)
 
 private func stringForCacheSize(strings: PresentationStrings, size: Int32) -> String {
     if size > 100 {
@@ -83,7 +84,7 @@ final class StorageKeepSizeComponent: Component {
         private weak var state: EmptyComponentState?
         
         override init(frame: CGRect) {
-            self.titles = (0 ..< 4).map { _ in ComponentView<Empty>() }
+            self.titles = (0 ..< 5).map { _ in ComponentView<Empty>() } // VENGRAM: room for «1 ГБ» (VGExtrasPolicy.maximumCacheSizeValues)
             self.slider = ComponentView<Empty>()
             
             super.init(frame: frame)
@@ -107,12 +108,14 @@ final class StorageKeepSizeComponent: Component {
             }
             
             let height: CGFloat = 96.0
+            let vgValues = Array(VGExtrasPolicy.maximumCacheSizeValues(maximumCacheSizeValues).prefix(self.titles.count)) // VENGRAM: «1 ГБ» with «Больше вариантов кэша» (VGExtrasPolicy)
+            for i in vgValues.count ..< self.titles.count { self.titles[i].view?.removeFromSuperview() } // VENGRAM: see vgValues
             
             var titleSizes: [CGSize] = []
-            for i in 0 ..< self.titles.count {
+            for i in 0 ..< vgValues.count { // VENGRAM: see vgValues
                 let titleSize = self.titles[i].update(
                     transition: .immediate,
-                    component: AnyComponent(Text(text: stringForCacheSize(strings: component.strings, size: maximumCacheSizeValues[i]), font: Font.regular(13.0), color: component.theme.list.itemSecondaryTextColor)),
+                    component: AnyComponent(Text(text: stringForCacheSize(strings: component.strings, size: vgValues[i]), font: Font.regular(13.0), color: component.theme.list.itemSecondaryTextColor)), // VENGRAM: see vgValues
                     environment: {},
                     containerSize: CGSize(width: 100.0, height: 100.0)
                 )
@@ -145,11 +148,11 @@ final class StorageKeepSizeComponent: Component {
                 component: AnyComponent(
                     SliderComponent(
                         content: .discrete(.init(
-                            valueCount: 4,
-                            value: maximumCacheSizeValues.firstIndex(where: { $0 == component.value }) ?? 0,
+                            valueCount: vgValues.count, // VENGRAM: see vgValues
+                            value: vgValues.firstIndex(where: { $0 == component.value }) ?? 0, // VENGRAM: see vgValues
                             markPositions: true,
                             valueUpdated: { value in
-                                let sizeValue = maximumCacheSizeValues[value]
+                                let sizeValue = vgValues[value] // VENGRAM: see vgValues
                                 component.updateValue(sizeValue)
                             }
                         )),

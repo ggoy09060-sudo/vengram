@@ -192,6 +192,7 @@ class DefaultIntentHandler: INExtension, INSendMessageIntentHandling, INSearchFo
         }
         
         self.appGroupUrl = environment.appGroupUrl
+        vgSiriIntentsDidStart(appGroupPath: environment.appGroupUrl.path) // VENGRAM: Vengram core and the shared part of the features (ghost mode for Siri reads), before any account opens
         
         let rootPath = environment.rootPath
         self.rootPath = rootPath
@@ -726,7 +727,7 @@ class DefaultIntentHandler: INExtension, INSendMessageIntentHandling, INSearchFo
                         }
                     }
                 }
-                return messages
+                return vgSiriHidingProtectedMessages(messages, accountId: account.id) // VENGRAM: Siri reads nothing from protected chats (VGContentPrivacyHooks.hidesContent)
                 |> castError(IntentHandlingError.self)
                 |> afterDisposed {
                     account.shouldBeServiceTaskMaster.set(.single(.never))

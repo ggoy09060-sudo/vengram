@@ -5,12 +5,17 @@ swift_library(
     module_name = "ImageCompression",
     srcs = glob([
         "Sources/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: outgoing photo size / quality / pixels (VGOutgoingImageHooks)
+        "//Vengram/VGHooks:ImageCompressionHookSources",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
     deps = [
         "//submodules/MozjpegBinding:MozjpegBinding",
+        # VENGRAM: hook points
+        "//Vengram/VGCore:VGCore",
     ],
     visibility = [
         "//visibility:public",

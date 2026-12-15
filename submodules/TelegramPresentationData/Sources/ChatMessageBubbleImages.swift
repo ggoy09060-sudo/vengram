@@ -144,11 +144,13 @@ public func messageBubbleArguments(maxCornerRadius: CGFloat, minCornerRadius: CG
 }
 
 public func messageBubbleImage(maxCornerRadius: CGFloat, minCornerRadius: CGFloat, incoming: Bool, fillColor: UIColor, strokeColor: UIColor, neighbors: MessageBubbleImageNeighbors, shadow: PresentationThemeBubbleShadow?, wallpaper: TelegramWallpaper, knockout knockoutValue: Bool, mask: Bool = false, extendedEdges: Bool = false, onlyOutline: Bool = false, onlyShadow: Bool = false, alwaysFillColor: Bool = false, tail: Bool = true) -> UIImage {
+    // VENGRAM: features may change the bubble shape — radii, tails (VGThemeHooks.bubbleShape)
+    let (maxCornerRadius, minCornerRadius, neighbors, vgDrawsTail) = vgBubbleShape(maxCornerRadius: maxCornerRadius, minCornerRadius: minCornerRadius, incoming: incoming, neighbors: neighbors)
     let topLeftRadius: CGFloat
     let topRightRadius: CGFloat
     let bottomLeftRadius: CGFloat
     let bottomRightRadius: CGFloat
-    var drawTail: Bool
+    var drawTail: Bool // VENGRAM: a feature may turn the tail off below (VGBubbleShape.drawsTail)
     
     switch neighbors {
     case .none:
@@ -188,6 +190,7 @@ public func messageBubbleImage(maxCornerRadius: CGFloat, minCornerRadius: CGFloa
         bottomRightRadius = maxCornerRadius
         drawTail = false
     }
+    if let vgDrawsTail { drawTail = vgDrawsTail } // VENGRAM: see VGBubbleShape.drawsTail
     // `tail: false` (bubble mode off) keeps the neighbor corner shapes and the tail's reserved column, and draws no tail.
     if !tail {
         drawTail = false
@@ -250,7 +253,7 @@ public func messageBubbleImage(maxCornerRadius: CGFloat, minCornerRadius: CGFloa
         context.translateBy(x: additionalInset + strokeInset, y: additionalInset + strokeInset)
         
         context.setStrokeColor(UIColor.black.cgColor)
-        let borderWidth: CGFloat
+        var borderWidth: CGFloat // VENGRAM: the bubble editor may set the outline's width below
         let borderOffset: CGFloat
         
         let innerExtension: CGFloat
@@ -267,6 +270,7 @@ public func messageBubbleImage(maxCornerRadius: CGFloat, minCornerRadius: CGFloa
             borderWidth = UIScreenPixel + innerExtension
             borderOffset = -innerExtension / 2.0// + UIScreenPixel * 2.0 / 2.0
         }
+        if let vgOutlineWidth = vgBubbleOutlineWidth(incoming: incoming) { borderWidth = vgOutlineWidth } // VENGRAM: outline width (VGBubbleShape.outlineWidth)
         context.setLineWidth(borderWidth)
         
         context.move(to: CGPoint(x: -borderOffset, y: topLeftRadius + borderOffset))

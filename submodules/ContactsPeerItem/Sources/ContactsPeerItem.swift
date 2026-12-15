@@ -23,6 +23,7 @@ import EmojiStatusComponent
 import MoreButtonNode
 import TextFormat
 import TextNodeWithEntities
+import VGNickBadgeSlot // VENGRAM: nick badge after the name
 
 /// The ranges of `title` (UTF-16, for an attributed string) that a peer search for `query` matched. The local peer
 /// search matches each query word against the start of a name's words (`matchStringIndexTokens`), so each title word
@@ -565,6 +566,7 @@ public class ContactsPeerItemNode: ItemListRevealOptionsItemNode {
     private var verifiedIconComponent: EmojiStatusComponent?
     private var emojiStatusIconView: ComponentHostView<Empty>?
     private var emojiStatusIconComponent: EmojiStatusComponent?
+    private var vgNickBadgeView: VGNickBadgeView? // VENGRAM: nick badge after the name (VGNickBadgeSlot)
     public let statusNode: TextNodeWithEntities
     private var statusIconNode: ASImageNode?
     private var badgeBackgroundNode: ASImageNode?
@@ -982,6 +984,7 @@ public class ContactsPeerItemNode: ItemListRevealOptionsItemNode {
             case .thread:
                 break
             }
+            let vgNickBadgePeerId: EnginePeer.Id? = { if case let .peer(peer, _) = item.peer, let peer = peer, case .user = peer { return peer.id } else { return nil } }() // VENGRAM: the nick badge, people only (VGNickBadgeSlot)
             
             var arrowButtonImage: UIImage?
             if let _ = item.arrowAction {
@@ -1244,6 +1247,7 @@ public class ContactsPeerItemNode: ItemListRevealOptionsItemNode {
                 additionalTitleInset += 3.0
                 additionalTitleInset += 16.0
             }
+            additionalTitleInset += VGNickBadgeSlot.reservedWidth(peerId: vgNickBadgePeerId, context: item.context, height: 16.0) // VENGRAM: room for the nick badge (VGNickBadgeSlot)
             if let actionButtons = actionButtons {
                 additionalTitleInset += 3.0
                 for actionButton in actionButtons {
@@ -1870,6 +1874,7 @@ public class ContactsPeerItemNode: ItemListRevealOptionsItemNode {
                                 strongSelf.emojiStatusIconView = nil
                                 emojiStatusIconView.removeFromSuperview()
                             }
+                            nextIconX = VGNickBadgeSlot.update(&strongSelf.vgNickBadgeView, peerId: vgNickBadgePeerId, context: item.context, container: strongSelf.offsetContainerNode.view, originX: nextIconX, centerY: titleFrame.midY, height: 16.0) // VENGRAM: the nick badge (VGNickBadgeSlot)
                             
                             if let (titleBadgeLayout, titleBadgeApply) = titleBadgeLayoutAndApply {
                                 let titleBadgeNode = titleBadgeApply()

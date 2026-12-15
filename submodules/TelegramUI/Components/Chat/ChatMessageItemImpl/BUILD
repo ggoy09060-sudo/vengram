@@ -5,11 +5,17 @@ swift_library(
     module_name = "ChatMessageItemImpl",
     srcs = glob([
         "Sources/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: online dot on authors' avatars (W2-4)
+        "//Vengram/Features/Appearance:ChatMessageItemImplSources",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
     deps = [
+        # VENGRAM: appearance snapshot, online dot (W2-4)
+        "//Vengram/Features/Appearance:VGAppearanceSettings",
+        "//submodules/PeerOnlineMarkerNode:PeerOnlineMarkerNode",
         "//submodules/TelegramUI/Components/StaticGlassBackground",
         "//submodules/TelegramUI/Components/GlassBackgroundComponent",
         "//submodules/AsyncDisplayKit",

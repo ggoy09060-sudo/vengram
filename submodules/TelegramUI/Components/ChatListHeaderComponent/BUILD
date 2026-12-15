@@ -10,6 +10,9 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = [
+        # VENGRAM: Vengram hook points
+        "//Vengram/VGCore:VGCore",
+        "//Vengram/VGHooks:VGHooks",
         "//submodules/SSignalKit/SwiftSignalKit",
         "//submodules/Display",
         "//submodules/ComponentFlow",

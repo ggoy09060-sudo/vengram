@@ -17,6 +17,7 @@ import PremiumUI
 import PasswordSetupUI
 import StorageUsageScreen
 import AlertComponent
+import VGCore // VENGRAM: text of the account limit
 
 private struct DeleteAccountOptionsArguments {
     let changePhoneNumber: () -> Void
@@ -151,7 +152,9 @@ private func deleteAccountOptionsEntries(presentationData: PresentationData, can
 
     entries.append(.changePhoneNumber(presentationData.theme, presentationData.strings.DeleteAccount_Options_ChangePhoneNumberTitle, presentationData.strings.DeleteAccount_Options_ChangePhoneNumberText))
     if canAddAccounts {
-        entries.append(.addAccount(presentationData.theme, presentationData.strings.DeleteAccount_Options_AddAccountTitle, presentationData.strings.DeleteAccount_Options_AddAccountText))
+        // VENGRAM: the text names the account limit when Premium no longer changes it (VGLimitHooks.accountLimit), not Telegram's "up to 3"
+        let vgAddAccountText: String? = VGLimitHooks.premiumRaisesAccountLimit ? nil : VGStrings.AccountLimit.addAccountHelp(count: VGLimitHooks.maximumNumberOfAccounts(isPremium: false))
+        entries.append(.addAccount(presentationData.theme, presentationData.strings.DeleteAccount_Options_AddAccountTitle, vgAddAccountText ?? presentationData.strings.DeleteAccount_Options_AddAccountText))
     }
 
     entries.append(.changePrivacy(presentationData.theme, presentationData.strings.DeleteAccount_Options_ChangePrivacyTitle, presentationData.strings.DeleteAccount_Options_ChangePrivacyText))
@@ -215,6 +218,8 @@ public func deleteAccountOptionsController(context: AccountContext, navigationCo
                 }
             }
 
+            // VENGRAM: one account limit for every check (VGLimitHooks.accountLimit; Vengram: 100 with and without Premium)
+            maximumAvailableAccounts = VGLimitHooks.maximumNumberOfAccounts(upstream: maximumAvailableAccounts)
             if count >= maximumAvailableAccounts {
                 var replaceImpl: ((ViewController) -> Void)?
                 let controller = PremiumLimitScreen(context: context, subject: .accounts, count: Int32(count), action: {

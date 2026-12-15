@@ -23,6 +23,7 @@ import UndoUI
 import HorizontalTabsComponent
 import GlassBackgroundComponent
 import EdgeEffect
+import VGHooks // VENGRAM: capture protection
 import PeerInfoData
 
 public final class PeerInfoPaneWrapper {
@@ -446,7 +447,8 @@ private final class PeerInfoPendingPane {
     ) {
         let (chatLocationPeerId, chatLocation, chatLocationContextHolder) = peerInfoSharedMediaChatLocation(peerId: peerId, chatLocation: chatLocation, chatLocationContextHolder: chatLocationContextHolder, sharedMediaFromForumTopic: sharedMediaFromForumTopic)
         
-        var captureProtected = peerInfoIsCopyProtected(data: data, sharedMediaFromForumTopic: sharedMediaFromForumTopic)
+        // VENGRAM: features may lift capture protection of shared media (VGChatScreenHooks.captureProtection)
+        var captureProtected = VGChatScreenHooks.captureProtection(peerInfoIsCopyProtected(data: data, sharedMediaFromForumTopic: sharedMediaFromForumTopic), context: context, chatLocation: .peer(id: peerId))
         let paneNode: PeerInfoPaneNode
         switch key {
         case .gifts:

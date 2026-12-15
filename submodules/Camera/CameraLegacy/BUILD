@@ -22,6 +22,8 @@ swift_library(
         "//submodules/LottieBinding:LottieBinding",
         "//submodules/AppBundle",
         "//submodules/GZip",
+        # VENGRAM: Vengram round video settings and frame processor
+        "//Vengram/Features/CameraMasks:VGCameraPipeline",
     ],
     visibility = [
         "//visibility:public",

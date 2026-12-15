@@ -252,6 +252,8 @@ private var declaredEncodables: Void = {
     declareEncodable(ScheduledRepeatAttribute.self, f: { ScheduledRepeatAttribute(decoder: $0) })
     declareEncodable(SummarizationMessageAttribute.self, f: { SummarizationMessageAttribute(decoder: $0) })
     declareEncodable(GuestChatMessageAttribute.self, f: { GuestChatMessageAttribute(decoder: $0) })
+    // VENGRAM: features declare their own attributes before any Postbox opens (VGMessageAttributeHooks)
+    vgDeclareFeatureEncodables()
     return
 }()
 
@@ -270,7 +272,9 @@ public func performAppGroupUpgrades(appGroupPath: String, rootPath: String) {
         if let items = FileManager.default.enumerator(at: URL(fileURLWithPath: appGroupPath), includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles, .skipsSubdirectoryDescendants], errorHandler: nil) {
             let allowedDirectories: [String] = [
                 "telegram-data",
-                "Library"
+                "Library",
+                // VENGRAM: VGCore keeps settings and the extension inbox in <appGroup>/vengram
+                "vengram"
             ]
 
             for url in items {
@@ -369,6 +373,8 @@ public func currentAccount(allocateIfNotExists: Bool, networkArguments: NetworkI
 
 public func logoutFromAccount(id: AccountRecordId, accountManager: AccountManager<TelegramAccountManagerTypes>, alreadyLoggedOutRemotely: Bool) -> Signal<Void, NoError> {
     Logger.shared.log("AccountManager", "logoutFromAccount \(id)")
+    // VENGRAM: the record is dropped right away here, cleanupAccount never runs (VGAccountHooks.accountWillBeRemoved)
+    if alreadyLoggedOutRemotely { vgAccountWillBeRemoved(id: id) }
     return accountManager.transaction { transaction -> Void in
         transaction.updateRecord(id, { current in
             if alreadyLoggedOutRemotely {
@@ -541,6 +547,8 @@ private func cleanupAccount(networkArguments: NetworkInitializationArguments, ac
                         break
                     }
                     account.shouldBeServiceTaskMaster.set(.single(.never))
+                    // VENGRAM: the account is gone for good (VGAccountHooks.accountWillBeRemoved)
+                    vgAccountWillBeRemoved(id: id)
                     return accountManager.transaction { transaction -> Void in
                         transaction.updateRecord(id, { _ in
                             return nil

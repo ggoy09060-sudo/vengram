@@ -6,6 +6,8 @@ import TelegramStringFormatting
 import TextFormat
 import LocalizedPeerData
 import AccountContext
+import VGHooks // VENGRAM: message decorations
+import VGCore // VENGRAM: hook points (VGHookPoint.isEmpty)
 
 public enum MessageTimestampStatusFormat {
     case full
@@ -164,6 +166,8 @@ public func stringForMessageTimestampStatus(
     }
     
     var dateText = stringForMessageTimestamp(timestamp: timestamp, dateTimeFormat: dateTimeFormat)
+    // VENGRAM: features prefix the status, e.g. a «deleted» mark (VGMessageDecorationHooks)
+    if !VGMessageDecorationHooks.decorations.isEmpty { dateText = VGMessageDecorationHooks.statusText(dateText, message: message._asMessage(), context: context) }
     if timestamp == scheduleWhenOnlineTimestamp {
         dateText = "         "
     }

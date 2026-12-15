@@ -28,6 +28,7 @@ import InteractiveTextComponent
 import ShimmeringMask
 import StreamingTextReveal
 import WalletContext
+import VGHooks // VENGRAM: message decorations
 
 private final class CachedChatMessageText {
     let text: String
@@ -212,6 +213,7 @@ public class ChatMessageTextBubbleContentNode: ChatMessageBubbleContentNode {
         
         let textLayout = InteractiveTextNodeWithEntities.asyncLayout(self.textNode)
         let statusLayout = ChatMessageDateAndStatusNode.asyncLayout(self.statusNode)
+        let vgFootnoteLayout = vgTextBubbleFootnoteLayout(self) // VENGRAM: a footnote under the text in its own node (VGMessageDecoration.footnote)
         
         let currentCachedChatMessageText = self.cachedChatMessageText
         let expandedBlockIds = self.expandedBlockIds
@@ -306,8 +308,9 @@ public class ChatMessageTextBubbleContentNode: ChatMessageBubbleContentNode {
                     }
                 }
                 
+                let vgIsMenuPreview = item.presentationData.isPreview && VGPreviewMessageDecorations.isMenuPreview(item.message) // VENGRAM: Vengram menu previews look like the chat: time only, «edited» shown
                 let dateFormat: MessageTimestampStatusFormat
-                if item.presentationData.isPreview {
+                if item.presentationData.isPreview && !vgIsMenuPreview { // VENGRAM: see vgIsMenuPreview
                     dateFormat = .full
                 } else if let subject = item.associatedData.subject, case .messageOptions = subject {
                     dateFormat = .minimal
@@ -447,6 +450,8 @@ public class ChatMessageTextBubbleContentNode: ChatMessageBubbleContentNode {
                     }
                 }
                 
+                // VENGRAM: features may show another text (local edit, versions) or reveal spoilers (VGMessageDecorationHooks)
+                VGMessageDecorationHooks.applyText(&rawText, entities: &messageEntities, message: item.message, context: item.context)
                 
                 if incoming && item.associatedData.isSuspiciousPeer, let entities = messageEntities {
                     messageEntities = entities.filter(\.isShownFromSuspiciousPeer)
@@ -685,7 +690,7 @@ public class ChatMessageTextBubbleContentNode: ChatMessageBubbleContentNode {
                 
                 let textInsets = UIEdgeInsets(top: 2.0, left: 2.0, bottom: 5.0, right: 2.0)
                 let (textLayout, textApply) = textLayout(InteractiveTextNodeLayoutArguments(
-                    attributedString: attributedText,
+                    attributedString: VGMessageTextHooks.attributedText(attributedText, message: item.message, context: item.context), // VENGRAM: features may decorate the text, e.g. color swatches (VGMessageTextHooks)
                     backgroundColor: nil,
                     maximumNumberOfLines: maximumNumberOfLines,
                     truncationType: .end,
@@ -701,6 +706,7 @@ public class ChatMessageTextBubbleContentNode: ChatMessageBubbleContentNode {
                     expandedBlocks: expandedBlockIds,
                     computeCharacterRects: true
                 ))
+                let vgFootnote = vgFootnoteLayout?(item, textConstrainedSize, messageTheme) // VENGRAM: see vgFootnoteLayout
                 
                 var maxGlyphCount = currentMaxGlyphCount
                 if maxGlyphCount == nil && (draftIsLive || hadLiveDraft) {
@@ -719,6 +725,7 @@ public class ChatMessageTextBubbleContentNode: ChatMessageBubbleContentNode {
                     }
                     
                     let trailingWidthToMeasure: CGFloat
+                    if vgFootnote != nil { trailingWidthToMeasure = 10000.0 } else // VENGRAM: with a footnote the status goes on its own line
                     if let lastSegment = textLayout.segments.last, lastSegment.hasRTL {
                         trailingWidthToMeasure = 10000.0
                     } else if let lastSegment = textLayout.segments.last, lastSegment.hasBlockQuote {
@@ -737,7 +744,7 @@ public class ChatMessageTextBubbleContentNode: ChatMessageBubbleContentNode {
                     statusSuggestedWidthAndContinue = statusLayout(ChatMessageDateAndStatusNode.Arguments(
                         context: item.context,
                         presentationData: item.presentationData,
-                        edited: edited && !item.presentationData.isPreview,
+                        edited: edited && (!item.presentationData.isPreview || vgIsMenuPreview), // VENGRAM: see vgIsMenuPreview
                         impressionCount: !item.presentationData.isPreview ? viewCount : nil,
                         dateText: dateText,
                         type: statusType,
@@ -774,6 +781,7 @@ public class ChatMessageTextBubbleContentNode: ChatMessageBubbleContentNode {
                 }
                 
                 textFrameWithoutInsets = textFrameWithoutInsets.offsetBy(dx: layoutConstants.text.bubbleInsets.left, dy: topInset)
+                if let vgFootnote { textFrameWithoutInsets.size = CGSize(width: max(textFrameWithoutInsets.width, vgFootnote.size.width), height: textFrameWithoutInsets.height + VGTextBubbleFootnote.spacing + vgFootnote.size.height) } // VENGRAM: the footnote takes room under the text
                 
                 var suggestedBoundingWidth: CGFloat = textFrameWithoutInsets.width
                 if let statusSuggestedWidthAndContinue = statusSuggestedWidthAndContinue, !hasDraft {
@@ -900,6 +908,7 @@ public class ChatMessageTextBubbleContentNode: ChatMessageBubbleContentNode {
                             ))
                             animation.animator.updatePosition(layer: strongSelf.textNode.textNode.layer, position: realTextFrame.center, completion: nil)
                             animation.animator.updateBounds(layer: strongSelf.textNode.textNode.layer, bounds: CGRect(origin: CGPoint(), size: realTextFrame.size), completion: nil)
+                            vgApplyTextBubbleFootnote(strongSelf, vgFootnote, textFrame: textFrameWithoutInsets) // VENGRAM: see vgFootnoteLayout
                             
                             
                             switch strongSelf.visibility {

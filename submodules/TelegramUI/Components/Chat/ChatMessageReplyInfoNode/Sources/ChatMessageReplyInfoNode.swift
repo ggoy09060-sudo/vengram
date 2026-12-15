@@ -18,6 +18,7 @@ import ChatMessageItemCommon
 import MessageInlineBlockBackgroundView
 import CheckNode
 import EmojiTextAttachmentView
+import VGHooks // VENGRAM: message decorations, capture protection
 import ShimmerEffect
 
 public enum ChatMessageReplyInfoType {
@@ -480,11 +481,13 @@ public class ChatMessageReplyInfoNode: ASDisplayNode {
                 todoItemCompleted = todo.completions.contains(where: { $0.id == todoItemId })
             } else if isMessageSkeleton, let quote = arguments.quote?.quote, !quote.text.isEmpty {
                 // The same entities the landed quote applies: a spoiler stays hidden under dust meanwhile.
+                // VENGRAM: anti-spoiler — the skeleton's quote reveals spoilers like the landed one (VGMessageDecorationHooks, base 13.2)
+                let vgRevealsSpoilers = VGMessageDecorationHooks.decoration(for: arguments.parentMessage, context: arguments.context).revealsSpoilers
                 let entities = quote.entities.filter { entity in
                     if case .Strikethrough = entity.type {
                         return true
                     } else if case .Spoiler = entity.type {
-                        return true
+                        return !vgRevealsSpoilers
                     } else if case .CustomEmoji = entity.type {
                         return true
                     } else {
@@ -508,7 +511,13 @@ public class ChatMessageReplyInfoNode: ASDisplayNode {
                 } else {
                     text = foldLineBreaks(message.text)
                     messageEntities = message.textEntitiesAttribute?.entities ?? []
+                    // VENGRAM: the local text of the message and revealed spoilers here too (VGMessageDecorationHooks)
+                    var vgEntities: [MessageTextEntity]? = messageEntities
+                    VGMessageDecorationHooks.applyText(&text, entities: &vgEntities, message: message, context: arguments.context)
+                    messageEntities = vgEntities ?? []
                 }
+                // VENGRAM: anti-spoiler in quotes (VGMessageDecorationHooks)
+                if VGMessageDecorationHooks.decoration(for: message, context: arguments.context).revealsSpoilers { messageEntities = messageEntities.filter { if case .Spoiler = $0.type { return false } else { return true } } }
 
                 // A rich message's translation is a page, not text to show in place of the quote.
                 if let translateToLanguage = arguments.associatedData.translateToLanguage, !text.isEmpty, arguments.quote?.quote.richText == nil {
@@ -538,11 +547,13 @@ public class ChatMessageReplyInfoNode: ASDisplayNode {
                     messageText = NSAttributedString(string: text, font: textFont, textColor: textColor)
                 }
             } else if isText, let replyForward = arguments.replyForward, let quote = replyForward.quote {
+                // VENGRAM: anti-spoiler (VGMessageDecorationHooks)
+                let vgRevealsSpoilers = VGMessageDecorationHooks.decoration(for: arguments.parentMessage, context: arguments.context).revealsSpoilers
                 let entities = quote.entities.filter { entity in
                     if case .Strikethrough = entity.type {
                         return true
                     } else if case .Spoiler = entity.type {
-                        return true
+                        return !vgRevealsSpoilers // VENGRAM: anti-spoiler reveals the reply preview's spoilers (W2-3)
                     } else if case .CustomEmoji = entity.type {
                         return true
                     } else {
@@ -755,7 +766,8 @@ public class ChatMessageReplyInfoNode: ASDisplayNode {
             
             let hasSpoiler: Bool
             if let message = arguments.message {
-                hasSpoiler = message.attributes.contains(where: { $0 is MediaSpoilerMessageAttribute })
+                // VENGRAM: anti-spoiler (VGMessageDecorationHooks)
+                hasSpoiler = message.attributes.contains(where: { $0 is MediaSpoilerMessageAttribute }) && !VGMessageDecorationHooks.decoration(for: message, context: arguments.context).revealsSpoilers
             } else {
                 hasSpoiler = false
             }
@@ -853,7 +865,8 @@ public class ChatMessageReplyInfoNode: ASDisplayNode {
                     node.imageNode = nil
                 }
                 if let message = arguments.message {
-                    node.imageNode?.captureProtected = arguments.associatedData.isCopyProtectionEnabled || message.isCopyProtected()
+                    // VENGRAM: features may lift capture protection (VGChatScreenHooks.captureProtection)
+                    node.imageNode?.captureProtected = VGChatScreenHooks.captureProtection(arguments.associatedData.isCopyProtectionEnabled || message.isCopyProtected(), context: arguments.context, chatLocation: .peer(id: message.id.peerId))
                 }
                 
                 titleNode.frame = CGRect(origin: CGPoint(x: leftInset - textInsets.left - 2.0, y: spacing - textInsets.top + 1.0), size: titleLayout.size)

@@ -124,6 +124,7 @@ public enum ChatListNodeEntry: Comparable, Identifiable {
         public internal(set) var storyState: ChatListNodeState.StoryState?
         public internal(set) var requiresPremiumForMessaging: Bool
         public internal(set) var displayAsTopicList: Bool
+        public internal(set) var vgHasAccessory: Bool = false // VENGRAM: a feature decorates this row (ChatListNodeState.vgAccessoryPeerIds)
         
         init(
             index: EngineChatList.Item.Index,
@@ -327,6 +328,9 @@ public enum ChatListNodeEntry: Comparable, Identifiable {
                 return false
             }
             if lhs.displayAsTopicList != rhs.displayAsTopicList {
+                return false
+            }
+            if lhs.vgHasAccessory != rhs.vgHasAccessory { // VENGRAM: see vgHasAccessory
                 return false
             }
             return true
@@ -635,7 +639,7 @@ private func chatListItemIsPinned(_ item: EngineChatList.Item?) -> Bool {
     return false
 }
 
-public func chatListNodeEntriesForView(view: EngineChatList, state: ChatListNodeState, savedMessagesPeer: EnginePeer?, foundPeers: [(EnginePeer, EnginePeer?)], hideArchivedFolderByDefault: Bool, displayArchiveIntro: Bool, mode: ChatListNodeMode, chatListLocation: ChatListControllerLocation, contacts: [ChatListContactPeer], accountPeerId: EnginePeer.Id, isMainTab: Bool) -> (entries: [ChatListNodeEntry], loading: Bool) {
+public func chatListNodeEntriesForView(view: EngineChatList, state: ChatListNodeState, savedMessagesPeer: EnginePeer?, foundPeers: [(EnginePeer, EnginePeer?)], hideArchivedFolderByDefault: Bool, displayArchiveIntro: Bool, mode: ChatListNodeMode, chatListLocation: ChatListControllerLocation, contacts: [ChatListContactPeer], accountPeerId: EnginePeer.Id, isMainTab: Bool, vgContext: AccountContext? = nil /* VENGRAM: promoted chat policy (VGChatListHooks.hidesPromoChat) */) -> (entries: [ChatListNodeEntry], loading: Bool) {
     var groupItems = view.groupItems
     if isMainTab && state.archiveStoryState != nil && groupItems.isEmpty {
         groupItems.append(EngineChatList.GroupItem(
@@ -681,7 +685,11 @@ public func chatListNodeEntriesForView(view: EngineChatList, state: ChatListNode
         pinnedIndexOffset += UInt16(groupEntryCount)
     }
     
+    // VENGRAM: a feature may leave the promoted chat out (VGChatListHooks.hidesPromoChat, asked once per kind)
+    var vgHidesPromo: (proxy: Bool, psa: Bool) = (false, false)
+    if let vgContext, !view.additionalItems.isEmpty { vgHidesPromo = (vgChatListHidesPromoChat(context: vgContext, isProxy: true), vgChatListHidesPromoChat(context: vgContext, isProxy: false)) }
     let filteredAdditionalItemEntries = view.additionalItems.filter { item -> Bool in
+        if case .proxy = item.promoInfo.content { if vgHidesPromo.proxy { return false } } else if vgHidesPromo.psa { return false } // VENGRAM: see vgHidesPromo
         return item.item.renderedPeer.peerId != state.hiddenPsaPeerId
     }
     
@@ -1042,6 +1050,10 @@ public func chatListNodeEntriesForView(view: EngineChatList, state: ChatListNode
         return ([.HeaderEntry], true)
     } else if result.count == 1, case .HoleEntry = result[0] {
         return ([.HeaderEntry], true)
+    }
+    // VENGRAM: mark rows a feature decorates so they re-lay out when that changes (ChatListNodeState.vgAccessoryPeerIds)
+    if !state.vgAccessoryPeerIds.isEmpty {
+        for i in result.indices { if case var .PeerEntry(data) = result[i], state.vgAccessoryPeerIds.contains(data.peer.peerId) { data.vgHasAccessory = true; result[i] = .PeerEntry(data) } }
     }
     return (result, view.isLoading)
 }

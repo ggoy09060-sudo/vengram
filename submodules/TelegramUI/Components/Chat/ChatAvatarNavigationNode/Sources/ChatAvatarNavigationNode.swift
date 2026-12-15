@@ -41,6 +41,9 @@ public final class ChatAvatarNavigationNode: ASDisplayNode {
     
     private var cachedDataDisposable = MetaDisposable()
     private var hierarchyTrackingLayer: HierarchyTrackingLayer?
+    // VENGRAM: the clip style the chat asked for (forums: rounded rect) — the ring, the video and the
+    // glass behind the button follow square avatars through it
+    private var vgClipStyle: AvatarNodeClipStyle = .round
     
     private var trackingIsInHierarchy: Bool = false {
         didSet {
@@ -138,6 +141,7 @@ public final class ChatAvatarNavigationNode: ASDisplayNode {
         }
         
         self.avatarNode.isHidden = false
+        self.vgClipStyle = clipStyle // VENGRAM: see the property
         self.avatarNode.setPeer(context: context, theme: theme, peer: peer, authorOfMessage: authorOfMessage, overrideImage: overrideImage, emptyColor: emptyColor, clipStyle: clipStyle, synchronousLoad: synchronousLoad, displayDimensions: displayDimensions, storeUnrounded: storeUnrounded)
         
         if let peer, case let .channel(channel) = peer, channel.linkedCommunityId != nil, !"".isEmpty {
@@ -326,7 +330,9 @@ public final class ChatAvatarNavigationNode: ASDisplayNode {
                     colors: AvatarStoryIndicatorComponent.Colors(theme: theme),
                     activeLineWidth: 1.0,
                     inactiveLineWidth: 1.0,
-                    counters: nil
+                    counters: nil,
+                    isRoundedRect: self.vgSquareAvatarCornerRadius() != nil, // VENGRAM: square avatars — not a circle
+                    roundedRectCornerFraction: vgAvatarRingCornerFraction()
                 )),
                 environment: {},
                 containerSize: self.avatarNode.bounds.insetBy(dx: 2.0, dy: 2.0).size
@@ -403,9 +409,29 @@ public final class ChatAvatarNavigationNode: ASDisplayNode {
         self.avatarVideoNode?.updateVisibility(isVisible)
       
         if let videoNode = self.avatarVideoNode {
-            videoNode.updateLayout(size: self.avatarNode.frame.size, cornerRadius: self.avatarNode.frame.size.width / 2.0, transition: .immediate)
+            videoNode.updateLayout(size: self.avatarNode.frame.size, cornerRadius: self.vgSquareAvatarCornerRadius() ?? (self.avatarNode.frame.size.width / 2.0), transition: .immediate) // VENGRAM: square avatars
             videoNode.frame = self.avatarNode.bounds
         }
+    }
+
+    // VENGRAM: corner radius of the avatar when square avatars make it a rounded square, nil for
+    // Telegram's circle (and for the emoji status that replaces the avatar)
+    private func vgSquareAvatarCornerRadius() -> CGFloat? {
+        if self.avatarNode.isHidden || !VGAvatarHooks.currentShape().squareAvatars {
+            return nil
+        }
+        let side = self.avatarNode.frame.width
+        return vgAvatarCornerRadius(side: side, isForum: self.vgClipStyle == .roundedRect, upstream: side * 0.5)
+    }
+}
+
+// VENGRAM: the navigation bar's glass around this button is concentric with a rounded-square avatar
+extension ChatAvatarNavigationNode: VGNavigationButtonGlassShape {
+    public func vgGlassCornerRadius(height: CGFloat) -> CGFloat? {
+        guard let avatarRadius = self.vgSquareAvatarCornerRadius() else {
+            return nil
+        }
+        return avatarRadius + max(0.0, (height - self.avatarNode.frame.height) * 0.5)
     }
 }
 

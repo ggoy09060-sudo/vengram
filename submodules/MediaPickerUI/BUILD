@@ -63,6 +63,9 @@ swift_library(
         "//submodules/TelegramUI/Components/ChatMediaSend",
         "//submodules/TelegramUI/Components/MediaGrid",
         "//submodules/TelegramUI/Components/MediaGridPhotoLibrary",
+        # VENGRAM: SG-F5 and «Send as a round video» settings.
+        "//Vengram/VGCore:VGCore",
+        "//Vengram/Features/CameraMasks:VGCameraPipeline",
     ],
     visibility = [
         "//visibility:public",

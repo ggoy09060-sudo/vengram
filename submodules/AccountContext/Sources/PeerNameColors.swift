@@ -1,6 +1,7 @@
 import Foundation
 import UIKit
 import TelegramCore
+import VGAppearanceSettings // VENGRAM: name color saturation
 
 private extension PeerNameColors.Colors {
     init?(colors: EngineAvailableColorOptions.MultiColorPack) {
@@ -112,7 +113,21 @@ public class PeerNameColors: Equatable {
     public let profileColorsChannelMinRequiredBoostLevel: [Int32: Int32]
     public let profileColorsGroupMinRequiredBoostLevel: [Int32: Int32]
     
+    // VENGRAM: desaturated name colors, made once per (color, saturation) and not on every `get`
+    private let vgCache = VGNameColorCache()
+    
     public func get(_ color: PeerNameColor, dark: Bool = false) -> Colors {
+        let colors = self.vgUpstreamGet(color, dark: dark)
+        // VENGRAM: name color saturation (appearance.theme.nameSaturation); 1 = the server's colors
+        let saturation = VGAppearanceSnapshot.current.nameColorSaturation
+        if saturation >= 1.0 {
+            return colors
+        }
+        return self.vgCache.colors(colors, key: Int64(color.rawValue) << 1 | (dark ? 1 : 0), saturation: saturation)
+    }
+    
+    // VENGRAM: the upstream body of `get`
+    private func vgUpstreamGet(_ color: PeerNameColor, dark: Bool) -> Colors {
         if dark, let colors = self.darkColors[color.rawValue] {
             return colors
         } else if let colors = self.colors[color.rawValue] {
@@ -360,4 +375,39 @@ public extension PeerCollectibleColor {
             return nil
         }
     }
+}
+
+// VENGRAM: cache of name colors with reduced saturation (appearance.theme.nameSaturation)
+private final class VGNameColorCache {
+    private let lock = NSLock()
+    private var saturation: Double = 1.0
+    private var values: [Int64: PeerNameColors.Colors] = [:]
+
+    func colors(_ colors: PeerNameColors.Colors, key: Int64, saturation: Double) -> PeerNameColors.Colors {
+        self.lock.lock()
+        defer {
+            self.lock.unlock()
+        }
+        if self.saturation != saturation {
+            self.saturation = saturation
+            self.values.removeAll()
+        }
+        if let value = self.values[key] {
+            return value
+        }
+        let value = PeerNameColors.Colors(main: vgDesaturated(colors.main, saturation), secondary: colors.secondary.flatMap { vgDesaturated($0, saturation) }, tertiary: colors.tertiary.flatMap { vgDesaturated($0, saturation) })
+        self.values[key] = value
+        return value
+    }
+}
+
+private func vgDesaturated(_ color: UIColor, _ saturation: Double) -> UIColor {
+    var hue: CGFloat = 0.0
+    var currentSaturation: CGFloat = 0.0
+    var brightness: CGFloat = 0.0
+    var alpha: CGFloat = 0.0
+    guard color.getHue(&hue, saturation: &currentSaturation, brightness: &brightness, alpha: &alpha) else {
+        return color
+    }
+    return UIColor(hue: hue, saturation: currentSaturation * CGFloat(saturation), brightness: brightness, alpha: alpha)
 }

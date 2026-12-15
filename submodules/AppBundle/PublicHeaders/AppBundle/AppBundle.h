@@ -3,6 +3,12 @@
 
 NSBundle * _Nonnull getAppBundle(void);
 
+// VENGRAM: icon packs (VGInterface). An immutable «asset name → image» table published by the
+// icon pack resolver; `UIImage(bundleImageName:)` answers from it before the asset catalog.
+// VENGRAM: no pack — one atomic load per lookup; with a pack — a retain under an unfair lock. A replaced
+// table is freed when its last reader is done (GHOST). `nil` (the default) = Telegram's assets.
+void VGAppBundleSetImageOverrides(NSDictionary<NSString *, UIImage *> * _Nullable overrides);
+
 @interface UIImage (AppBundle)
 
 - (instancetype _Nullable)initWithBundleImageName:(NSString * _Nonnull)bundleImageName;

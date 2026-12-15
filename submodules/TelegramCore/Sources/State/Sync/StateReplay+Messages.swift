@@ -1,4 +1,5 @@
 import Foundation
+import VGCore // VENGRAM: hook points (VGHookPoint.isEmpty)
 import Postbox
 import SwiftSignalKit
 internal import TelegramApi
@@ -325,6 +326,8 @@ extension ReplayContext {
     }
     
     func applyDeleteMessagesWithGlobalIds(_ ids: [Int32]) {
+        // VENGRAM: features may keep deleted messages (VGUpdateHooks.messagesWillBeDeleted)
+        let ids = VGUpdateHooks.messagesWillBeDeleted.isEmpty ? ids : vgGlobalMessageIdsToDelete(ids, source: .remoteUpdate, transaction: transaction, accountPeerId: accountPeerId)
         // An id that names no stored message names no chat: the counters that could count it are forgotten.
         let attributed = transaction.messageIdsForGlobalIds(ids).count
         var resourceIds: [MediaResourceId] = []
@@ -341,6 +344,8 @@ extension ReplayContext {
     }
     
     func applyDeleteMessages(_ ids: [MessageId]) {
+        // VENGRAM: features may keep deleted messages (VGUpdateHooks.messagesWillBeDeleted)
+        let ids = VGUpdateHooks.messagesWillBeDeleted.isEmpty ? ids : vgMessageIdsToDelete(ids, source: .remoteUpdate, transaction: transaction, accountPeerId: accountPeerId)
         _internal_deleteMessages(transaction: transaction, mediaBox: mediaBox, ids: ids, manualAddMessageThreadStatsDifference: { id, add, remove in
             self.addMessageThreadStatsDifference(threadKey: id, remove: remove, addedMessagePeer: nil, addedMessageId: nil, isOutgoing: false)
         })
@@ -352,7 +357,8 @@ extension ReplayContext {
             updatePeerChatInclusionWithMinTimestamp(transaction: transaction, id: id.peerId, minTimestamp: message.timestamp, forceRootGroupIfNotExists: false)
         }
         var resourceIds: [MediaResourceId] = []
-        transaction.deleteMessagesInRange(peerId: id.peerId, namespace: id.namespace, minId: 1, maxId: id.id, forEachMedia: { media in
+        // VENGRAM: features may keep messages of a cleared history (VGUpdateHooks.historyWillBeCleared)
+        vgDeleteMessagesInRange(transaction: transaction, peerId: id.peerId, namespace: id.namespace, minId: 1, maxId: id.id, source: .remoteUpdate, forEachMedia: { media in
             addMessageMediaResourceIdsToRemove(media: media, resourceIds: &resourceIds)
         })
         if !resourceIds.isEmpty {
@@ -373,7 +379,10 @@ extension ReplayContext {
                 generatedEvent = reactionGeneratedEvent(previousMessage.reactionsAttribute, message.reactionsAttribute, message: message, transaction: transaction)
             }
 
-            return .update(mergedServerMessageUpdate(previous: previousMessage, updated: message))
+            var updatedMessage = mergedServerMessageUpdate(previous: previousMessage, updated: message)
+            // VENGRAM: features may keep the previous version (VGUpdateHooks.messageWillBeEdited)
+            if !VGUpdateHooks.messageWillBeEdited.isEmpty { updatedMessage = updatedMessage.withUpdatedAttributes(vgEditedMessageAttributes(previous: previousMessage, updatedText: updatedMessage.text, updatedMedia: updatedMessage.media, attributes: updatedMessage.attributes, accountPeerId: accountPeerId, transaction: transaction)) }
+            return .update(updatedMessage)
         })
         // A fetch in flight may be bringing the message with its old content, over the edited one or, with none stored
         // here, instead of it; it stores this edit in its place (Postbox's record of recent edits,

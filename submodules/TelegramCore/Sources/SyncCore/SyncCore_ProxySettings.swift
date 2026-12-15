@@ -128,6 +128,8 @@ public struct ProxySettings: Codable, Equatable {
     
     public var effectiveActiveServer: ProxyServerSettings? {
         if self.enabled, let activeServer = self.activeServer {
+            // VENGRAM: features may bypass the proxy for now, e.g. while a VPN is up (VGNetworkHooks.useProxy)
+            if !vgShouldUseProxy(activeServer) { return nil }
             return activeServer
         } else {
             return nil

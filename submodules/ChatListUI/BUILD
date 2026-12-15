@@ -7,11 +7,23 @@ swift_library(
     module_name = "ChatListUI",
     srcs = glob([
         "Sources/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: Vengram hook points (chat list points compile in via the filegroup)
+        "//Vengram/VGHooks:ChatListUIHookSources",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
     deps = [
+        # VENGRAM: Vengram hook points (chat list points compile in via the filegroup)
+        "//Vengram/VGCore:VGCore",
+        "//Vengram/VGHooks:VGHooks",
+        # VENGRAM: Swiftgram-parity settings (W5-SG)
+        "//Vengram/Features/Shared:VGFeaturesShared",
+        # VENGRAM: a tap on the nick badge (VGNickBadgeSlot.tappableBadgeView)
+        "//Vengram/Features/ProfileExport:VGNickBadgeSlot",
+        # VENGRAM: checkmark colors of the rows (appearance snapshot)
+        "//Vengram/Features/Appearance:VGAppearanceSettings",
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
         "//submodules/AsyncDisplayKit:AsyncDisplayKit",
         "//submodules/Display:Display",

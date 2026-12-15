@@ -567,6 +567,7 @@ private final class StarsContextImpl {
     
     private let disposable = MetaDisposable()
     private var updateDisposable: Disposable?
+    private var vgInvalidationDisposable: Disposable? // VENGRAM: re-publish on VGStarsHooks.invalidate()
     
     init(account: Account, ton: Bool) {
         assert(Queue.mainQueue().isCurrent())
@@ -588,12 +589,17 @@ private final class StarsContextImpl {
             self.updateState(StarsContext.State(flags: [], balance: balance, subscriptions: state.subscriptions, canLoadMoreSubscriptions: state.canLoadMoreSubscriptions, transactions: state.transactions, canLoadMoreTransactions: state.canLoadMoreTransactions, isLoading: false))
             self.load(force: true)
         })
+        // VENGRAM: the shown balance follows a feature's change at once (VGStarsHooks.invalidate())
+        self.vgInvalidationDisposable = vgObserveStarsBalanceInvalidation(ton: ton, { [weak self] in
+            if let strongSelf = self, let state = strongSelf._state { strongSelf._statePromise.set(.single(vgDisplayedStarsState(state, ton: strongSelf.ton))) }
+        })
     }
     
     deinit {
         assert(Queue.mainQueue().isCurrent())
         self.disposable.dispose()
         self.updateDisposable?.dispose()
+        self.vgInvalidationDisposable?.dispose() // VENGRAM: see vgInvalidationDisposable
     }
     
     private var previousLoadTimestamp: Double?
@@ -643,7 +649,7 @@ private final class StarsContextImpl {
     
     private func updateState(_ state: StarsContext.State) {
         self._state = state
-        self._statePromise.set(.single(state))
+        self._statePromise.set(.single(vgDisplayedStarsState(state, ton: self.ton))) // VENGRAM: the balance as features show it (VGStarsHooks.displayedBalance); `_state` keeps the real one
     }
     
     var onUpdate: Signal<Void, NoError> {
@@ -1127,7 +1133,7 @@ public final class StarsContext {
     public var currentState: StarsContext.State? {
         var state: StarsContext.State?
         self.impl.syncWith { impl in
-            state = impl._state
+            state = impl._state.flatMap { vgDisplayedStarsState($0, ton: impl.ton) } // VENGRAM: the balance as features show it (VGStarsHooks.displayedBalance)
         }
         return state
     }

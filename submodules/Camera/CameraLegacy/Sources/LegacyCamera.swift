@@ -6,6 +6,8 @@ import CoreImage
 import TelegramCore
 import DeviceModel
 import Camera
+// VENGRAM: Vengram round video settings and frame processor (masks)
+import VGCameraPipeline
 
 final class CameraSession {
     private let singleSession: AVCaptureSession?
@@ -53,12 +55,19 @@ final class CameraDeviceContext {
     let input = CameraInput()
     let output: CameraOutput
         
-    init(session: CameraSession, exclusive: Bool, additional: Bool, ciContext: CIContext, colorSpace: CGColorSpace, isRoundVideo: Bool = false) {
+    // VENGRAM: round video settings of this session (snapshot)
+    private let vgRecording: VGRoundVideoRecordingConfig
+        
+    init(session: CameraSession, exclusive: Bool, additional: Bool, ciContext: CIContext, colorSpace: CGColorSpace, isRoundVideo: Bool = false, frameProcessor: VGCameraFrameProcessor? = nil) {
         self.session = session
         self.exclusive = exclusive
         self.additional = additional
         self.isRoundVideo = isRoundVideo
         self.output = CameraOutput(exclusive: exclusive, ciContext: ciContext, colorSpace: colorSpace, use32BGRA: isRoundVideo)
+        // VENGRAM: see `vgRecording`; the processor applies masks to the frames of this camera
+        self.vgRecording = isRoundVideo ? VGRoundVideoConfig.recording() : .standard
+        self.output.vgRecording = self.vgRecording
+        self.output.vgFrameProcessor = frameProcessor
     }
     
     func configure(position: Camera.Position, previewView: LegacyCameraSimplePreviewView?, audio: Bool, photo: Bool, metadata: Bool, preferWide: Bool = false, preferLowerFramerate: Bool = false, switchAudio: Bool = true, captureMode: CameraCaptureMode? = nil) {
@@ -91,6 +100,10 @@ final class CameraDeviceContext {
     
     private func maxDimensions(additional: Bool, preferWide: Bool) -> CMVideoDimensions {
         if self.isRoundVideo && self.exclusive {
+            // VENGRAM: a square above 480 needs the 1280×720 format
+            if self.vgRecording.needsHighResolutionCapture(defaultSide: Int(videoMessageDimensions.width)) {
+                return CMVideoDimensions(width: 1280, height: 720)
+            }
             return CMVideoDimensions(width: 640, height: 480)
         } else {
             if additional || preferWide {
@@ -102,6 +115,10 @@ final class CameraDeviceContext {
     }
     
     private func preferredMaxFrameRate(useLower: Bool) -> Double {
+        // VENGRAM: 60 fps round videos (one camera only)
+        if self.isRoundVideo && self.exclusive && self.vgRecording.frameRate == 60 {
+            return 60.0
+        }
         if !self.exclusive || self.isRoundVideo || useLower {
             return 30.0
         }
@@ -338,11 +355,11 @@ private final class CameraContext {
         if enabled {
             self.configure {
                 self.mainDeviceContext?.invalidate()
-                self.mainDeviceContext = CameraDeviceContext(session: self.session, exclusive: false, additional: false, ciContext: self.ciContext, colorSpace: self.colorSpace, isRoundVideo: self.initialConfiguration.isRoundVideo)
+                self.mainDeviceContext = CameraDeviceContext(session: self.session, exclusive: false, additional: false, ciContext: self.ciContext, colorSpace: self.colorSpace, isRoundVideo: self.initialConfiguration.isRoundVideo, frameProcessor: self.initialConfiguration.frameProcessor /* VENGRAM: masks */)
                 self.mainDeviceContext?.device.queue = self.queue
                 self.mainDeviceContext?.configure(position: .back, previewView: self.simplePreviewView, audio: self.initialConfiguration.audio, photo: self.initialConfiguration.photo, metadata: self.initialConfiguration.metadata)
             
-                self.additionalDeviceContext = CameraDeviceContext(session: self.session, exclusive: false, additional: true, ciContext: self.ciContext, colorSpace: self.colorSpace, isRoundVideo: self.initialConfiguration.isRoundVideo)
+                self.additionalDeviceContext = CameraDeviceContext(session: self.session, exclusive: false, additional: true, ciContext: self.ciContext, colorSpace: self.colorSpace, isRoundVideo: self.initialConfiguration.isRoundVideo, frameProcessor: self.initialConfiguration.frameProcessor /* VENGRAM: masks */)
                 self.additionalDeviceContext?.device.queue = self.queue
                 self.additionalDeviceContext?.configure(position: .front, previewView: self.secondaryPreviewView, audio: false, photo: true, metadata: false)
             }
@@ -391,7 +408,7 @@ private final class CameraContext {
                 let preferWide = self.initialConfiguration.preferWide || self.initialConfiguration.isRoundVideo
                 let preferLowerFramerate = self.initialConfiguration.preferLowerFramerate || self.initialConfiguration.isRoundVideo
                 
-                self.mainDeviceContext = CameraDeviceContext(session: self.session, exclusive: true, additional: false, ciContext: self.ciContext, colorSpace: self.colorSpace, isRoundVideo: self.initialConfiguration.isRoundVideo)
+                self.mainDeviceContext = CameraDeviceContext(session: self.session, exclusive: true, additional: false, ciContext: self.ciContext, colorSpace: self.colorSpace, isRoundVideo: self.initialConfiguration.isRoundVideo, frameProcessor: self.initialConfiguration.frameProcessor /* VENGRAM: masks */)
                 self.mainDeviceContext?.device.queue = self.queue
                 self.mainDeviceContext?.configure(position: self.positionValue, previewView: self.simplePreviewView, audio: self.initialConfiguration.audio, photo: self.initialConfiguration.photo, metadata: self.initialConfiguration.metadata, preferWide: preferWide, preferLowerFramerate: preferLowerFramerate, captureMode: self.captureMode)
             }

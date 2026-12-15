@@ -171,5 +171,12 @@ public func chatMessageBubbleImageContentCorners(relativeContentPosition positio
         return ImageCorners(topLeft: topLeftCorner, topRight: topRightCorner, bottomLeft: untailed(bottomLeftCorner), bottomRight: untailed(bottomRightCorner))
     }
     
-    return ImageCorners(topLeft: topLeftCorner, topRight: topRightCorner, bottomLeft: bottomLeftCorner, bottomRight: bottomRightCorner)
+    // VENGRAM: «Без хвостиков» — the media tail goes like the bubble images' tail (vgBubbleDrawsTail)
+    func vgTailless(_ corner: ImageCorner, incoming: Bool) -> ImageCorner {
+        if case let .Tail(radius, _) = corner, !vgBubbleDrawsTail(incoming: incoming) {
+            return .Corner(radius)
+        }
+        return corner
+    }
+    return ImageCorners(topLeft: topLeftCorner, topRight: topRightCorner, bottomLeft: vgTailless(bottomLeftCorner, incoming: true), bottomRight: vgTailless(bottomRightCorner, incoming: false))
 }

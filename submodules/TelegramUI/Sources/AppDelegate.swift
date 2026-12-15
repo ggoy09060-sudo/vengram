@@ -63,6 +63,8 @@ import ChatMediaSend
 import AlertComponent
 #endif
 
+import VGHooks // VENGRAM: launch and lifecycle points
+
 private let handleVoipNotifications = false
 
 private func isTonTransferUrl(_ url: URL) -> Bool {
@@ -691,6 +693,8 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
             self.mainWindow?.presentNative(UIAlertController(title: nil, message: "Error 2", preferredStyle: .alert))
             return true
         }
+        // VENGRAM: Vengram core and feature modules, before the AccountManager and the accounts (FOUNDATION_SPEC §2)
+        vgApplicationDidLaunch(appGroupPath: appGroupUrl.path)
         
         var isDebugConfiguration = false
         #if DEBUG
@@ -995,24 +999,8 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
             self.window?.rootViewController?.dismiss(animated: true, completion: nil)
         }, getAvailableAlternateIcons: {
             if #available(iOS 10.3, *) {
-                var icons = [
-                    PresentationAppIcon(name: "BlueIcon", imageName: "BlueIcon", isDefault: buildConfig.isAppStoreBuild),
-                    PresentationAppIcon(name: "New2", imageName: "New2"),
-                    PresentationAppIcon(name: "New1", imageName: "New1"),
-                    PresentationAppIcon(name: "BlackIcon", imageName: "BlackIcon"),
-                    PresentationAppIcon(name: "BlueClassicIcon", imageName: "BlueClassicIcon"),
-                    PresentationAppIcon(name: "BlackClassicIcon", imageName: "BlackClassicIcon"),
-                    PresentationAppIcon(name: "BlueFilledIcon", imageName: "BlueFilledIcon"),
-                    PresentationAppIcon(name: "BlackFilledIcon", imageName: "BlackFilledIcon")
-                ]
-                if buildConfig.isInternalBuild {
-                    icons.append(PresentationAppIcon(name: "WhiteFilledIcon", imageName: "WhiteFilledIcon"))
-                }
-                
-                icons.append(PresentationAppIcon(name: "Premium", imageName: "Premium", isPremium: true))
-                icons.append(PresentationAppIcon(name: "PremiumTurbo", imageName: "PremiumTurbo", isPremium: true))
-                icons.append(PresentationAppIcon(name: "PremiumBlack", imageName: "PremiumBlack", isPremium: true))
-                
+                // VENGRAM: client branding — only Vengram's ghost; Telegram's icons and the duck are not shipped (owner, 2026-10-27, 2026-10-28)
+                let icons = [PresentationAppIcon(name: "Ghost", imageName: "VengramIcon@3x", isDefault: true)]
                 return icons
             } else {
                 return []
@@ -1060,6 +1048,8 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
             try resetWalletLocalSecrets()
         })
         self.accountManager = accountManager
+        // VENGRAM: Vengram's own requests follow the user's SOCKS5 proxy (VGNetwork, W1-1 bridge)
+        vgCoreAttachProxySettings(accountManager: accountManager)
 
         telegramUIDeclareEncodables()
         initializeAccountManagement()
@@ -1674,7 +1664,7 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
                         }
                     } |> mapToSignal { otherAccountName -> Signal<[ApplicationShortcutItem], NoError> in
                         let presentationData = context.context.sharedContext.currentPresentationData.with { $0 }
-                        return .single(applicationShortcutItems(strings: presentationData.strings, otherAccountName: otherAccountName))
+                        return vgApplicationShortcutItems(applicationShortcutItems(strings: presentationData.strings, otherAccountName: otherAccountName), context: context.context) // VENGRAM: features' quick actions first (VGAppShortcutHooks), re-emitted on their changes
                     }
                 } else {
                     return .single([])
@@ -2134,6 +2124,8 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
     }
 
     func handleWillResignActive() {
+        // VENGRAM: foreground tasks stop, settings are flushed, lifecycle observers (VGLifecycleHooks)
+        vgApplicationWillResignActive()
         self.isActiveValue = false
         self.isActivePromise.set(false)
         self.clearNotificationsManager?.commitNow()
@@ -2161,6 +2153,8 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
     }
 
     func handleDidEnterBackground() {
+        // VENGRAM: lifecycle observers, e.g. chat lock (VGLifecycleHooks)
+        vgApplicationDidEnterBackground()
         let _ = (self.sharedContextPromise.get()
         |> take(1)
         |> deliverOnMainQueue).start(next: { sharedApplicationContext in
@@ -2243,6 +2237,8 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
     }
 
     func handleDidBecomeActive() {
+        // VENGRAM: throttled foreground tasks and lifecycle observers (VGForegroundTaskScheduler, VGLifecycleHooks)
+        vgApplicationDidBecomeActive()
         self.isInForegroundValue = true
         self.isInForegroundPromise.set(true)
         self.isActiveValue = true
@@ -2839,6 +2835,8 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
             if let authContext = authContext, let confirmationCode = parseConfirmationCodeUrl(sharedContext: sharedContext, url: url) {
                 authContext.rootController.applyConfirmationCode(confirmationCode)
             } else if let context = context {
+                // VENGRAM: vengram:// and gg:// links, features first (VGLifecycleHooks.openURL)
+                if VGLifecycleHooks.handleURL(url, context: context.context, navigationController: context.rootController) { return }
                 if (WalletContext.isTonConnectUrl(url.absoluteString) || url.scheme?.lowercased() == "ton"), !WalletConfiguration.with(appConfiguration: context.context.currentAppConfiguration.with { $0 }).isAvailable {
                     self.presentWalletUnavailable(in: context)
                 } else if WalletContext.isTonConnectUrl(url.absoluteString) {
@@ -3047,6 +3045,7 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
     }
     
     func handleShortcutItem(_ shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
+        if vgHandleFeatureShortcutItem(shortcutItem, authorizedContext: self.context.get(), completionHandler: completionHandler) { return } // VENGRAM: a feature's quick action, e.g. «Войти с призраком» (VGAppShortcutHooks)
         let _ = (self.sharedContextPromise.get()
         |> take(1)
         |> deliverOnMainQueue).start(next: { sharedContext in
@@ -3071,6 +3070,8 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
                                     context.switchAccount()
                                 case .appIcon:
                                     context.openAppIcon()
+                                case .vgFeature: // VENGRAM: handled before (vgHandleFeatureShortcutItem)
+                                    break
                             }
                         }
                     }

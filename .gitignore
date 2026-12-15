@@ -87,5 +87,23 @@ submodules/TelegramApi/Tests/SwiftPMGenerated/
 /Telegram.app/
 build/accessibility/
 
+# Vengram: keys and generated Xcode pin
+build-system/vengram-configuration.json
+build-system/VGXcode/
+build-system/VGXcode.bazelrc
+
+# Vengram: distribution signing (certificate + profiles) and build output
+build-system/vengram-codesigning/
+build-output/
+
+# Vengram: App Store Connect API key id + issuer for TestFlight uploads (VGUploadTestFlight.sh)
+build-system/vengram-appstoreconnect.json
+
+# Vengram: remake notes (plans, agent cards, state, module docs) stay local, out of the public repo
+/VGREMAKE/
+/Vengram/**/*.md
+
+# Vengram: App Review sign-in page and review watcher (Cloudflare Worker vengram-reviewcode), stays local
+/review-parser/
 # The Lean sync core's SwiftPM copy of its generated sources (submodules/TelegramCore/SyncCore/generate-swiftpm.sh).
 submodules/TelegramCore/Sources/State/Core/SwiftPMGenerated/

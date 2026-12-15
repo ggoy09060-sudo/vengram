@@ -20,6 +20,7 @@ import TemporaryCachedPeerDataManager
 import CallsEmoji
 import TdBinding
 import LiquidGlassShapes
+import VGCallCameraHooks // VENGRAM: virtual camera capturer (W3-2)
 
 private extension PresentationGroupCallState {
     static func initialValue(myPeerId: PeerId, title: String?, scheduleTimestamp: Int32?, subscribedToScheduled: Bool, isChannel: Bool) -> PresentationGroupCallState {
@@ -849,6 +850,8 @@ public final class PresentationGroupCallImpl: PresentationGroupCall {
     public let isStream: Bool
     private let streamPeerId: EnginePeer.Id?
     private let sharedAudioContext: SharedCallAudioContext?
+    // VENGRAM: the shared audio device of this call for Vengram call features (soundboard)
+    public var vgAudioDevice: OngoingCallContext.AudioDevice? { return self.sharedAudioContext?.audioDevice }
     
     public let isConference: Bool
     private let beginWithVideo: Bool
@@ -3374,7 +3377,7 @@ public final class PresentationGroupCallImpl: PresentationGroupCall {
     
     public func makeOutgoingVideoView(requestClone: Bool, completion: @escaping (PresentationCallVideoView?, PresentationCallVideoView?) -> Void) {
         if self.videoCapturer == nil {
-            let videoCapturer = OngoingCallVideoCapturer()
+            let videoCapturer = VGCallCameraHooks.makeCameraCapturer() ?? OngoingCallVideoCapturer() // VENGRAM: virtual camera (W3-2, VGCallCameraHooks)
             self.videoCapturer = videoCapturer
         }
 
@@ -3520,7 +3523,7 @@ public final class PresentationGroupCallImpl: PresentationGroupCall {
     
     public func requestVideo() {
         if self.videoCapturer == nil {
-            let videoCapturer = OngoingCallVideoCapturer()
+            let videoCapturer = VGCallCameraHooks.makeCameraCapturer() ?? OngoingCallVideoCapturer() // VENGRAM: virtual camera (W3-2, VGCallCameraHooks)
             self.videoCapturer = videoCapturer
         }
 
@@ -3582,6 +3585,7 @@ public final class PresentationGroupCallImpl: PresentationGroupCall {
     
     public func switchVideoCamera() {
         self.useFrontCamera = !self.useFrontCamera
+        if let videoCapturer = self.videoCapturer, VGCallCameraHooks.switchCamera(capturer: videoCapturer, isFront: self.useFrontCamera) { return } // VENGRAM: virtual camera (W3-2, VGCallCameraHooks)
         self.videoCapturer?.switchVideoInput(isFront: self.useFrontCamera)
     }
 

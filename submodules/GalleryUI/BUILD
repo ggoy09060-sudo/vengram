@@ -12,6 +12,11 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = [
+        # VENGRAM: Vengram hook points
+        "//Vengram/VGCore:VGCore",
+        "//Vengram/VGHooks:VGHooks",
+        # VENGRAM: Swiftgram-parity settings (W5-SG)
+        "//Vengram/Features/Shared:VGFeaturesShared",
         "//submodules/UrlWhitelist",
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
         "//submodules/AsyncDisplayKit:AsyncDisplayKit",

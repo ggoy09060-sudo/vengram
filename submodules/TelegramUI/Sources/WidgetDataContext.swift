@@ -232,7 +232,7 @@ final class WidgetDataContext {
                             isForum = true
                         }
                         
-                        result.append(WidgetDataPeer(id: peerId.toInt64(), name: name, lastName: lastName, letters: [], avatarPath: nil, badge: nil, message: WidgetDataPeer.Message(accountPeerId: account.peerId, message: message), isForum: isForum))
+                        result.append(WidgetDataPeer(id: peerId.toInt64(), name: name, lastName: lastName, letters: [], avatarPath: nil, badge: nil, message: VGContentPrivacyHooks.hidesContent(accountId: account.id, peerId: peerId) ? nil : WidgetDataPeer.Message(accountPeerId: account.peerId, message: message), isForum: isForum)) // VENGRAM: no message of a protected chat in the widget (VGContentPrivacyHooks.hidesContent)
                     }
                     result.sort(by: { lhs, rhs in
                         return lhs.id < rhs.id

@@ -7,7 +7,10 @@ swift_library(
     module_name = "TabBarComponent",
     srcs = glob([
         "Sources/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: tab bar style point (organizer, labels, height — W2-5)
+        "//Vengram/Features/Interface:TabBarComponentPointSources",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
@@ -26,6 +29,8 @@ swift_library(
         "//submodules/SearchBarNode",
         "//submodules/TelegramUI/Components/TabSelectionRecognizer",
         "//submodules/TelegramUI/Components/TabBarLayout",
+        # VENGRAM: hook points
+        "//Vengram/VGCore:VGCore",
     ],
     visibility = [
         "//visibility:public",

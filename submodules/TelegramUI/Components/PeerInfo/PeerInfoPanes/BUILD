@@ -10,6 +10,8 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = [
+        # VENGRAM: capture protection of shared media (VGChatScreenHooks), moved here with PeerInfoPaneContainerNode.swift in 13.5
+        "//Vengram/VGHooks:VGHooks",
         "//submodules/AccountContext",
         "//submodules/AsyncDisplayKit",
         "//submodules/TelegramUI/Components/BatchVideoRendering",

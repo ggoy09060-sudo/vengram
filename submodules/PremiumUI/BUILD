@@ -61,6 +61,7 @@ swift_library(
         ":PremiumUIBundle",
     ],
     deps = [
+        "//Vengram/VGCore:VGCore", # VENGRAM: подписи вместо покупки Premium
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
         "//submodules/AsyncDisplayKit:AsyncDisplayKit",
         "//submodules/Display:Display",

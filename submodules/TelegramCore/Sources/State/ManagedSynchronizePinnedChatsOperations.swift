@@ -257,7 +257,9 @@ private func synchronizePinnedChats(transaction: Transaction, postbox: Postbox, 
             }, postbox: postbox, source: .network(network), accountPeerId: accountPeerId, parsedPeers: parsedPeers, storeMessages: storeMessages, resolveThreads: false, { transaction, additionalPeers, additionalMessages -> Signal<Void, NoError> in
                 updatePeers(transaction: transaction, accountPeerId: accountPeerId, peers: parsedPeers.union(with: additionalPeers))
                 
-                transaction.setPinnedItemIds(groupId: groupId, itemIds: resultingItemIds)
+                // VENGRAM: features keep a local tail of pins beyond the server limit (VGPinnedChatsHooks.sync)
+                let (storedItemIds, serverItemIds) = vgPinnedChatsSync(previous: initialRemoteItemIds, local: localItemIds, remote: remoteItemIds, merged: resultingItemIds, groupId: groupId, accountPeerId: accountPeerId, transaction: transaction)
+                transaction.setPinnedItemIds(groupId: groupId, itemIds: storedItemIds) // VENGRAM: see above
                 
                 transaction.updateCurrentPeerNotificationSettings(notificationSettings)
                 
@@ -304,11 +306,12 @@ private func synchronizePinnedChats(transaction: Transaction, postbox: Postbox, 
                 // A private chat or basic group without an anchor takes its dialog's top (R1).
                 setFirstHistoryAnchorsFromDialogTops(transaction: transaction, tops: dialogTopMessages)
                 
-                if remoteItemIds == resultingItemIds {
+                // VENGRAM: only the server's prefix of the pins goes to the server (VGPinnedChatsHooks.sync)
+                if remoteItemIds == serverItemIds {
                     return .complete()
                 } else {
                     var inputDialogPeers: [Api.InputDialogPeer] = []
-                    for itemId in resultingItemIds {
+                    for itemId in serverItemIds { // VENGRAM: see above
                         switch itemId {
                             case let .peer(peerId):
                                 if let peer = transaction.getPeer(peerId), let inputDialogPeer = apiInputDialogPeer(peer) {
@@ -370,7 +373,11 @@ private func synchronizePinnedSavedChats(transaction: Transaction, postbox: Post
             }
             updatePeers(transaction: transaction, accountPeerId: accountPeerId, peers: parsedPeers)
             let localItemIds = transaction.getPeerPinnedThreads(peerId: accountPeerId).map { PinnedItemId.peer(PeerId($0)) }
-            let resultingItemIds = mergedPinnedItemIds(base: initialRemoteItemIds, local: localItemIds, server: remoteItemIds)
+            // VENGRAM: features keep a local tail of «Избранное» pins beyond the server's limit: the tail still pinned here
+            // joins the server's list before the merge (the base holds it, so it would read as removed on the server),
+            // and only the server's part of the result is sent (VGPinnedChatsHooks.listFromServer / listToServer)
+            let vgRemoteItemIds = vgPinnedSavedThreadIdsFromServer(remoteItemIds.map(vgPinnedItemThreadId), peerId: accountPeerId, accountPeerId: accountPeerId, transaction: transaction).map { PinnedItemId.peer(PeerId($0)) }
+            let resultingItemIds = mergedPinnedItemIds(base: initialRemoteItemIds, local: localItemIds, server: vgRemoteItemIds) // VENGRAM: vgRemoteItemIds — see above
             if resultingItemIds != localItemIds {
                 transaction.setPeerPinnedThreads(peerId: accountPeerId, threadIds: resultingItemIds.compactMap { item -> Int64? in
                     if case let .peer(peerId) = item {
@@ -379,11 +386,12 @@ private func synchronizePinnedSavedChats(transaction: Transaction, postbox: Post
                     return nil
                 })
             }
-            if resultingItemIds == remoteItemIds {
+            let vgServerItemIds = vgPinnedSavedThreadIdsToServer(resultingItemIds.map(vgPinnedItemThreadId), accountPeerId: accountPeerId, transaction: transaction).map { PinnedItemId.peer(PeerId($0)) } // VENGRAM: see above
+            if vgServerItemIds == remoteItemIds { // VENGRAM: vgServerItemIds — see above
                 return .complete()
             }
             var inputDialogPeers: [Api.InputDialogPeer] = []
-            for itemId in resultingItemIds {
+            for itemId in vgServerItemIds { // VENGRAM: see above
                 if case let .peer(peerId) = itemId, let peer = transaction.getPeer(peerId), let inputPeer = apiInputPeer(peer) {
                     inputDialogPeers.append(.inputDialogPeer(.init(peer: inputPeer)))
                 }

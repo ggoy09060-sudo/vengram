@@ -27,6 +27,8 @@ swift_library(
         "//submodules/WebUI",
         "//submodules/WalletContext",
         "//submodules/TemporaryCachedPeerDataManager",
+        # VENGRAM: Swiftgram-parity settings (W5-SG), moved here with PeerInfoData.swift in 13.5
+        "//Vengram/Features/Shared:VGFeaturesShared",
     ],
     visibility = [
         "//visibility:public",

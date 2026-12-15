@@ -7,8 +7,14 @@ swift_library(
     module_name = "NotificationServiceExtensionLib",
     srcs = glob([
         "Sources/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: Vengram launch and push-content point in the extension
+        "//Vengram/VGHooks:NotificationServiceHookSources",
+    ],
     deps = [
+        # VENGRAM: Vengram core and the light shared part of the features
+        "//Vengram/VGCore:VGCore",
+        "//Vengram/Features/Shared:VGFeaturesShared",
         "//submodules/Postbox:Postbox",
         "//submodules/TelegramCore:TelegramCore",
         "//submodules/BuildConfig:BuildConfig",

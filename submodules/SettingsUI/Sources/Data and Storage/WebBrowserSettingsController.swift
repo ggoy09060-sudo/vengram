@@ -13,6 +13,8 @@ import ItemListPeerActionItem
 import UndoUI
 import WebKit
 import PersistentStringHash
+import VGCore // VENGRAM: Vengram strings (W5-SG)
+import VGFeaturesShared // VENGRAM: Swiftgram-parity settings (W5-SG)
 
 private final class WebBrowserSettingsControllerArguments {
     let context: AccountContext
@@ -335,6 +337,11 @@ private func webBrowserSettingsControllerEntries(context: AccountContext, presen
     for option in options {
         entries.append(.browser(presentationData.theme, option.title, option.application, option.identifier, accountSettings.openExternalBrowser && option.identifier == defaultExternalBrowser, index))
         index += 1
+    }
+    // VENGRAM: «Больше браузеров» — Safari inside the app and the system's default browser (VGExtrasPolicy.allowsMoreBrowsers)
+    if VGExtrasPolicy.allowsMoreBrowsers {
+        entries.append(.browser(presentationData.theme, VGStrings.Extras.Browser.inAppSafari, .safari, VGExtrasPolicy.inAppSafariBrowserIdentifier, accountSettings.openExternalBrowser && localSettings.defaultWebBrowser == VGExtrasPolicy.inAppSafariBrowserIdentifier, 90))
+        entries.append(.browser(presentationData.theme, VGStrings.Extras.Browser.system, nil, VGExtrasPolicy.systemBrowserIdentifier, accountSettings.openExternalBrowser && localSettings.defaultWebBrowser == VGExtrasPolicy.systemBrowserIdentifier, 91))
     }
     
     entries.append(.browserInfo(presentationData.theme, presentationData.strings.WebBrowser_OpenLinksInfo))

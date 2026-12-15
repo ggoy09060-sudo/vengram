@@ -4,8 +4,13 @@ import TelegramCore
 import TelegramUIPreferences
 import AccountContext
 
-public let maximumNumberOfAccounts = 3
-public let maximumPremiumNumberOfAccounts = 4
+// VENGRAM: the account limit goes through VGLimitHooks.accountLimit (Vengram: 100 with and without Premium); empty point = 3 / 4
+public var maximumNumberOfAccounts: Int {
+    return VGLimitHooks.maximumNumberOfAccounts(isPremium: false)
+}
+public var maximumPremiumNumberOfAccounts: Int {
+    return VGLimitHooks.maximumNumberOfAccounts(isPremium: true)
+}
 
 public func activeAccountsAndPeers(context: AccountContext, includePrimary: Bool = false) -> Signal<((AccountContext, EnginePeer)?, [(AccountContext, EnginePeer, Int32)]), NoError> {
     let sharedContext = context.sharedContext

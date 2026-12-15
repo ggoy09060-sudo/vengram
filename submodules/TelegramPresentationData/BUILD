@@ -7,7 +7,10 @@ swift_library(
     module_name = "TelegramPresentationData",
     srcs = glob([
         "Sources/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: PresentationData transformer chain (VGThemeHooks)
+        "//Vengram/VGHooks:TelegramPresentationDataHookSources",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
@@ -25,6 +28,8 @@ swift_library(
         "//submodules/FastBlur:FastBlur",
         "//submodules/Emoji:Emoji",
         "//Telegram:PresentationStrings",
+        # VENGRAM: hook points
+        "//Vengram/VGCore:VGCore",
     ],
     visibility = [
         "//visibility:public",

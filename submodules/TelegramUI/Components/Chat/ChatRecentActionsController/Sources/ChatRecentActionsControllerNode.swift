@@ -1313,7 +1313,7 @@ final class ChatRecentActionsControllerNode: ViewControllerTracingNode {
                                 messageEntities = attribute.entities
                             }
                             if let attribute = attribute as? RestrictedContentMessageAttribute {
-                                restrictedText = attribute.platformText(platform: "ios", contentSettings: context.currentContentSettings.with { $0 }) ?? ""
+                                restrictedText = attribute.platformText(platform: "ios", contentSettings: context.currentContentSettings.with { $0 }) ?? (VGRestrictionHooks.messageRestrictionApplies(message) ? "" : nil) // VENGRAM: a lifted restriction copies / shares the message itself (VGRestrictionHooks.messageRestriction)
                             }
                         }
                         

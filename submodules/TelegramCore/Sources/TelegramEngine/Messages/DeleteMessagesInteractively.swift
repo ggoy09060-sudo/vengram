@@ -171,7 +171,8 @@ func deleteMessagesInteractively(transaction: Transaction, stateManager: Account
             }
         }
     }
-    _internal_deleteMessages(transaction: transaction, mediaBox: postbox.mediaBox, ids: messageIds.map(\.messageId))
+    // VENGRAM: features may keep the user's own messages deleted for everyone (VGUpdateHooks.messagesWillBeDeleted)
+    _internal_deleteMessages(transaction: transaction, mediaBox: postbox.mediaBox, ids: type == .forEveryone ? vgMessageIdsToDelete(messageIds.map(\.messageId), source: .localForEveryone, transaction: transaction, accountPeerId: stateManager?.accountPeerId) : messageIds.map(\.messageId))
     
     stateManager?.notifyDeletedMessages(messageIds: messageIds.map(\.messageId))
     

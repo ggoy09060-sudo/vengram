@@ -405,7 +405,7 @@ final class PeerInfoAvatarTransformContainerNode: ASDisplayNode {
             }
             
             var isForum = false
-            let avatarCornerRadius: CGFloat
+            var avatarCornerRadius: CGFloat // VENGRAM: var — square avatars adjust it below
             if case let .channel(channel) = peer, channel.isForumOrMonoForum {
                 avatarCornerRadius = floor(avatarSize * 0.25)
                 isForum = true
@@ -413,6 +413,9 @@ final class PeerInfoAvatarTransformContainerNode: ASDisplayNode {
                 avatarCornerRadius = avatarSize / 2.0
             }
             self.cornerFraction = isForum ? 0.25 : 0.5
+            let vgUpstreamCornerRadius = avatarCornerRadius
+            avatarCornerRadius = vgAvatarCornerRadius(side: avatarSize, isForum: isForum, upstream: avatarCornerRadius) // VENGRAM: square avatars (VGAvatarHooks.shape)
+            if avatarCornerRadius != vgUpstreamCornerRadius && avatarSize > 0.0 { self.cornerFraction = avatarCornerRadius / avatarSize } // VENGRAM: the profile expansion keeps the avatar's shape
             if self.avatarNode.layer.cornerRadius != 0.0 {
                 ContainedViewLayoutTransition.animated(duration: 0.3, curve: .easeInOut).updateCornerRadius(layer: self.avatarNode.contentNode.layer, cornerRadius: avatarCornerRadius)
             } else {
@@ -525,7 +528,7 @@ final class PeerInfoAvatarTransformContainerNode: ASDisplayNode {
                             self.videoNode = videoNode
                             
                             let maskPath: UIBezierPath
-                            if isForum {
+                            if isForum || avatarCornerRadius < self.avatarNode.frame.width * 0.5 { // VENGRAM: square avatars — the video follows the avatar's corners
                                 maskPath = UIBezierPath(roundedRect: CGRect(origin: CGPoint(), size: self.avatarNode.frame.size), cornerRadius: avatarCornerRadius)
                             } else {
                                 maskPath = UIBezierPath(ovalIn: CGRect(origin: CGPoint(), size: self.avatarNode.frame.size))

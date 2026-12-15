@@ -61,6 +61,11 @@ jobs:
           submodules: recursive
           fetch-depth: 1
 
+      - name: Apply Vengram patches to submodules
+        run: |
+          # Vengram's changes inside submodules live as patches (a submodule commit would point at nothing upstream).
+          git -C submodules/TgVoipWebrtc/tgcalls apply "$GITHUB_WORKSPACE/build-system/VGPatches/tgcalls-call-camera-masks.patch"
+
       - name: Free disk space
         run: |
           df -h /

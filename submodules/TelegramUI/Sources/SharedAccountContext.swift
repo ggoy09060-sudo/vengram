@@ -90,6 +90,7 @@ import StarsWithdrawalScreen
 import MiniAppListScreen
 import GiftOptionsScreen
 import GiftViewScreen
+import VGHooks // VENGRAM: account points
 import StarsIntroScreen
 import WalletScreen
 import WalletReceiveScreen
@@ -429,6 +430,8 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         }
         
         self._currentPresentationData = Atomic(value: initialPresentationDataAndSettings.presentationData)
+        // VENGRAM: Vengram's language follows Telegram's (VGLocalization)
+        vgTelegramLanguageDidChange(initialPresentationDataAndSettings.presentationData)
         self.currentAutomaticMediaDownloadSettings = initialPresentationDataAndSettings.automaticMediaDownloadSettings
         self.currentAutodownloadSettings = Atomic(value: initialPresentationDataAndSettings.autodownloadSettings)
         self.currentMediaInputSettings = Atomic(value: initialPresentationDataAndSettings.mediaInputSettings)
@@ -533,6 +536,8 @@ public final class SharedAccountContextImpl: SharedAccountContext {
                 OverlayStatusControllerAccessibilityStrings.done = next.strings.Common_Done
                 if stringsUpdated {
                     updateLegacyLocalization(strings: next.strings)
+                    // VENGRAM: Vengram's language follows Telegram's (VGLocalization)
+                    vgTelegramLanguageDidChange(next)
                 }
                 if themeUpdated {
                     updateLegacyTheme()
@@ -2078,6 +2083,8 @@ public final class SharedAccountContextImpl: SharedAccountContext {
     }
     
     public func switchToAccount(id: AccountRecordId, fromSettingsController settingsController: ViewController? = nil, withChatListController chatListController: ViewController? = nil) {
+        // VENGRAM: features may authenticate before switching (VGAccountsHooks.switchGate)
+        if VGAccountsHooks.interceptSwitch(to: id, proceed: { [weak self, weak settingsController, weak chatListController] in self?.switchToAccount(id: id, fromSettingsController: settingsController, withChatListController: chatListController) }) { return }
         if self.activeAccountsValue?.primary?.account.id == id {
             return
         }
@@ -2757,7 +2764,10 @@ public final class SharedAccountContextImpl: SharedAccountContext {
     /// first decision.
     func latchChatListV2(appConfiguration: AppConfiguration, accountId: AccountRecordId) -> Bool {
         return self.chatListV2Latch.decide {
-            let debugOptOut = self.immediateExperimentalUISettings.chatListLegacy
+            // VENGRAM: Vengram's chat list features (hidden and locked chats, header buttons, folders and the bottom folder
+            // strip, swipes, the promoted chat…) are hooked into the legacy chat list (`ChatListControllerImpl`), which 13.5
+            // keeps as this opt-out; chat list v2 reuses only its rows. Vengram opens the legacy list until they are ported.
+            let debugOptOut = true // VENGRAM: was self.immediateExperimentalUISettings.chatListLegacy
             let serverKillswitch = ChatListV2Switch.serverKillswitch(hasServerConfiguration: appConfiguration.data != nil, appConfigurationValue: { key in
                 return appConfiguration.data?[key]
             })
@@ -3145,7 +3155,8 @@ public final class SharedAccountContextImpl: SharedAccountContext {
             content = .group(messages: messages.map { ($0, true, .none, entryAttributes, nil) })
             chatLocation = .peer(id: messages.first!.id.peerId)
         } else {
-            content = .message(message: messages.first!, read: true, selection: .none, attributes: entryAttributes, location: nil)
+            // VENGRAM: a menu preview may show an outgoing message as not read yet (VGPreviewMessageDecorations)
+            content = .message(message: messages.first!, read: !VGPreviewMessageDecorations.isUnread(messages.first!), selection: .none, attributes: entryAttributes, location: nil)
             chatLocation = .peer(id: messages.first!.id.peerId)
         }
         
@@ -5240,6 +5251,9 @@ public final class SharedAccountContextImpl: SharedAccountContext {
     }
     
     public func makeShareScreen(context: AccountContext, params: ShareControllerParams) -> ViewController {
+        if let vgController = vgImmediateExternalShareController(context: context, params: params) { // VENGRAM: «Системное меню «Поделиться»» (VGExtrasPolicy.opensSystemShareSheet)
+            return vgController
+        }
         func mapSubject(_ subject: ShareControllerSubject) -> (ShareScreenSubject, ShareControllerSubject.MediaParameters?) {
             switch subject {
             case let .url(url): return (.url(url), nil)
@@ -5261,7 +5275,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
             subject: subject,
             externalShare: params.externalShare,
             presetText: params.presetText,
-            shareStory: params.shareStory,
+            shareStory: vgShareScreenShareStory(params.shareStory), // VENGRAM: «Скрыть «В историю»» (VGExtrasPolicy.hidesRepostToStory)
             preferredAction: params.preferredAction,
             externalShareSubject: segmentedValues == nil ? params.subject : nil,
             shareAsLink: params.shareAsLink,

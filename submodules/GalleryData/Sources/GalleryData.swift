@@ -112,6 +112,11 @@ public func chatMessageGalleryControllerData(
     if message.id.peerId.namespace == Namespaces.Peer.CloudUser && message.id.namespace != Namespaces.Message.Cloud {
         standalone = true
     }
+    // VENGRAM: self-destructing media shown as ordinary media (VGRestrictionHooks.secretMediaDisplay) is
+    // browsed on its own: such messages carry no media tags, so the chat's media list does not have it
+    if message.vgRawContainsSecretMedia && !message.containsSecretMedia {
+        standalone = true
+    }
     var candidateMedia = message.effectiveMedia
     if case let .richTextMedia(mediaId) = mediaSubject {
         standalone = true

@@ -284,7 +284,8 @@ func chatMessageDisplaySendMessageOptions(selfController: ChatControllerImpl, no
                     hasTimers: false,
                     sendPaidMessageStars: selfController.presentationInterfaceState.sendPaidMessageStars,
                     isMonoforum: selfController.presentationInterfaceState.renderedPeer?.peer?.isMonoForum ?? false,
-                    aiRewrite: aiRewrite
+                    aiRewrite: aiRewrite,
+                    additionalItems: vgSendMenuItems(selfController) // VENGRAM: features' items in the Send menu (VGChatScreenHooks.sendMenuItems)
                 )),
                 hasEntityKeyboard: hasEntityKeyboard,
                 gesture: gesture,

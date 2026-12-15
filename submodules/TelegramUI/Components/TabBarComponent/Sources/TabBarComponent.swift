@@ -501,6 +501,8 @@ public final class TabBarComponent: Component {
     /// A horizontal regular bar takes iOS 27's portrait tab bar layout (`tabBarSystemItemsLayout`); without it, its
     /// items share the available width (`tabBarItemsLayout`), as where iOS would switch to its wide bar.
     public let usesSystemLayout: Bool
+    // VENGRAM: tab bar organizer style — labels, wide bar, height (VGTabBarHooks); .upstream elsewhere
+    public let vgStyle: VGTabBarStyle
 
     public init(
         theme: PresentationTheme,
@@ -513,8 +515,10 @@ public final class TabBarComponent: Component {
         outerInsets: UIEdgeInsets,
         axis: Axis,
         isCompact: Bool,
-        usesSystemLayout: Bool = true
+        usesSystemLayout: Bool = true,
+        vgStyle: VGTabBarStyle = .upstream // VENGRAM: see the property
     ) {
+        self.vgStyle = vgStyle // VENGRAM: see the property
         self.theme = theme
         self.tintSelectedItem = tintSelectedItem
         self.isLiftedStateEnabled = isLiftedStateEnabled
@@ -560,6 +564,9 @@ public final class TabBarComponent: Component {
             return false
         }
         if lhs.usesSystemLayout != rhs.usesSystemLayout {
+            return false
+        }
+        if lhs.vgStyle != rhs.vgStyle { // VENGRAM: see the property
             return false
         }
         return true
@@ -824,7 +831,7 @@ public final class TabBarComponent: Component {
                         element = ItemAccessibilityElement(accessibilityContainer: self)
                         self.accessibilityItemElements[item.id] = element
                     }
-                    element.accessibilityLabel = item.accessibilityLabel
+                    element.accessibilityLabel = component.vgStyle == .upstream ? item.accessibilityLabel : vgTabBarItemAccessibilityLabel(item) // VENGRAM: VoiceOver says the own tab label shown
                     element.accessibilityValue = item.accessibilityValue
                     element.accessibilityTraits = item.id == selectedId ? [.button, .selected] : [.button]
                     element.accessibilityFrameInContainerSpace = self.convert(itemView.bounds, from: itemView)
@@ -883,7 +890,7 @@ public final class TabBarComponent: Component {
         func update(component: TabBarComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
             let innerInset: CGFloat = 4.0
             let isSystemLayout = component.axis == .horizontal && !component.isCompact && component.usesSystemLayout
-            let availableSize = CGSize(width: isSystemLayout ? availableSize.width : min(500.0, availableSize.width), height: availableSize.height)
+            let availableSize = CGSize(width: component.axis == .horizontal ? vgTabBarAvailableWidth((isSystemLayout || component.vgStyle.isWide) ? availableSize.width : min(500.0, availableSize.width), style: component.vgStyle, itemCount: component.items.count, hasSearch: component.search != nil, isSearchActive: component.search?.isActive == true, searchButtonWidth: 48.0 + innerInset * 2.0) : (isSystemLayout ? availableSize.width : min(500.0, availableSize.width)), height: availableSize.height) // VENGRAM: wide tab bar; a narrow one fits its tabs (VGTabBarStyle.fitsItems); the vertical bar is Telegram's
 
             let previousComponent = self.component
             // A new axis or mode is applied without animation, so the capsule does not morph through
@@ -905,7 +912,9 @@ public final class TabBarComponent: Component {
 
             // The search button is as tall as the bar.
             let barHeight: CGFloat
-            if isSystemLayout {
+            if component.vgStyle != .upstream && component.axis == .horizontal { // VENGRAM: tab bar height of the organizer style; compact without labels
+                barHeight = vgTabBarItemThickness(component.vgStyle, isSystemLayout: isSystemLayout, isCompact: component.isCompact) + innerInset * 2.0
+            } else if isSystemLayout {
                 barHeight = tabBarSystemBarThickness
             } else if component.isCompact {
                 barHeight = tabBarCompactBarThickness
@@ -938,10 +947,11 @@ public final class TabBarComponent: Component {
                         isSelected: false,
                         tintSelectedItem: true,
                         isSystemLayout: isSystemLayout,
-                        isUnconstrained: true
+                        isUnconstrained: true,
+                        vgStyle: component.vgStyle // VENGRAM: tab bar style (own labels set the width)
                     )),
                     environment: {},
-                    containerSize: CGSize(width: 200.0, height: 56.0)
+                    containerSize: CGSize(width: 200.0, height: component.vgStyle.baseItemHeight) // VENGRAM: compact without labels
                 )
                 titleWidths.append(itemSize.width)
             }
@@ -950,12 +960,13 @@ public final class TabBarComponent: Component {
             if search != nil {
                 availableLength -= barHeight + 8.0
             }
-            let itemsLayout: TabBarItemsLayout
+            var itemsLayout: TabBarItemsLayout // VENGRAM: `var` for the organizer style below
             if isSystemLayout {
                 itemsLayout = tabBarSystemItemsLayout(fittedItemWidths: titleWidths, availableLength: availableLength, hasAccessory: search != nil)
             } else {
                 itemsLayout = tabBarItemsLayout(axis: component.axis, isCompact: component.isCompact, unboundItemWidths: titleWidths.map { $0 + 10.0 * 2.0 }, availableLength: availableLength)
             }
+            itemsLayout = vgTabBarItemsLayout(itemsLayout, style: component.vgStyle, axis: component.axis, isCompact: component.isCompact, isSystemLayout: isSystemLayout) // VENGRAM: tab height of the organizer style
             let tabsSize = itemsLayout.size
 
             var selectedItemFrame: CGRect?
@@ -1001,7 +1012,8 @@ public final class TabBarComponent: Component {
                         isSelected: false,
                         tintSelectedItem: component.tintSelectedItem,
                         isSystemLayout: isSystemLayout,
-                        isUnconstrained: false
+                        isUnconstrained: false,
+                        vgStyle: component.vgStyle // VENGRAM: tab bar style
                     )),
                     environment: {},
                     containerSize: itemSize
@@ -1016,7 +1028,8 @@ public final class TabBarComponent: Component {
                         isSelected: true,
                         tintSelectedItem: component.tintSelectedItem,
                         isSystemLayout: isSystemLayout,
-                        isUnconstrained: false
+                        isUnconstrained: false,
+                        vgStyle: component.vgStyle // VENGRAM: tab bar style
                     )),
                     environment: {},
                     containerSize: itemSize
@@ -1190,8 +1203,10 @@ private final class ItemComponent: Component {
     let isSystemLayout: Bool
     /// Measures the title alone: its width at the unselected font is the item's size.
     let isUnconstrained: Bool
+    let vgStyle: VGTabBarStyle // VENGRAM: tab bar style (labels, hidden titles)
     
-    init(item: TabBarComponent.Item, theme: PresentationTheme, isSearchActive: Bool, showsTitle: Bool, isSelected: Bool, tintSelectedItem: Bool, isSystemLayout: Bool, isUnconstrained: Bool) {
+    init(item: TabBarComponent.Item, theme: PresentationTheme, isSearchActive: Bool, showsTitle: Bool, isSelected: Bool, tintSelectedItem: Bool, isSystemLayout: Bool, isUnconstrained: Bool, vgStyle: VGTabBarStyle = .upstream) {
+        self.vgStyle = vgStyle // VENGRAM: see the property
         self.item = item
         self.theme = theme
         self.isSearchActive = isSearchActive
@@ -1225,6 +1240,9 @@ private final class ItemComponent: Component {
             return false
         }
         if lhs.isUnconstrained != rhs.isUnconstrained {
+            return false
+        }
+        if lhs.vgStyle != rhs.vgStyle { // VENGRAM: see the property
             return false
         }
         return true
@@ -1365,7 +1383,7 @@ private final class ItemComponent: Component {
 
             switch component.item.content {
             case let .tabBarItem(tabBarItem):
-                title = tabBarItem.title ?? " "
+                title = (component.vgStyle == .upstream ? tabBarItem.title : vgTabBarItemTitle(tabBarItem)) ?? " " // VENGRAM: own tab labels (VGTabBarHooks.itemTitle)
                 badgeValue = tabBarItem.badgeValue
 
                 if let animationName = tabBarItem.animationName {
@@ -1401,7 +1419,7 @@ private final class ItemComponent: Component {
                         environment: {},
                         containerSize: CGSize(width: floor(48.0 * animationScale), height: floor(48.0 * animationScale))
                     )
-                    let iconFrame = CGRect(origin: CGPoint(x: floor((availableSize.width - iconSize.width) * 0.5), y: iconY(regular: -4.0, height: iconSize.height)), size: iconSize).offsetBy(dx: tabBarItem.animationOffset.x, dy: tabBarItem.animationOffset.y)
+                    let iconFrame = CGRect(origin: CGPoint(x: floor((availableSize.width - iconSize.width) * 0.5), y: iconY(regular: -4.0, height: iconSize.height) + vgTabBarIconShift(component, availableHeight: availableSize.height)), size: iconSize).offsetBy(dx: tabBarItem.animationOffset.x, dy: tabBarItem.animationOffset.y) // VENGRAM: hidden labels / height
                     iconMaxX = iconFrame.midX + animationIconHalfWidth
                     if let animationIconView = animationIcon.view {
                         if animationIconView.superview == nil {
@@ -1440,7 +1458,7 @@ private final class ItemComponent: Component {
                         environment: {},
                         containerSize: CGSize(width: 100.0, height: 100.0)
                     )
-                    let iconFrame = CGRect(origin: CGPoint(x: floor((availableSize.width - iconSize.width) * 0.5), y: imageIconY(regular: 3.0, height: iconSize.height)), size: iconSize)
+                    let iconFrame = CGRect(origin: CGPoint(x: floor((availableSize.width - iconSize.width) * 0.5), y: imageIconY(regular: 3.0, height: iconSize.height) + vgTabBarIconShift(component, availableHeight: availableSize.height)), size: iconSize) // VENGRAM: hidden labels / height
                     iconMaxX = iconFrame.maxX
                     if let imageIconView = imageIcon.view {
                         if imageIconView.superview == nil {
@@ -1559,7 +1577,7 @@ private final class ItemComponent: Component {
                     self.contextContainerView.contentView.addSubview(titleView)
                 }
                 titleView.frame = titleFrame
-                alphaTransition.setAlpha(view: titleView, alpha: (component.isSearchActive || !component.showsTitle) ? 0.0 : 1.0)
+                alphaTransition.setAlpha(view: titleView, alpha: (component.isSearchActive || !component.showsTitle || component.vgStyle.hidesTitles) ? 0.0 : 1.0) // VENGRAM: hidden labels
             }
 
             if let badgeText = badgeValue, !badgeText.isEmpty {
@@ -1575,7 +1593,7 @@ private final class ItemComponent: Component {
                 }
                 let badgeSize = badge.update(text: badgeText, isDark: component.theme.overallDarkAppearance)
                 // `_UIBarBadgeView` hangs 5pt into the icon's right edge, 2pt below the item's top.
-                let badgeFrame = CGRect(origin: CGPoint(x: iconMaxX - 5.0, y: 2.0 + badgeOffsetY), size: badgeSize)
+                let badgeFrame = CGRect(origin: CGPoint(x: iconMaxX - 5.0, y: 2.0 + badgeOffsetY + vgTabBarBadgeShift(component, availableHeight: availableSize.height)), size: badgeSize) // VENGRAM: the badge follows its icon (hidden labels / height)
                 badgeTransition.setFrame(view: badge, frame: badgeFrame)
                 alphaTransition.setAlpha(view: badge, alpha: component.isSearchActive ? 0.0 : 1.0)
             } else if let badge = self.badge {
@@ -1602,4 +1620,62 @@ private final class ItemComponent: Component {
     func update(view: View, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
         return view.update(component: self, availableSize: availableSize, state: state, environment: environment, transition: transition)
     }
+}
+
+// VENGRAM: VoiceOver says the label shown under the icon: an own one (VGTabBarHooks.itemTitle) unless the item names
+// itself (`UITabBarItem.accessibilityLabel`), as Telegram's `Item.accessibilityLabel` does.
+private func vgTabBarItemAccessibilityLabel(_ item: TabBarComponent.Item) -> String? {
+    if case let .tabBarItem(tabBarItem) = item.content {
+        return tabBarItem.accessibilityLabel ?? vgTabBarItemTitle(tabBarItem)
+    }
+    return item.accessibilityLabel
+}
+
+// VENGRAM: the unread badge moves with a tab's icon (custom items keep Telegram's icon place, and their badge too).
+private func vgTabBarBadgeShift(_ component: ItemComponent, availableHeight: CGFloat) -> CGFloat {
+    if case .tabBarItem = component.item.content {
+        return vgTabBarIconShift(component, availableHeight: availableHeight)
+    }
+    return 0.0
+}
+
+// VENGRAM: vertical shift of a tab icon, kept in the middle of a taller item. Telegram's icon places already center it
+// in the compact 40 pt tab without labels (Swiftgram's places, unshifted) and in iOS 27's 54 pt system item (centered
+// 20 pt below the top, as in the 40 pt tab). An item without a title (Telegram's own compact bar) is centered by
+// `iconY` already.
+private func vgTabBarIconShift(_ component: ItemComponent, availableHeight: CGFloat) -> CGFloat {
+    if component.vgStyle == .upstream || !component.showsTitle {
+        return 0.0
+    }
+    return floor(max(0.0, availableHeight - vgTabBarBaseItemHeight(component.vgStyle, isSystemLayout: component.isSystemLayout)) * 0.5)
+}
+
+// VENGRAM: a tab's height before «Высота панели»: 40 pt without labels (`VGTabBarStyle.baseItemHeight`); with labels the
+// bar's own item — iOS 27's 54 pt system item (`tabBarSystemItemThickness`, Telegram 13.2's portrait bar), else
+// Telegram's 56 pt.
+private func vgTabBarBaseItemHeight(_ style: VGTabBarStyle, isSystemLayout: Bool) -> CGFloat {
+    if isSystemLayout && !style.hidesTitles {
+        return tabBarSystemItemThickness
+    }
+    return style.baseItemHeight
+}
+
+// VENGRAM: the horizontal bar's tab height of the organizer style, «Высота панели» included. Telegram's own compact bar
+// keeps its 40 pt items.
+private func vgTabBarItemThickness(_ style: VGTabBarStyle, isSystemLayout: Bool, isCompact: Bool) -> CGFloat {
+    return (isCompact ? tabBarCompactItemThickness : vgTabBarBaseItemHeight(style, isSystemLayout: isSystemLayout)) + style.heightOffset
+}
+
+// VENGRAM: the horizontal bar's tabs at the organizer style's height — 40 pt without labels (Swiftgram's compact bar),
+// plus «Высота панели». Telegram's vertical bar keeps its thickness; lengths and positions along the bar (iOS 27's
+// system layout included) stay Telegram's.
+private func vgTabBarItemsLayout(_ layout: TabBarItemsLayout, style: VGTabBarStyle, axis: TabBarAxis, isCompact: Bool, isSystemLayout: Bool) -> TabBarItemsLayout {
+    if style == .upstream || axis != .horizontal {
+        return layout
+    }
+    let thickness = vgTabBarItemThickness(style, isSystemLayout: isSystemLayout, isCompact: isCompact)
+    var result = layout
+    result.itemFrames = layout.itemFrames.map { CGRect(x: $0.minX, y: $0.minY, width: $0.width, height: thickness) }
+    result.size.height = thickness + tabBarInnerInset * 2.0
+    return result
 }

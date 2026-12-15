@@ -385,7 +385,7 @@ public final class PeerInfoGiftsPaneNode: ASDisplayNode, PeerInfoPaneNode, PeerI
     }
     
     private func displayUnpinScreen(gift: ProfileGiftsContext.State.StarGift, completion: (() -> Void)? = nil) {
-        guard let pinnedGifts = self.profileGifts.currentState?.gifts.filter({ $0.pinnedToTop }), let presentationData = self.currentParams?.presentationData else {
+        guard let pinnedGifts = self.profileGifts.currentState?.gifts.filter({ $0.pinnedToTop && !vgIsLocalProfileGift($0.reference, account: self.context.account) }), let presentationData = self.currentParams?.presentationData else { // VENGRAM: only gifts that take a server pin slot are offered for unpinning (VGGiftHooks.isLocalGift)
             return
         }
         let controller = GiftUnpinScreen(
@@ -1137,7 +1137,7 @@ public final class PeerInfoGiftsPaneNode: ASDisplayNode, PeerInfoPaneNode, PeerI
                             return
                         }
                         
-                        if pinnedToTop && self.giftsListView.pinnedReferences.count >= self.giftsListView.maxPinnedCount {
+                        if pinnedToTop && !vgIsLocalProfileGift(reference, account: self.context.account) && vgServerPinnedCount(self.giftsListView.pinnedReferences, account: self.context.account) >= self.giftsListView.maxPinnedCount { // VENGRAM: fake gifts take no server pin slot (VGGiftHooks.isLocalGift)
                             self.displayUnpinScreen(gift: gift)
                             return
                         }

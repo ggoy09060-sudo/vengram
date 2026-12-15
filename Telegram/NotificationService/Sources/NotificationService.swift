@@ -22,6 +22,7 @@ import AvatarPlaceholderColors
 import CoreServices
 import ImageIO
 import UniformTypeIdentifiers
+import VGFeaturesShared // VENGRAM: Swiftgram-parity settings read by the extension (W5-SG)
 
 private let queue = Queue()
 
@@ -730,6 +731,26 @@ private struct NotificationContent: CustomStringConvertible {
     }
 }
 
+// VENGRAM: the content point decides before generate(): it writes the text into attributedBody (custom emoji) and donates a Siri intent with it (VGNotificationServiceHooks.content)
+private extension NotificationContent {
+    func vgGenerate() -> UNNotificationContent {
+        switch vgNotificationPreparation(title: self.title, subtitle: self.subtitle, body: self.body, userInfo: self.userInfo) {
+        case .unchanged:
+            return self.generate()
+        case .hidden:
+            return UNNotificationContent()
+        case let .hiddenBody(text):
+            var content = self
+            content.body = text
+            content.customEmoji = []
+            content.resolvedEmojiFiles = [:]
+            content.attachments = []
+            content.isLockedMessage = text
+            return content.generate()
+        }
+    }
+}
+
 private func getCurrentRenderedTotalUnreadCount(accountManager: AccountManager<TelegramAccountManagerTypes>, postbox: Postbox) -> Signal<(Int32, RenderedTotalUnreadCountType), NoError> {
     let counters = postbox.transaction { transaction -> ChatListTotalUnreadState in
         return transaction.getTotalUnreadState(groupId: .root)
@@ -797,6 +818,9 @@ private final class NotificationServiceHandler {
             return nil
         }
 
+        // VENGRAM: Vengram core and the shared part of the features, before any account opens (FOUNDATION_SPEC §2)
+        vgNotificationServiceDidStart(appGroupPath: appGroupUrl.path)
+
         let rootPath = rootPathForBasePath(appGroupUrl.path)
 
         TempBox.initializeShared(basePath: rootPath, processType: "notification", launchSpecificId: Int64.random(in: Int64.min ... Int64.max))
@@ -813,6 +837,8 @@ private final class NotificationServiceHandler {
         let appVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "unknown"
 
         self.accountManager = setupAccountManager(basePath: rootPath + "/accounts-metadata", isTemporary: true, isReadOnly: false, useCaches: false, removeDatabaseOnError: false)
+        // VENGRAM: Vengram's own requests follow the user's SOCKS5 proxy (VGNetwork, W1-1 bridge)
+        vgCoreAttachProxySettings(accountManager: self.accountManager)
 
         let deviceSpecificEncryptionParameters = BuildConfig.deviceSpecificEncryptionParameters(rootPath, baseAppBundleId: baseAppBundleId)
         self.encryptionParameters = ValueBoxEncryptionParameters(forceEncryptionIfNoSet: false, key: ValueBoxEncryptionParameters.Key(data: deviceSpecificEncryptionParameters.key)!, salt: ValueBoxEncryptionParameters.Salt(data: deviceSpecificEncryptionParameters.salt)!)
@@ -932,8 +958,7 @@ private final class NotificationServiceHandler {
             guard let strongSelf = self, let recordId = recordId else {
                 Logger.shared.log("NotificationService \(episode)", "Couldn't find a matching decryption key")
 
-                let content = NotificationContent(isLockedMessage: nil)
-                updateCurrentContent(content)
+                // VENGRAM: a failure, not a drop: no content, so the original push is shown (VGEmptyNotifications)
                 completed()
 
                 return
@@ -954,8 +979,7 @@ private final class NotificationServiceHandler {
                 guard let stateManager = stateManager else {
                     Logger.shared.log("NotificationService \(episode)", "Didn't receive stateManager")
 
-                    let content = NotificationContent(isLockedMessage: nil)
-                    updateCurrentContent(content)
+                    // VENGRAM: a failure, not a drop: no content, so the original push is shown (VGEmptyNotifications)
                     completed()
                     return
                 }
@@ -971,7 +995,7 @@ private final class NotificationServiceHandler {
                 // extension runs out of time, already names the account. Only when it is named:
                 // every transaction here takes the database write lock the app may hold.
                 let recipientAccountName: Signal<String?, NoError>
-                if notificationsNameRecipientAccount(records: records.records, notificationsFromAllAccounts: inAppNotificationSettings.displayNotificationsFromAllAccounts, isCurrentAccount: isCurrentAccount) {
+                if notificationsNameRecipientAccount(records: records.records, notificationsFromAllAccounts: inAppNotificationSettings.displayNotificationsFromAllAccounts, isCurrentAccount: isCurrentAccount) && !VGExtrasPolicy.hidesRecipientAccountInNotifications { // VENGRAM: «Не называть аккаунт в уведомлениях» (VGExtrasPolicy)
                     recipientAccountName = stateManager.postbox.transaction { transaction -> String? in
                         return notificationRecipientAccountName(accountPeer: transaction.getPeer(accountPeerId).flatMap(EnginePeer.init))
                     }
@@ -985,8 +1009,7 @@ private final class NotificationServiceHandler {
                     recipientAccountName
                 ) |> deliverOn(strongSelf.queue)).start(next: { notificationsKey, notificationSoundList, recipientAccountName in
                     guard let strongSelf = self else {
-                        let content = NotificationContent(isLockedMessage: nil)
-                        updateCurrentContent(content)
+                        // VENGRAM: a failure, not a drop: no content, so the original push is shown (VGEmptyNotifications)
                         completed()
 
                         return
@@ -994,8 +1017,7 @@ private final class NotificationServiceHandler {
                     guard let notificationsKey = notificationsKey else {
                         Logger.shared.log("NotificationService \(episode)", "Didn't receive decryption key")
 
-                        let content = NotificationContent(isLockedMessage: nil)
-                        updateCurrentContent(content)
+                        // VENGRAM: a failure, not a drop: no content, so the original push is shown (VGEmptyNotifications)
                         completed()
 
                         return
@@ -1003,8 +1025,7 @@ private final class NotificationServiceHandler {
                     guard let decryptedPayload = decryptedNotificationPayload(key: notificationsKey, data: payloadData) else {
                         Logger.shared.log("NotificationService \(episode)", "Couldn't decrypt payload")
 
-                        let content = NotificationContent(isLockedMessage: nil)
-                        updateCurrentContent(content)
+                        // VENGRAM: a failure, not a drop: no content, so the original push is shown (VGEmptyNotifications)
                         completed()
 
                         return
@@ -1012,8 +1033,7 @@ private final class NotificationServiceHandler {
                     guard let payloadJson = try? JSONSerialization.jsonObject(with: decryptedPayload, options: []) as? [String: Any] else {
                         Logger.shared.log("NotificationService \(episode)", "Couldn't process payload as JSON")
 
-                        let content = NotificationContent(isLockedMessage: nil)
-                        updateCurrentContent(content)
+                        // VENGRAM: a failure, not a drop: no content, so the original push is shown (VGEmptyNotifications)
                         completed()
 
                         return
@@ -1211,6 +1231,7 @@ private final class NotificationServiceHandler {
                         if let aps = payloadJson["aps"] as? [String: Any], var peerId = peerId {
                             var content: NotificationContent = NotificationContent(isLockedMessage: isLockedMessage)
                             content.recipientAccountName = recipientAccountName
+                            vgMarkNotificationContent(&content.userInfo, payload: payloadJson) // VENGRAM: pinned / mention flags for VGNotificationServiceHooks.content
                             if let alert = aps["alert"] as? [String: Any] {
                                 if let topicTitleValue = payloadJson["topic_title"] as? String {
                                     topicTitle = topicTitleValue
@@ -1532,6 +1553,7 @@ private final class NotificationServiceHandler {
 
                                 let pollCompletion: (NotificationContent, Message?) -> Void = { content, storedMessage in
                                     var content = content
+                                    vgMarkNotificationContent(&content.userInfo, media: storedMessage?.media.first) // VENGRAM: a «pinned» service message (VGNotificationServiceHooks.content); 13.5 passes the fetched message, 13.2 passed its first media
 
                                     queue.async {
                                         guard let strongSelf = self, let stateManager = strongSelf.stateManager else {
@@ -2473,15 +2495,17 @@ private final class NotificationServiceHandler {
                         case let .deleteMessage(ids):
                             Logger.shared.log("NotificationService \(episode)", "Will delete messages \(ids)")
                             let mediaBox = stateManager.postbox.mediaBox
+                            let vgDeletedIds = Atomic<[MessageId]>(value: ids) // VENGRAM: a kept message keeps its banner (VGUpdateHooks.messagesWillBeDeleted)
                             let _ = (stateManager.postbox.transaction { transaction -> Void in
-                                _internal_deleteMessages(transaction: transaction, mediaBox: mediaBox, ids: ids, deleteMedia: true)
+                                // VENGRAM: features may keep deleted messages; the extension hands them to the app (VGUpdateHooks.messagesWillBeDeleted)
+                                _internal_deleteMessages(transaction: transaction, mediaBox: mediaBox, ids: vgDeletedIds.modify { _ in VGUpdateHooks.messageIdsToDelete(ids, source: .remoteUpdate, transaction: transaction, accountPeerId: stateManager.accountPeerId) }, deleteMedia: true)
                             }
                             |> deliverOn(strongSelf.queue)).start(completed: {
                                 UNUserNotificationCenter.current().getDeliveredNotifications(completionHandler: { notifications in
                                     var removeIdentifiers: [String] = []
                                     for notification in notifications {
                                         if let peerIdString = notification.request.content.userInfo["peerId"] as? String, let peerIdValue = Int64(peerIdString), let messageIdString = notification.request.content.userInfo["msg_id"] as? String, let messageIdValue = Int32(messageIdString) {
-                                            for id in ids {
+                                            for id in vgDeletedIds.with({ $0 }) { // VENGRAM: only really deleted messages lose their banner
                                                 if PeerId(peerIdValue) == id.peerId && messageIdValue == id.id {
                                                     removeIdentifiers.append(notification.request.identifier)
                                                 }
@@ -2686,6 +2710,7 @@ final class NotificationService: UNNotificationServiceExtension {
     private let content = Atomic<NotificationContent?>(value: nil)
     private var contentHandler: ((UNNotificationContent) -> Void)?
     private var episode: String?
+    private var vgRequestIdentifier = "" // VENGRAM: the push whose empty placeholder is removed once delivered (VGEmptyNotifications)
     
     override init() {
         super.init()
@@ -2697,6 +2722,7 @@ final class NotificationService: UNNotificationServiceExtension {
         
         self.initialContent = request.content
         self.contentHandler = contentHandler
+        self.vgRequestIdentifier = request.identifier // VENGRAM: see vgRequestIdentifier
 
         self.impl = nil
 
@@ -2720,10 +2746,11 @@ final class NotificationService: UNNotificationServiceExtension {
                         
                         strongSelf.contentHandler = nil
                         
+                        // VENGRAM: features may rewrite the delivered content (VGNotificationServiceHooks.content); an empty one goes as a placeholder that is removed (VGEmptyNotifications)
                         if let content = content.with({ $0 }) {
-                            contentHandler(content.generate())
+                            vgDeliverNotificationContent(vgNotificationContent(content.vgGenerate()), requestIdentifier: request.identifier, to: contentHandler) // VENGRAM: see above; the decision is taken before generate() too
                         } else if let initialContent = strongSelf.initialContent {
-                            contentHandler(initialContent)
+                            vgDeliverNotificationContent(vgNotificationContent(initialContent), requestIdentifier: request.identifier, to: contentHandler) // VENGRAM: see above
                         }
                     } else {
                         Logger.shared.log("NotificationService \(episode)", "Attempted to repeatedly complete handling notification")
@@ -2747,10 +2774,11 @@ final class NotificationService: UNNotificationServiceExtension {
             
             Logger.shared.log("NotificationService \(self.episode ?? "???")", "Completing due to serviceExtensionTimeWillExpire")
             
+            // VENGRAM: features may rewrite the delivered content (VGNotificationServiceHooks.content); an empty one goes as a placeholder that is removed (VGEmptyNotifications)
             if let content = self.content.with({ $0 }) {
-                contentHandler(content.generate())
+                vgDeliverNotificationContent(vgNotificationContent(content.vgGenerate()), requestIdentifier: self.vgRequestIdentifier, to: contentHandler) // VENGRAM: see above; the decision is taken before generate() too
             } else if let initialContent = self.initialContent {
-                contentHandler(initialContent)
+                vgDeliverNotificationContent(vgNotificationContent(initialContent), requestIdentifier: self.vgRequestIdentifier, to: contentHandler) // VENGRAM: see above
             }
         }
     }

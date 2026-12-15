@@ -13,6 +13,8 @@ import ComponentFlow
 import ComponentDisplayAdapters
 import EmojiStatusComponent
 import SettingsUI
+import VGHooks // VENGRAM: the account switch gate (VGAccountsHooks)
+import PeerInfoCommon // VENGRAM: HeaderContextReferenceContentSource (moved there in 13.5) for the account preview gate below
 
 extension PeerInfoScreenNode {
     func accountContextMenuItems(context: AccountContext, logout: @escaping () -> Void) -> Signal<[ContextMenuItem], NoError> {
@@ -55,7 +57,9 @@ extension PeerInfoScreenNode {
             let accountContext = self.context.sharedContext.makeTempAccountContext(account: selectedAccount)
             let chatListController = accountContext.sharedContext.makeChatListController(context: accountContext, location: .chatList(groupId: EngineChatList.Group(.root)), controlsHistoryPreload: false, hideNetworkActivityStatus: true, previewing: true, enableDebugActions: false, isSideList: false)
                     
-            let contextController = makeContextController(presentationData: self.presentationData, source: .controller(ContextControllerContentSourceImpl(controller: chatListController, sourceNode: node)), items: accountContextMenuItems(context: accountContext, logout: { [weak self] in
+            var vgSource: ContextContentSource = .controller(ContextControllerContentSourceImpl(controller: chatListController, sourceNode: node)) // VENGRAM: upstream's source, moved out of the call below
+            if VGAccountsHooks.hidesPreview(of: id), let controller = self.controller { vgSource = .reference(HeaderContextReferenceContentSource(controller: controller, sourceView: node.view)) } // VENGRAM: no preview of another account's chats before the switch gate (VGAccountsHooks.hidesAccountPreview)
+            let contextController = makeContextController(presentationData: self.presentationData, source: vgSource, items: accountContextMenuItems(context: accountContext, logout: { [weak self] in // VENGRAM: source above
                 self?.logoutAccount(id: id)
             }) |> map { ContextController.Items(content: .list($0)) }, gesture: gesture)
             self.controller?.presentInGlobalOverlay(contextController)
@@ -65,6 +69,8 @@ extension PeerInfoScreenNode {
     }
 
     func switchToAccount(id: AccountRecordId) {
+        // VENGRAM: the switch gate asks before the account list is detached, so a cancelled check leaves the list alive (VGAccountsHooks.switchGate)
+        if VGAccountsHooks.interceptSwitch(to: id, proceed: { [weak self] in self?.accountsAndPeers.set(.never()); self?.context.sharedContext.switchToAccount(id: id, fromSettingsController: nil, withChatListController: nil) }) { return }
         self.accountsAndPeers.set(.never())
         self.context.sharedContext.switchToAccount(id: id, fromSettingsController: nil, withChatListController: nil)
     }

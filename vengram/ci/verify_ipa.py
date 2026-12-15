@@ -30,7 +30,7 @@ def main(path):
         print('Min iOS:      ', info.get('MinimumOSVersion'))
         print('Extensions:   ', ', '.join(plugins))
         print('Size:          {:.1f} MB'.format(sum(i.file_size for i in z.infolist()) / 1e6))
-        if info.get('CFBundleDisplayName') not in ('Vengram', 'Telegram'):
+        if info.get('CFBundleDisplayName') != 'Vengram':
             raise SystemExit('unexpected display name')
         if missing:
             raise SystemExit('missing extensions: {}'.format(missing))

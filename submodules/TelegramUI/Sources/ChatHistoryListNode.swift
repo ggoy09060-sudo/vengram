@@ -43,6 +43,7 @@ import ChatNewThreadInfoItem
 import PhoneNumberFormat
 import ChatHistoryListViewBackend
 import Postbox
+import VGHooks // VENGRAM: chat screen points
 
 struct ChatTopVisibleMessageRange: Equatable {
     var lowerBound: MessageIndex
@@ -1101,6 +1102,8 @@ public final class ChatHistoryListNodeImpl: ASDisplayNode, ChatHistoryNode, Chat
                 self.allowDustEffect = false
             }
         }
+        // VENGRAM: features may turn off the delete effect (VGChatScreenHooks.deleteEffect)
+        if !VGChatScreenHooks.allowsDeleteEffect(context: context) { self.allowDustEffect = false }
         
         let presentationData = updatedPresentationData.initial
         self.currentPresentationData = ChatPresentationData(theme: ChatPresentationThemeData(theme: presentationData.theme, wallpaper: presentationData.chatWallpaper), fontSize: presentationData.chatFontSize, strings: presentationData.strings, dateTimeFormat: presentationData.dateTimeFormat, nameDisplayOrder: presentationData.nameDisplayOrder, disableAnimations: true, largeEmoji: presentationData.largeEmoji, chatBubbleCorners: presentationData.chatBubbleCorners, animatedEmojiScale: 1.0)
@@ -1225,6 +1228,8 @@ public final class ChatHistoryListNodeImpl: ASDisplayNode, ChatHistoryNode, Chat
         self.listView = ChatHistoryListNodeImpl.makeListView(rotated: rotated, useCoreListBackend: useCoreListBackend, scrollTrace: context.sharedContext.immediateExperimentalUISettings.coreListScrollTrace)
 
         super.init()
+        // VENGRAM: bubbles re-lay out on VGMessageDecorationHooks.redraw(messageIds:)
+        vgObserveMessageDecorationRedraws(self)
         
         // Force-load this node's view in the initializer. ChatHistoryListNodeImpl used to *be* the
         // ListViewImpl, whose view was loaded eagerly during init, so `self.isNodeLoaded` was always
@@ -2480,7 +2485,7 @@ public final class ChatHistoryListNodeImpl: ASDisplayNode, ChatHistoryNode, Chat
                 )
                 
                 var translateToLanguage: (fromLang: String, toLang: String)?
-                if let translationState, (isPremium || autoTranslate)  && translationState.isEnabled {
+                if let translationState, (isPremium || autoTranslate || VGChatScreenHooks.translatesWithoutPremium())  && translationState.isEnabled { // VENGRAM: features may translate chats without Premium (VGChatScreenHooks.translatesChatsWithoutPremium)
                     var languageCode = translationState.toLang ?? chatPresentationData.strings.baseLanguageCode
                     let rawSuffix = "-raw"
                     if languageCode.hasSuffix(rawSuffix) {

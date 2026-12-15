@@ -17,7 +17,7 @@ public func chatListFilterItems(context: AccountContext) -> Signal<(Int, [(ChatL
     //
     // The folder users' secret chats are observed (`associatedPeerIds`), so one created later is picked up in
     // the transaction that stores it. A secret chat a folder names keeps the user it was created with.
-    return context.engine.peers.updatedChatListFilters()
+    return vgChatListFolders(context.engine.peers.updatedChatListFilters(), context: context) // VENGRAM: features may hide folders, e.g. a locked secret folder (VGChatListHooks.folders)
     |> distinctUntilChanged
     |> mapToSignal { filters -> Signal<([ChatListFilter], ChatListFilterBadgeSecretChats), NoError> in
         var folderUserIds = Set<EnginePeer.Id>()

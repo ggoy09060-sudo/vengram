@@ -45,6 +45,8 @@ package_group(
         "//submodules/TelegramUI/Components/TelegramAccountAuxiliaryMethods",
         "//submodules/TelegramUniversalVideoContent",
         "//submodules/TemporaryCachedPeerDataManager",
+        # VENGRAM: Vengram's own modules still read Postbox directly
+        "//Vengram/...",
     ],
 )
 

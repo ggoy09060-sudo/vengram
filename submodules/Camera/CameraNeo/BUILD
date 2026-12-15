@@ -60,6 +60,8 @@ swift_library(
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
         "//submodules/Utils/DeviceModel",
         "//submodules/LottieBinding:LottieBinding",
+        # VENGRAM: Vengram round video settings and frame processor
+        "//Vengram/Features/CameraMasks:VGCameraPipeline",
     ],
     visibility = [
         "//visibility:public",

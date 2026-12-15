@@ -33,6 +33,7 @@ import PlainButtonComponent
 import BundleIconComponent
 import AvatarNode
 import EmojiTextAttachmentView
+import VGFeaturesShared // VENGRAM: Vengram message settings (W2-3)
 
 public enum ChatMessageAttachedContentActionIcon {
     case instant
@@ -614,7 +615,7 @@ public final class ChatMessageAttachedContentNode: ASDisplayNode {
                             if isPreview {
                                 maximumNumberOfLines = mediaAndFlags != nil ? 4 : 6
                             }
-                            let textString = stringWithAppliedEntities(text, entities: entities ?? [], baseColor: messageTheme.primaryTextColor, linkColor: incoming ? mainColor : messageTheme.linkTextColor, baseFont: textFont, linkFont: textFont, boldFont: textBoldFont, italicFont: textItalicFont, boldItalicFont: textBoldItalicFont, fixedFont: textFixedFont, blockQuoteFont: textBlockQuoteFont, message: nil, adjustQuoteFontSize: true)
+                            let textString = stringWithAppliedEntities(text, entities: VGMessagesPolicy.visibleEntities(entities ?? []) /* VENGRAM: anti-spoiler */, baseColor: messageTheme.primaryTextColor, linkColor: incoming ? mainColor : messageTheme.linkTextColor, baseFont: textFont, linkFont: textFont, boldFont: textBoldFont, italicFont: textItalicFont, boldItalicFont: textBoldItalicFont, fixedFont: textFixedFont, blockQuoteFont: textBlockQuoteFont, message: nil, adjustQuoteFontSize: true)
                             let textLayoutAndApplyValue = makeTextLayout(TextNodeLayoutArguments(attributedString: textString, backgroundColor: nil, maximumNumberOfLines: maximumNumberOfLines, truncationType: .end, constrainedSize: CGSize(width: maxContentsWidth, height: 10000.0), alignment: .natural, lineSpacing: textLineSpacing, cutout: cutout, insets: UIEdgeInsets()))
                             textLayoutAndApply = textLayoutAndApplyValue
                             

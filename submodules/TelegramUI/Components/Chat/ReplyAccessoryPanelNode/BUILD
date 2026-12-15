@@ -10,6 +10,8 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = [
+        # VENGRAM: Vengram (W2-3)
+        "//Vengram/Features/Shared:VGFeaturesShared",
         "//submodules/AsyncDisplayKit",
         "//submodules/TelegramCore",
         "//submodules/SSignalKit/SwiftSignalKit",

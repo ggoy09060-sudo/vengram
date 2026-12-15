@@ -12,6 +12,7 @@ import LegacyComponents
 import ShareItemsImpl
 import UIKit
 import SSignalKit
+import ImageCompression // VENGRAM: Vengram's outgoing photo settings (VGOutgoingImageHooks)
 
 public enum UnpreparedShareItemContent {
     case contact(DeviceContactExtendedData)
@@ -70,8 +71,10 @@ private func preparedShareItem(postbox: Postbox, network: Network, to peerId: Pe
         )
     } else if let image = value["image"] as? UIImage {
         let nativeImageSize = CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
-        let dimensions = nativeImageSize.fitted(CGSize(width: 1280.0, height: 1280.0))
-        if let scaledImage = scalePhotoImage(image, dimensions: dimensions), let imageData = scaledImage.jpegData(compressionQuality: 0.52) {
+        let vgMaxSide = VGOutgoingImageHooks.maxSide(1280.0, hd: false) // VENGRAM: size, watermark and JPEG quality of Vengram's outgoing photo settings
+        let vgQuality = VGOutgoingImageHooks.jpegQuality(0.52, hd: false)
+        let dimensions = nativeImageSize.fitted(CGSize(width: vgMaxSide, height: vgMaxSide))
+        if let scaledImage = scalePhotoImage(image, dimensions: dimensions).map({ VGOutgoingImageHooks.transform($0, hd: false) }), let imageData = scaledImage.jpegData(compressionQuality: vgQuality == 0.52 ? 0.52 : CGFloat(vgQuality)) {
             return .single(.preparing(true))
             |> then(
                 standaloneUploadedImage(postbox: postbox, network: network, peerId: peerId, text: "", source: .data(imageData), dimensions: PixelDimensions(width: Int32(dimensions.width), height: Int32(dimensions.height)))
@@ -261,8 +264,10 @@ private func preparedShareItem(postbox: Postbox, network: Network, to peerId: Pe
                     }
                 )
             } else {
-                let scaledImage = scalePhotoImage(image, dimensions: CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale).fitted(CGSize(width: 1280.0, height: 1280.0)))!
-                let imageData = scaledImage.jpegData(compressionQuality: 0.54)!
+                let vgMaxSide = VGOutgoingImageHooks.maxSide(1280.0, hd: false) // VENGRAM: size, watermark and JPEG quality of Vengram's outgoing photo settings
+                let vgQuality = VGOutgoingImageHooks.jpegQuality(0.54, hd: false)
+                let scaledImage = VGOutgoingImageHooks.transform(scalePhotoImage(image, dimensions: CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale).fitted(CGSize(width: vgMaxSide, height: vgMaxSide)))!, hd: false)
+                let imageData = scaledImage.jpegData(compressionQuality: vgQuality == 0.54 ? 0.54 : CGFloat(vgQuality))!
                 return .single(.preparing(true))
                 |> then(
                     standaloneUploadedImage(postbox: postbox, network: network, peerId: peerId, text: "", source: .data(imageData), dimensions: PixelDimensions(width: Int32(scaledImage.size.width), height: Int32(scaledImage.size.height)))

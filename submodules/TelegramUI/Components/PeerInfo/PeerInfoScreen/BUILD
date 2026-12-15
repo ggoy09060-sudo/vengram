@@ -5,11 +5,22 @@ swift_library(
     module_name = "PeerInfoScreen",
     srcs = glob([
         "Sources/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: Vengram hook points and menu
+        "//Vengram/VGHooks:PeerInfoScreenHookSources",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
     deps = [
+        # VENGRAM: Vengram hook points and menu
+        "//Vengram/VGCore:VGCore",
+        "//Vengram/VGHooks:VGHooks",
+        "//Vengram/VGSettingsUI:VGSettingsUI",
+        # VENGRAM: Swiftgram-parity settings (W5-SG)
+        "//Vengram/Features/Shared:VGFeaturesShared",
+        # VENGRAM: a tap on the nick badge (VGNickBadgeSlot.tappableBadgeView)
+        "//Vengram/Features/ProfileExport:VGNickBadgeSlot",
         "//submodules/UrlWhitelist",
         "//submodules/TelegramUI/Components/NavigationBarNode",
         "//submodules/TelegramUI/Components/NavigationBarComponent",

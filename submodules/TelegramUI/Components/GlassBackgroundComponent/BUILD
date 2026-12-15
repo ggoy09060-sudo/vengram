@@ -7,11 +7,16 @@ swift_library(
     module_name = "GlassBackgroundComponent",
     srcs = glob([
         "Sources/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: «Жидкое стекло» — glass kind and panel transparency (OWN1108)
+        "//Vengram/Features/Appearance:GlassBackgroundSources",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
     deps = [
+        # VENGRAM: «Жидкое стекло» settings (OWN1108)
+        "//Vengram/Features/Appearance:VGAppearanceSettings",
         "//submodules/Display",
         "//submodules/ComponentFlow",
         "//submodules/Components/ComponentDisplayAdapters",

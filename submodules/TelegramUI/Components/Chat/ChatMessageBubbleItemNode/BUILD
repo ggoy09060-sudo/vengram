@@ -5,11 +5,17 @@ swift_library(
     module_name = "ChatMessageBubbleItemNode",
     srcs = glob([
         "Sources/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: call-site helpers of the bubble (taps, quick translate button)
+        "//Vengram/VGHooks:ChatMessageBubbleItemNodeHookSources",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
     deps = [
+        # VENGRAM: Vengram hook points
+        "//Vengram/VGCore:VGCore",
+        "//Vengram/VGHooks:VGHooks",
         "//submodules/AsyncDisplayKit",
         "//submodules/Display",
         "//submodules/SSignalKit/SwiftSignalKit",

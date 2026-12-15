@@ -64,6 +64,7 @@ import GlobalControlPanelsContext
 import AlertComponent
 import AlertHeaderComponent
 import AvatarComponent
+import VGHooks // VENGRAM: chat list points
 
 private final class ContextControllerContentSourceImpl: ContextControllerContentSource {
     let controller: ViewController
@@ -628,6 +629,8 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
                 if let navigationBarView = strongSelf.chatListDisplayNode.navigationBarView.view as? ChatListNavigationBar.View, let headerPanelsView = navigationBarView.headerPanels as? HeaderPanelContainerComponent.View, let tabsView = headerPanelsView.tabs as? HorizontalTabsComponent.View {
                     tabsView.updateTabSwitchFraction(fraction: fraction, isDragging: strongSelf.chatListDisplayNode.mainContainerNode.isSwitchingCurrentItemFilterByDragging, transition: ComponentTransition(transition))
                 }
+                // VENGRAM: the folder strip above the tab bar follows the swipe too («Папки внизу»)
+                strongSelf.chatListDisplayNode.vgBottomFolderStrip.updateTabSwitchFraction(fraction: fraction, isDragging: strongSelf.chatListDisplayNode.mainContainerNode.isSwitchingCurrentItemFilterByDragging, transition: ComponentTransition(transition))
             }
             self.reloadFilters()
         }
@@ -2058,7 +2061,8 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
             if self.previewing {
                 self.storiesReady.set(.single(true))
             } else {
-                self.storySubscriptionsDisposable = (self.context.engine.messages.storySubscriptions(isHidden: self.location == .chatList(groupId: .archive))
+                // VENGRAM: features may hide stories (VGChatListHooks.storySubscriptions)
+                self.storySubscriptionsDisposable = (vgChatListStorySubscriptions(self.context.engine.messages.storySubscriptions(isHidden: self.location == .chatList(groupId: .archive)), context: self.context)
                 |> deliverOnMainQueue).startStrict(next: { [weak self] rawStorySubscriptions in
                     guard let self else {
                         return
@@ -2796,7 +2800,8 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
                 titleComponent: primaryContext.chatTitleComponent.flatMap { AnyComponent<Empty>($0) },
                 chatListTitle: primaryContext.chatListTitle,
                 leftButton: primaryContext.leftButton,
-                rightButtons: primaryContext.rightButtons,
+                // VENGRAM: features add header buttons (VGChatListHooks.headerRightButtons)
+                rightButtons: vgChatListHeaderRightButtons(primaryContext.rightButtons, context: self.context, location: self.location),
                 backPressed: displayBackButton ? { [weak self] in
                     guard let self else {
                         return
@@ -3577,6 +3582,8 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
                 return value
             }
         }
+        // VENGRAM: the tabs may have been reordered in the strip above the tab bar («Папки внизу»)
+        if reorderedFilterIdsValue == nil { reorderedFilterIdsValue = self.chatListDisplayNode.vgBottomFolderStrip.reorderedFilterIds }
         
         if let reorderedFilterIdsValue, let tabContainerData = self.tabContainerData {
             var entries: [ChatListFilterTabEntry] = []
@@ -3943,7 +3950,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
     
     private var initializedFilters = false
     private func reloadFilters(firstUpdate: (() -> Void)? = nil) {
-        let filterItems = chatListFilterItems(context: self.context)
+        let filterItems = vgChatListFilterItemsWithTabChanges(chatListFilterItems(context: self.context), context: self.context) // VENGRAM: the tabs follow a hide-a-tab setting at once (VGChatListHooks.filterTabsChanges)
         var notifiedFirstUpdate = false
         self.filterDisposable.set((combineLatest(queue: .mainQueue(),
             filterItems,
@@ -3979,6 +3986,8 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
             } else {
                 resolvedItems = []
             }
+            // VENGRAM: features may change the folder tabs, e.g. hide «All chats» (VGChatListHooks.filterTabs)
+            resolvedItems = vgChatListFilterTabs(resolvedItems, context: strongSelf.context)
             
             let firstItem = countAndFilterItems.1.first?.0 ?? .allChats
             let firstItemEntryId: ChatListFilterTabEntryId
@@ -3996,7 +4005,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
                 if let tabContainerData = strongSelf.tabContainerData {
                     var found = false
                     if let index = tabContainerData.0.firstIndex(where: { $0.id == selectedEntryId }) {
-                        for i in (0 ..< index - 1).reversed() {
+                        for i in (0 ..< max(0, index - 1)).reversed() { // VENGRAM: a hidden first tab (index 0, «Все чаты») made this `0 ..< -1` — a trap
                             if resolvedItems.contains(where: { $0.id == tabContainerData.0[i].id }) {
                                 selectedEntryId = tabContainerData.0[i].id
                                 found = true
@@ -4011,6 +4020,8 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
                     selectedEntryId = .all
                 }
             }
+            // VENGRAM: a tab hidden by VGChatListHooks.filterTabs must not stay selected
+            selectedEntryId = vgChatListSelectedFilterTab(selectedEntryId, tabs: resolvedItems)
             let filtersLimit = isPremium == false ? limits.maxFoldersCount : nil
             strongSelf.tabContainerData = (resolvedItems, false, filtersLimit)
             var availableFilters: [ChatListContainerNodeFilter] = []
@@ -4031,6 +4042,11 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
             if !hasAllChats {
                 availableFilters.insert(.all, at: 0)
             }
+            // VENGRAM: no swipe into a folder tab hidden by VGChatListHooks.filterTabs (e.g. «Все чаты»). While the list still
+            // stands on «All» (cold start) it keeps it: the container cannot leave a selected filter its new list lacks, the
+            // switch below found no folder, `mainReady` never fired and the root stayed black. Dropped once the switch lands.
+            let vgFiltersWithoutHiddenAll = vgChatListFiltersWithoutHiddenAll(availableFilters, tabs: resolvedItems)
+            if let vgFiltersWithoutHiddenAll, strongSelf.chatListDisplayNode.mainContainerNode.currentItemFilter != .all { availableFilters = vgFiltersWithoutHiddenAll }
             strongSelf.chatListDisplayNode.mainContainerNode.updateAvailableFilters(availableFilters, limit: filtersLimit)
             
             if isPremium == nil && items.isEmpty {
@@ -4040,6 +4056,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
                     strongSelf.chatListDisplayNode.mainContainerNode.switchToFilter(id: selectedEntryId, animated: false, completion: { [weak self] in
                         if let strongSelf = self {
                             strongSelf.mainReady.set(strongSelf.chatListDisplayNode.mainContainerNode.currentItemNode.ready)
+                            if let vgFiltersWithoutHiddenAll { strongSelf.chatListDisplayNode.mainContainerNode.updateAvailableFilters(vgFiltersWithoutHiddenAll, limit: filtersLimit) } // VENGRAM: see above
                         }
                     })
                 } else {
@@ -6688,7 +6705,7 @@ public func presentChatListTabBarMenu(
     selectTab: @escaping (ChatListFilterTabEntryId) -> Void
 ) {
     let _ = (combineLatest(queue: .mainQueue(),
-        context.engine.peers.currentChatListFilters(),
+        vgChatListFolders(context.engine.peers.currentChatListFilters(), context: context) |> take(1), // VENGRAM: features may hide folders, e.g. a locked secret folder (VGChatListHooks.folders)
         chatListFilterItems(context: context)
         |> take(1),
         context.engine.data.get(

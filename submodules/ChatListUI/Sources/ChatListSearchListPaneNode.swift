@@ -39,6 +39,8 @@ import ButtonComponent
 import BundleIconComponent
 import AnimatedTextComponent
 import TextFormat
+import ChatListTitleView // VENGRAM: search by numeric id (VGChatListSearchHooks)
+import VGHooks // VENGRAM: sponsored peers in the search (VGChatScreenHooks.showsAdMessages)
 import AlertComponent
 import AlertHeaderComponent
 import LottieComponent
@@ -2497,7 +2499,7 @@ final class ChatListSearchListPaneNode: ASDisplayNode, ChatListSearchPaneNode {
                     }
 
                     foundLocalPeers = combineLatest(
-                        updatedLocalPeers,
+                        vgChatListSearchLocalPeers(updatedLocalPeers, query: query, context: context), // VENGRAM: search by numeric id (VGChatListSearchHooks)
                         fixedOrRemovedRecentlySearchedPeers
                     )
                     |> mapToSignal { local, allRecentlySearched -> Signal<([EnginePeer.Id: Optional<EnginePeer.NotificationSettings>], [EnginePeer.Id: TelegramEngine.EngineData.Item.Messages.PeerUnreadState.Result], [EngineRenderedPeer], Set<EnginePeer.Id>, EngineGlobalNotificationSettings), NoError> in
@@ -2794,7 +2796,8 @@ final class ChatListSearchListPaneNode: ASDisplayNode, ChatListSearchPaneNode {
                         |> then(
                             globalPeerSearchContext.searchRemotePeers(engine: context.engine, query: query)
                             |> mapToSignal { result in
-                                return context.engine.peers.searchAdPeers(query: query)
+                                // VENGRAM: no sponsored peers in the search when ads are turned off (VGChatScreenHooks.showsAdMessages)
+                                return (VGChatScreenHooks.showsAdMessages(context: context, peerId: context.account.peerId) ? context.engine.peers.searchAdPeers(query: query) : Signal<[AdPeer], NoError>.single([]))
                                 |> map { adPeers in
                                     return (result.0, result.1, adPeers, false)
                                 }
@@ -3536,6 +3539,7 @@ final class ChatListSearchListPaneNode: ASDisplayNode, ChatListSearchPaneNode {
                                     continue
                                 }
                                 existingMessageIds.insert(message.id)
+                                if vgChatListHidesSearchMessage(message, context: context) { continue } // VENGRAM: messages of locked chats stay out of the search (VGChatListHooks.hidesSearchMessages)
 
                                 if searchState.deletedMessageIds.contains(message.id) {
                                     continue

@@ -78,6 +78,7 @@ import PremiumUI
 import ImageTransparency
 import StickerPackPreviewUI
 import TextNodeWithEntities
+import VGHooks // VENGRAM: chat screen points
 import EntityKeyboard
 import ChatTitleView
 import EmojiStatusComponent
@@ -1605,6 +1606,8 @@ extension ChatControllerImpl {
                 completion(.immediate, {})
                 return
             }
+            // VENGRAM: features may adjust the reply, e.g. quote the text (VGChatScreenHooks.replySubject)
+            let innerSubject = VGChatScreenHooks.transformReply(innerSubject, messageId: messageId, context: strongSelf.context, chatLocation: strongSelf.chatLocation)
             
             if let messageId = messageId {
                 let intrinsicCanSendMessagesHere = canSendMessagesToChat(strongSelf.presentationInterfaceState)
@@ -1622,7 +1625,7 @@ extension ChatControllerImpl {
                             strongSelf.updateChatPresentationInterfaceState(animated: true, interactive: true, { $0.updatedInterfaceState({
                                 $0.withUpdatedReplyMessageSubject(ChatInterfaceState.ReplyMessageSubject(
                                     messageId: message.id,
-                                    quote: nil,
+                                    quote: VGChatScreenHooks.defaultReplyQuote(message, messageId: message.id, context: strongSelf.context, chatLocation: strongSelf.chatLocation), // VENGRAM: features may start the reply with a quote (VGChatScreenHooks.replyQuote)
                                     innerSubject: innerSubject
                                 ))
                             }).updatedReplyMessage(message).updatedSearch(nil).updatedShowCommands(false) }, completion: { t in
@@ -1646,7 +1649,7 @@ extension ChatControllerImpl {
                 } else {
                     let replySubject = ChatInterfaceState.ReplyMessageSubject(
                         messageId: messageId,
-                        quote: nil,
+                        quote: VGChatScreenHooks.defaultReplyQuote(strongSelf.chatDisplayNode.historyNode.messageInCurrentHistoryView(messageId)?._asMessage(), messageId: messageId, context: strongSelf.context, chatLocation: strongSelf.chatLocation), // VENGRAM: see VGChatScreenHooks.replyQuote
                         innerSubject: innerSubject
                     )
                     

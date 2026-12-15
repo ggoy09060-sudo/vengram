@@ -10,6 +10,7 @@ import UniversalMediaPlayer
 import ChatMessageInteractiveMediaNode
 import ChatMessageAnimatedStickerItemNode
 import TelegramUniversalVideoContent
+import VGFeaturesShared // VENGRAM: Vengram message settings (W2-3)
 
 private final class PrefetchMediaContext {
     let fetchDisposable = MetaDisposable()
@@ -245,6 +246,8 @@ private final class PrefetchManagerInnerImpl {
     }
     
     fileprivate func prepareNextGreetingSticker() {
+        // VENGRAM: nothing is preloaded while greeting stickers are hidden (VGMessagesPolicy.hidesGreetingSticker)
+        if VGMessagesPolicy.hidesGreetingSticker { self.preloadedGreetingStickerPromise.set(.single(nil)); return }
         let account = self.account
         let engine = self.engine
         self.preloadedGreetingStickerPromise.set(.single(nil)

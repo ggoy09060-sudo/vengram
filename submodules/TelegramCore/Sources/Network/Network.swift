@@ -606,6 +606,8 @@ func initializedNetwork(accountId: AccountRecordId, arguments: NetworkInitializa
             
             let useTempAuthKeys: Bool = true
             
+            // VENGRAM: features may change initConnection fields, e.g. the device model (VGNetworkHooks.initConnection)
+            apiEnvironment = vgApplyInitConnectionParameters(apiEnvironment, accountId: accountId, supplementary: supplementary, testingEnvironment: testingEnvironment)
             let context = MTContext(serialization: serialization, encryptionProvider: arguments.encryptionProvider, apiEnvironment: apiEnvironment, isTestingEnvironment: testingEnvironment, useTempAuthKeys: useTempAuthKeys)
             context.refreshesTemporaryKeys = !supplementary
             

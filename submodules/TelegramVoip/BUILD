@@ -21,6 +21,8 @@ swift_library(
         "//submodules/FFMpegBinding",
         "//submodules/ManagedFile",
         "//submodules/AppBundle",
+        # VENGRAM: call audio effects of the call audio device (W3-3)
+        "//Vengram/Features/CallsMedia/CallAudio:VGCallAudio",
         "//submodules/BroadcastPlayback:BroadcastPlayback",
         "//submodules/HLSPlayback:HLSPlayback",
     ],

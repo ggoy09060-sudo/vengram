@@ -41,6 +41,7 @@ import AdsInfoScreen
 import AdsReportScreen
 import WalletContext
 import WalletSendScreen
+import VGHooks // VENGRAM: message menu points
  
 private struct MessageContextMenuData {
     let starStatus: Bool?
@@ -666,7 +667,7 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
                             messageEntities = attribute.entities
                         }
                         if let attribute = attribute as? RestrictedContentMessageAttribute {
-                            restrictedText = attribute.platformText(platform: "ios", contentSettings: context.currentContentSettings.with { $0 }) ?? ""
+                            restrictedText = attribute.platformText(platform: "ios", contentSettings: context.currentContentSettings.with { $0 }) ?? (VGRestrictionHooks.messageRestrictionApplies(message) ? "" : nil) // VENGRAM: a lifted restriction copies / shares the message itself (VGRestrictionHooks.messageRestriction)
                         }
                     }
                     
@@ -1398,7 +1399,7 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
                                             messageEntities = attribute.entities
                                         }
                                         if let attribute = attribute as? RestrictedContentMessageAttribute {
-                                            restrictedText = attribute.platformText(platform: "ios", contentSettings: context.currentContentSettings.with { $0 }) ?? ""
+                                            restrictedText = attribute.platformText(platform: "ios", contentSettings: context.currentContentSettings.with { $0 }) ?? (VGRestrictionHooks.messageRestrictionApplies(message) ? "" : nil) // VENGRAM: a lifted restriction copies / shares the message itself (VGRestrictionHooks.messageRestriction)
                                         }
                                         if let attribute = attribute as? AudioTranscriptionMessageAttribute {
                                             messageText = attribute.text
@@ -2445,7 +2446,7 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
                                 messageEntities = attribute.entities
                             }
                             if let attribute = attribute as? RestrictedContentMessageAttribute {
-                                restrictedText = attribute.platformText(platform: "ios", contentSettings: context.currentContentSettings.with { $0 }) ?? ""
+                                restrictedText = attribute.platformText(platform: "ios", contentSettings: context.currentContentSettings.with { $0 }) ?? (VGRestrictionHooks.messageRestrictionApplies(message) ? "" : nil) // VENGRAM: a lifted restriction copies / shares the message itself (VGRestrictionHooks.messageRestriction)
                             }
                         }
                         
@@ -2555,6 +2556,8 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
             }
         }
         
+        // VENGRAM: features add and filter message menu items (VGMessageMenuHooks)
+        if !VGMessageMenuHooks.isEmpty { actions = VGMessageMenuHooks.apply(actions, context: VGMessageMenuContext(context: context, chatLocation: chatPresentationInterfaceState.chatLocation, messages: messages, presentationData: context.sharedContext.currentPresentationData.with { $0 }, isCopyProtectionEnabled: chatPresentationInterfaceState.copyProtectionEnabled)) } // VENGRAM: + the chat's copy protection
         return ContextController.Items(content: .list(actions), tip: nil)
     }
 }

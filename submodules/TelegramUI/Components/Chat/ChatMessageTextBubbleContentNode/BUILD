@@ -7,11 +7,18 @@ swift_library(
     module_name = "ChatMessageTextBubbleContentNode",
     srcs = glob([
         "Sources/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: the footnote under the text (VGMessageDecoration.footnote)
+        "//Vengram/VGHooks:ChatMessageTextBubbleContentNodeHookSources",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
     deps = [
+        # VENGRAM: Vengram hook points
+        "//Vengram/VGCore:VGCore",
+        "//Vengram/VGHooks:VGHooks",
+        "//submodules/TelegramPresentationData", # VENGRAM: named by the footnote helper
         "//submodules/AsyncDisplayKit",
         "//submodules/Display",
         "//submodules/TelegramCore",

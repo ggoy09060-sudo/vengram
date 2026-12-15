@@ -1120,6 +1120,10 @@ public final class ChatMessageAvatarHeaderNodeImpl: ListViewItemHeaderNode, Chat
     
     private var isAvatarHidden: Bool = false
     
+    // VENGRAM: online dot on the author's avatar (appearance.messages.authorOnline)
+    private var vgOnlineIndicator: VGAuthorOnlineIndicator?
+    private var vgAvatarShape = VGAvatarHooks.currentShape() // VENGRAM: the avatar shape it was set with («Скругление углов»)
+
     private var trackingIsInHierarchy: Bool = false {
         didSet {
             if self.trackingIsInHierarchy != oldValue {
@@ -1166,6 +1170,8 @@ public final class ChatMessageAvatarHeaderNodeImpl: ListViewItemHeaderNode, Chat
         if let storyStats {
             self.updateStoryStats(storyStats: storyStats, theme: presentationData.theme.theme, force: true)
         }
+        // VENGRAM: online dot on the author's avatar
+        self.vgOnlineIndicator = vgUpdateAuthorOnlineIndicator(self.vgOnlineIndicator, host: self.containerNode, context: context, peer: peer, theme: presentationData.theme.theme)
 
         self.containerNode.activated = { [weak self] gesture, _ in
             guard let strongSelf = self, let peer = strongSelf.peer?._asPeer() else {
@@ -1363,6 +1369,16 @@ public final class ChatMessageAvatarHeaderNodeImpl: ListViewItemHeaderNode, Chat
     public func updatePresentationData(_ presentationData: ChatPresentationData, context: AccountContext) {
         if self.presentationData !== presentationData {
             self.presentationData = presentationData
+            // VENGRAM: an appearance change rebuilds the theme: the online dot follows the setting
+            self.vgOnlineIndicator = vgUpdateAuthorOnlineIndicator(self.vgOnlineIndicator, host: self.containerNode, context: context, peer: self.peer, theme: presentationData.theme.theme)
+            // VENGRAM: «Скругление углов» changed while the header is on screen: the avatar is set again, in the new shape (VGAvatarHooks.shape)
+            let vgAvatarShape = VGAvatarHooks.currentShape()
+            if vgAvatarShape != self.vgAvatarShape {
+                self.vgAvatarShape = vgAvatarShape
+                if let peer = self.peer {
+                    self.setPeer(context: context, theme: presentationData.theme.theme, synchronousLoad: false, peer: peer, authorOfMessage: self.messageReference, emptyColor: .black)
+                }
+            }
             self.setNeedsLayout()
         }
     }
@@ -1376,6 +1392,7 @@ public final class ChatMessageAvatarHeaderNodeImpl: ListViewItemHeaderNode, Chat
         self.avatarNode.position = avatarFrame.center
         self.avatarNode.bounds = CGRect(origin: CGPoint(), size: avatarFrame.size)
         self.avatarNode.updateSize(size: avatarFrame.size)
+        self.vgOnlineIndicator?.layout(avatarSize: avatarHeaderSize()) // VENGRAM: online dot
     }
 
     override public func animateRemoved(duration: Double) {

@@ -12,6 +12,13 @@
 
 @implementation TGItemProviderSignals
 
+// VENGRAM: see setGGPhotoMaxPixelSize: (set on the main thread before the items are read)
+static CGFloat vgPhotoMaxPixelSize = 0.0;
+
++ (void)setGGPhotoMaxPixelSize:(CGFloat)size {
+    vgPhotoMaxPixelSize = size;
+}
+
 + (NSArray<MTSignal *> *)itemSignalsForInputItems:(NSArray *)inputItems
 {
     NSMutableArray *itemSignals = [[NSMutableArray alloc] init];
@@ -175,6 +182,10 @@ __unused static CGSize TGFitSize(CGSize size, CGSize maxSize) {
         bool preferAsFile = false;
         
         CGSize maxSize = CGSizeMake(1280.0, 1280.0);
+        CGFloat vgMaxPixelSize = vgPhotoMaxPixelSize; // VENGRAM: see setGGPhotoMaxPixelSize:
+        if (vgMaxPixelSize > 0.0) {
+            maxSize = CGSizeMake(vgMaxPixelSize, vgMaxPixelSize);
+        }
         NSDictionary *imageOptions = @{
             NSItemProviderPreferredImageSizeKey: [NSValue valueWithCGSize:maxSize]
         };
@@ -229,6 +240,15 @@ __unused static CGSize TGFitSize(CGSize size, CGSize maxSize) {
                             
                             if (image == nil) {
                                 [subscriber putError:nil];
+                                return;
+                            }
+                            
+                            // VENGRAM: Vengram's outgoing photo settings: ShareItems scales, marks and compresses the decoded picture
+                            if (vgMaxPixelSize > 0.0) {
+                                UIImage *decoded = [UIImage imageWithCGImage:image];
+                                CGImageRelease(image);
+                                [subscriber putNext:@{@"image": decoded}];
+                                [subscriber putCompletion];
                                 return;
                             }
                             

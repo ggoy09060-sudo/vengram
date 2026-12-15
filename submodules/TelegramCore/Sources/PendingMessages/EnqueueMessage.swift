@@ -772,17 +772,22 @@ private func opportunisticallyTransformOutgoingMedia(network: Network, postbox: 
 }
 
 public func enqueueMessages(account: Account, peerId: PeerId, messages: [EnqueueMessage]) -> Signal<[MessageId?], NoError> {
+    // VENGRAM: outgoing pipeline — text stages and batch transformers (VGOutgoingHooks)
+    let messages = vgTransformOutgoingMessages(messages, account: account, peerId: peerId)
     let scheduledBatch = messages.allSatisfy { message in
         message.attributes.contains { attribute in
             guard let schedule = attribute as? OutgoingScheduleInfoMessageAttribute else { return false }
             return schedule.scheduleTime != scheduleWhenOnlineTimestamp
         }
     }
-    let signal: Signal<[(Bool, EnqueueMessage)], NoError>
-    if !scheduledBatch, let transformOutgoingMessageMedia = account.transformOutgoingMessageMedia {
-        signal = opportunisticallyTransformOutgoingMedia(network: account.network, postbox: account.postbox, transformOutgoingMessageMedia: transformOutgoingMessageMedia, messages: messages, userInteractive: true)
-    } else {
-        signal = .single(messages.map { (false, $0) })
+    // VENGRAM: forwards the server would refuse go as copies (VGOutgoingHooks.forwardCopies); synchronous when there are none
+    let signal: Signal<[(Bool, EnqueueMessage)], NoError> = vgConvertForwardCopies(messages, account: account)
+    |> mapToSignal { messages -> Signal<[(Bool, EnqueueMessage)], NoError> in
+        if !scheduledBatch, let transformOutgoingMessageMedia = account.transformOutgoingMessageMedia {
+            return opportunisticallyTransformOutgoingMedia(network: account.network, postbox: account.postbox, transformOutgoingMessageMedia: transformOutgoingMessageMedia, messages: messages, userInteractive: true)
+        } else {
+            return .single(messages.map { (false, $0) })
+        }
     }
     return signal
     |> mapToSignal { messages -> Signal<[MessageId?], NoError> in
@@ -807,6 +812,8 @@ public func enqueueMessages(account: Account, peerId: PeerId, messages: [Enqueue
                 }
             }
 
+            // VENGRAM: send delay, decided with the chat's peer at hand (VGOutgoingHooks.sendDelay)
+            normalMessages = vgApplyOutgoingSendDelay(normalMessages, transaction: transaction, account: account, peerId: peerId)
             if !normalMessages.isEmpty {
                 let normalIds = enqueueMessages(transaction: transaction, account: account, peerId: peerId, messages: normalMessages)
                 for i in 0 ..< min(normalIds.count, normalMessageIndices.count) {
@@ -820,6 +827,8 @@ public func enqueueMessages(account: Account, peerId: PeerId, messages: [Enqueue
             for messageId in ephemeralMessageIds {
                 let _ = _internal_sendEphemeralOutgoingMessage(account: account, messageId: messageId).startStandalone()
             }
+            // VENGRAM: observers of sent messages (VGOutgoingHooks.didEnqueue)
+            vgOutgoingMessagesDidEnqueue(account: account, peerId: peerId, ids: resultIds)
             return resultIds
         }
     }

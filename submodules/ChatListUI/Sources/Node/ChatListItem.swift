@@ -29,6 +29,9 @@ import MultilineTextComponent
 import MultilineTextWithEntitiesComponent
 import ShimmerEffect
 import GlassBackgroundComponent
+import ChatListTitleView // VENGRAM: the look of the rows (VGChatListRowStyle)
+import VGAppearanceSettings // VENGRAM: checkmark colors (vgChatListCheckmarkColor)
+import VGNickBadgeSlot // VENGRAM: a tap on the nick badge
 
 public enum ChatListItemContent {
     public final class ThreadInfo: Equatable {
@@ -1204,7 +1207,7 @@ private final class ChatListMediaPreviewNode: ASDisplayNode {
             self.playIcon.frame = CGRect(origin: CGPoint(x: floor((size.width - image.size.width) / 2.0), y: floor((size.height - image.size.height) / 2.0)), size: image.size)
         }
         
-        let hasSpoiler = self.message.attributes.contains(where: { $0 is MediaSpoilerMessageAttribute })
+        let hasSpoiler = self.message.attributes.contains(where: { $0 is MediaSpoilerMessageAttribute }) && !vgChatListRevealsSpoilers(self.message, context: self.context) // VENGRAM: anti-spoiler (VGMessageDecoration.revealsSpoilers)
         
         var isRound = false
         var dimensions = CGSize(width: 100.0, height: 100.0)
@@ -2108,6 +2111,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
         } else if case let .groupReference(groupReference) = item.content {
             storyState = groupReference.storyState
         }
+        if item.presentationData.vgRowStyle.hidesStoryRing { storyState = nil } // VENGRAM: no story rings (VGChatListRowStyle)
         
         var peer: EnginePeer?
         var displayAsMessage = false
@@ -2292,6 +2296,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
             }
             
             var avatarDiameter = min(60.0, floor(item.presentationData.fontSize.baseDisplaySize * 60.0 / 17.0))
+            avatarDiameter = floor(avatarDiameter * item.presentationData.vgRowStyle.avatarScale) // VENGRAM: avatar size (VGChatListRowStyle)
             
             if case let .peer(peerData) = item.content, let customMessageListData = peerData.customMessageListData, customMessageListData.commandPrefix != nil {
                 avatarDiameter = 40.0
@@ -2872,6 +2877,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
             
             // if changed, adjust setupItem accordingly
             var avatarDiameter = min(60.0, floor(item.presentationData.fontSize.baseDisplaySize * 60.0 / 17.0))
+            avatarDiameter = floor(avatarDiameter * item.presentationData.vgRowStyle.avatarScale) // VENGRAM: avatar size (VGChatListRowStyle)
             let avatarLeftEdgeInset: CGFloat = item.useCommunityViewLayout ? 10.0 : 16.0
             let avatarLeftInset: CGFloat
             
@@ -2948,6 +2954,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                     
                     contentData = .chat(itemPeer: itemPeer, threadInfo: threadInfo, peer: peer, hideAuthor: hideAuthor, messageText: messageText, messageEntities: messageEntities, spoilers: spoilers, customEmojiRanges: customEmojiRanges, richTextPreview: richTextPreview)
                     hideAuthor = initialHideAuthor
+                    if !hideAuthor && vgChatListHidesLastMessageAuthor(item: item) { hideAuthor = true } // VENGRAM: the author of a hidden message goes too (VGChatListHooks.hidesLastMessageAuthor)
                 case let .group(groupPeers):
                     contentData = .group(peers: groupPeers)
                     hideAuthor = true
@@ -3188,6 +3195,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                         }
                                        
                         var entities = chatListPreviewTextEntities(entities)
+                        if vgChatListRevealsSpoilers(message, context: item.context) { entities.removeAll(where: { if case .Spoiler = $0.type { return true } else { return false } }) } // VENGRAM: anti-spoiler (VGMessageDecoration.revealsSpoilers)
                         if let _ = message.media.first(where: { $0 is TelegramMediaPoll }) {
                             entities = []
                         }
@@ -3637,6 +3645,8 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                 currentMessageTypeIconTintSource = messageTypeIconFor(item.baseTheme ?? item.presentationData.theme).icon
             }
             let messageTypeIconScale = min(1.0, item.presentationData.fontSize.itemListBaseFontSize / 17.0)
+            // VENGRAM: a locked chat shows no media thumbnails and no type icon either (VGChatListHooks.hidesMediaPreview)
+            if vgChatListHidesMediaPreview(item: item) { contentImageSpecs.removeAll(); currentMessageTypeIcon = nil }
             
             if let currentMessageTypeIcon {
                 textLeftCutout += currentMessageTypeIcon.size.width * messageTypeIconScale
@@ -3771,15 +3781,15 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                         // which must name the same states).
                         if let forumTopicData = forumTopicData {
                             if message.id.namespace == forumTopicData.maxOutgoingReadMessageId.namespace, message.id.id >= forumTopicData.maxOutgoingReadMessageId.id {
-                                statusState = .read(item.tintsText ? .white : item.presentationData.theme.chatList.checkmarkColor)
+                                statusState = .read(item.tintsText ? .white : vgChatListCheckmarkColor(read: true, theme: item.presentationData.theme)) // VENGRAM: custom checkmark colors (appearance.checkmarks.*)
                             } else {
-                                statusState = .delivered(item.tintsText ? .white : item.presentationData.theme.chatList.checkmarkColor)
+                                statusState = .delivered(item.tintsText ? .white : vgChatListCheckmarkColor(read: false, theme: item.presentationData.theme)) // VENGRAM: custom checkmark colors (appearance.checkmarks.*)
                             }
                         } else {
                             if let combinedReadState = combinedReadState, combinedReadState.isOutgoingMessageIndexRead(message.index) {
-                                statusState = .read(item.tintsText ? .white : item.presentationData.theme.chatList.checkmarkColor)
+                                statusState = .read(item.tintsText ? .white : vgChatListCheckmarkColor(read: true, theme: item.presentationData.theme)) // VENGRAM: custom checkmark colors (appearance.checkmarks.*)
                             } else {
-                                statusState = .delivered(item.tintsText ? .white : item.presentationData.theme.chatList.checkmarkColor)
+                                statusState = .delivered(item.tintsText ? .white : vgChatListCheckmarkColor(read: false, theme: item.presentationData.theme)) // VENGRAM: custom checkmark colors (appearance.checkmarks.*)
                             }
                         }
                     }
@@ -3948,7 +3958,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                                 currentCredibilityIconContent = .text(color: item.presentationData.theme.chat.message.incoming.scamColor, string: item.presentationData.strings.Message_ScamAccount.uppercased())
                             } else if peer.isFake {
                                 currentCredibilityIconContent = .text(color: item.presentationData.theme.chat.message.incoming.scamColor, string: item.presentationData.strings.Message_FakeAccount.uppercased())
-                            } else if let emojiStatus = peer.emojiStatus {
+                            } else if let emojiStatus = peer.emojiStatus, !item.presentationData.vgRowStyle.hidesEmojiStatus { // VENGRAM: hide emoji statuses (VGChatListRowStyle)
                                 currentStatusIconContent = .animation(content: .customEmoji(fileId: emojiStatus.fileId), size: CGSize(width: 32.0, height: 32.0), placeholderColor: item.presentationData.theme.list.mediaPlaceholderColor, themeColor: item.presentationData.theme.list.itemAccentColor, loopMode: .count(2))
                                 if let color = emojiStatus.color {
                                     currentStatusIconParticleColor = UIColor(rgb: UInt32(bitPattern: color))
@@ -3981,7 +3991,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                         currentCredibilityIconContent = .text(color: item.presentationData.theme.chat.message.incoming.scamColor, string: item.presentationData.strings.Message_ScamAccount.uppercased())
                     } else if peer.isFake {
                         currentCredibilityIconContent = .text(color: item.presentationData.theme.chat.message.incoming.scamColor, string: item.presentationData.strings.Message_FakeAccount.uppercased())
-                    } else if let emojiStatus = peer.emojiStatus {
+                    } else if let emojiStatus = peer.emojiStatus, !item.presentationData.vgRowStyle.hidesEmojiStatus { // VENGRAM: hide emoji statuses (VGChatListRowStyle)
                         currentStatusIconContent = .animation(content: .customEmoji(fileId: emojiStatus.fileId), size: CGSize(width: 32.0, height: 32.0), placeholderColor: item.presentationData.theme.list.mediaPlaceholderColor, themeColor: item.presentationData.theme.list.itemAccentColor, loopMode: .count(2))
                         if let color = emojiStatus.color {
                             currentStatusIconParticleColor = UIColor(rgb: UInt32(bitPattern: color))
@@ -4122,6 +4132,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
             var isFirstForumThreadSelectable = false
             var forumThreads: [(id: Int64, threadPeer: EnginePeer?, title: NSAttributedString, iconId: Int64?, iconColor: Int32?)] = []
             var authorTopicArrowColor: UIColor?
+            var vgSenderStartsText = false // VENGRAM: a forum carries «Author: » at the start of the text line (sender avatars)
             if case .savedMessagesChats = item.chatListLocation {
             } else if case let .peer(peer) = item.content, case let .channel(channel) = peer.peer.peer, channel.flags.contains(.isMonoforum) {
                 if forumThread != nil || !topForumTopicItems.isEmpty {
@@ -4169,6 +4180,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                     mutableTextAttributedString.append(textAttributedStringValue)
                     
                     textAttributedString = mutableTextAttributedString
+                    vgSenderStartsText = !authorIsCurrentChat // VENGRAM: see the variable
                 }
                 
                 effectiveAuthorTitle = nil
@@ -4188,7 +4200,11 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                 authorTopicArrowColor = theme.messageTextColor
             }
 
-            let (authorLayout, authorApply) = authorLayout(item.context, rawContentWidth - badgeSize, item.presentationData.theme, effectiveAuthorTitle, forumThreads, authorTopicArrowColor)
+            // VENGRAM: room for the sender's avatar before the author line (VGChatListRowStyle.senderAvatarSize)
+            let vgSenderInset: CGFloat = (effectiveAuthorTitle != nil && item.presentationData.vgRowStyle.senderAvatarSize > 0.0) ? item.presentationData.vgRowStyle.senderAvatarSize + 4.0 : 0.0
+            // VENGRAM: in a forum the avatar goes before «Author: text» (the author line shows the topics)
+            let vgSenderTextInset: CGFloat = (vgSenderStartsText && item.presentationData.vgRowStyle.senderAvatarSize > 0.0) ? item.presentationData.vgRowStyle.senderAvatarSize + 4.0 : 0.0
+            let (authorLayout, authorApply) = authorLayout(item.context, rawContentWidth - badgeSize - vgSenderInset, item.presentationData.theme, effectiveAuthorTitle, forumThreads, authorTopicArrowColor)
             
             var textBottomRightCutout: CGFloat = 0.0
             
@@ -4203,6 +4219,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                 textBottomRightCutout += layout.size.width + 4.0 + trailingTextBadgeInsets.left + trailingTextBadgeInsets.right
             }
             
+            textLeftCutout += vgSenderTextInset // VENGRAM: the forum sender's avatar (see vgSenderTextInset)
             var textCutout: TextNodeCutout?
             if !textLeftCutout.isZero || !textBottomRightCutout.isZero {
                 textCutout = TextNodeCutout(topLeft: textLeftCutout.isZero ? nil : CGSize(width: textLeftCutout, height: 10.0), topRight: nil, bottomRight: textBottomRightCutout.isZero ? nil : CGSize(width: textBottomRightCutout, height: 10.0))
@@ -4216,12 +4233,14 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                 textMaxWidth -= 18.0
             }
             
+            // VENGRAM: features may replace the preview text, e.g. a locked chat (VGChatListHooks.previewText)
+            if let vgPreviewText = vgChatListPreviewText(item: item) { textAttributedString = vgPreviewText }
             let textLineSpacing: CGFloat = min(0.2, item.presentationData.fontSize.itemListBaseFontSize * 0.2 / 17.0)
             let tintedText = TextNodeTint.white(textAttributedString, enabled: item.tintsText)
             let textArguments = TextNodeLayoutArguments(
                 attributedString: tintedText.text,
                 backgroundColor: nil,
-                maximumNumberOfLines: (authorAttributedString == nil && itemTags.isEmpty && forumThread == nil && topForumTopicItems.isEmpty) ? 2 : 1,
+                maximumNumberOfLines: item.presentationData.vgRowStyle.previewLineLimit(upstream: (authorAttributedString == nil && itemTags.isEmpty && forumThread == nil && topForumTopicItems.isEmpty) ? 2 : 1), // VENGRAM: preview lines (VGChatListRowStyle)
                 truncationType: .end,
                 constrainedSize: CGSize(width: textMaxWidth, height: .greatestFiniteMagnitude),
                 alignment: .natural,
@@ -4250,6 +4269,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
             }
                         
             var titleRectWidth = rawContentWidth - dateLayout.size.width - 10.0 - statusWidth - titleIconsWidth - titleLeftOffset
+            titleRectWidth = vgChatListTitleRectWidth(titleRectWidth, item: item) // VENGRAM: room for a feature's mark after the title (VGChatListHooks.titleAccessoryWidth)
             var titleCutout: TextNodeCutout?
             if !titleLeftCutout.isZero {
                 titleCutout = TextNodeCutout(topLeft: CGSize(width: titleLeftCutout, height: 10.0), topRight: nil, bottomRight: nil)
@@ -4394,10 +4414,11 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                                         ItemListRevealOption(key: RevealOptionKey.ungroup.rawValue, title: item.presentationData.strings.ChatList_Context_Ungroup, icon: ungroupCommunityIcon, color: item.presentationData.theme.list.itemDisclosureActions.destructive.fillColor, iconColor: item.presentationData.theme.list.itemDisclosureActions.destructive.foregroundColor, textColor: item.presentationData.theme.chatList.dateTextColor, isDestructive: true)
                                     ]
                                 } else {
-                                    peerRevealOptions = revealOptions(strings: item.presentationData.strings, theme: item.presentationData.theme, isPinned: isPinned, isMuted: !isAccountPeer ? isMuted : nil, location: item.chatListLocation, peerId: renderedPeer.peerId, accountPeerId: item.context.account.peerId, canDelete: true, isEditing: item.editing, filterData: item.filterData)
+                                    // VENGRAM: features may change the swipe actions (VGChatListHooks.revealOptions)
+                                    peerRevealOptions = vgChatListRevealOptions(revealOptions(strings: item.presentationData.strings, theme: item.presentationData.theme, isPinned: isPinned, isMuted: !isAccountPeer ? isMuted : nil, location: item.chatListLocation, peerId: renderedPeer.peerId, accountPeerId: item.context.account.peerId, canDelete: true, isEditing: item.editing, filterData: item.filterData), item: item)
                                 }
                                 if case let .chat(itemPeer) = contentPeer {
-                                    peerLeftRevealOptions = leftRevealOptions(strings: item.presentationData.strings, theme: item.presentationData.theme, isUnread: unreadCount.unread, isEditing: item.editing, isPinned: isPinned, isSavedMessages: itemPeer.peerId == item.context.account.peerId, location: item.chatListLocation, peer: itemPeer.peers[itemPeer.peerId]!, filterData: item.filterData)
+                                    peerLeftRevealOptions = vgChatListRevealOptions(leftRevealOptions(strings: item.presentationData.strings, theme: item.presentationData.theme, isUnread: unreadCount.unread, isEditing: item.editing, isPinned: isPinned, isSavedMessages: itemPeer.peerId == item.context.account.peerId, location: item.chatListLocation, peer: itemPeer.peers[itemPeer.peerId]!, filterData: item.filterData), item: item) // VENGRAM: features may change the left swipe actions too (VGChatListHooks.revealOptions)
                                 } else {
                                     peerLeftRevealOptions = []
                                 }
@@ -4471,6 +4492,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                 itemHeight += titleSpacing
                 itemHeight += authorSpacing
             }
+            if item.presentationData.vgRowStyle != .upstream { itemHeight = floor(itemHeight * item.presentationData.vgRowStyle.heightScale) + item.presentationData.vgRowStyle.previewLinesHeightDelta(lineHeight: measureLayout.size.height) } // VENGRAM: row height (VGChatListRowStyle)
                         
             // A side-list row centers its title and preview between the paddings.
             let sideListContentOffset: CGFloat = (item.isSideListCompactPeerRow || (item.interaction.isSideListMode && item.interaction.isInlineMode)) ? 4.0 : 0.0
@@ -4651,7 +4673,11 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                     if let inlineNavigationLocation = item.interaction.inlineNavigationLocation {
                         // The inline forum's avatars column is 72 pt; the avatar keeps its left edge, 16 pt in since 2026-05
                         // (10 before), so 48 pt (54 before) keeps the original 8 pt between it and the forum.
-                        let targetAvatarScale: CGFloat = floor(item.presentationData.fontSize.itemListBaseFontSize * 48.0 / 17.0) / avatarFrame.width
+                        var targetAvatarDiameter: CGFloat = floor(item.presentationData.fontSize.itemListBaseFontSize * 48.0 / 17.0) // VENGRAM: var — see below
+                        if item.presentationData.vgRowStyle != .upstream { // VENGRAM: the column of a forum keeps Telegram's 48/60 of the list avatar and fits the row; the fixed 48 pt grew the avatars of a compact list and stacked them on each other (VGChatListRowStyle)
+                            targetAvatarDiameter = max(16.0, min(targetAvatarDiameter, floor(avatarFrame.width * 48.0 / 60.0), itemHeight - 8.0)) // VENGRAM: see above
+                        } // VENGRAM: see above
+                        let targetAvatarScale: CGFloat = targetAvatarDiameter / avatarFrame.width // VENGRAM: targetAvatarDiameter — see above
                         avatarScale = targetAvatarScale * inlineNavigationLocation.progress + 1.0 * (1.0 - inlineNavigationLocation.progress)
                         
                         let targetAvatarScaleOffset: CGFloat = -(avatarFrame.width - avatarFrame.width * avatarScale) * 0.5
@@ -5081,9 +5107,16 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                     strongSelf.statusNode.applyTint(item.tintsText && statusIsChecks ? item.presentationData.theme.chatList.checkmarkColor : nil, transition: tintTransition)
                     
                     let rightAccessoryVerticalOffset: CGFloat = floorToScreenPixels(-4.0 * min(1.0, item.presentationData.fontSize.itemListBaseFontSize / 17.0))
+                    // VENGRAM: a shortened row (compact list, fewer preview lines) raises contentRect.maxY to the title line, and the badges pinned to it climbed onto the date. They go no higher than centered on the first line under the title (VGChatListRowStyle)
+                    let vgAccessoryMinCenterY: CGFloat? = item.presentationData.vgRowStyle != .upstream ? contentRect.minY + titleLayout.size.height - 2.0 + floor(measureLayout.size.height / 2.0) : nil // VENGRAM: see above
+                    let vgAccessoryY: (CGFloat) -> CGFloat = { height in // VENGRAM: see above
+                        let upstreamY = contentRect.maxY - height + rightAccessoryVerticalOffset // VENGRAM: see above
+                        guard let vgAccessoryMinCenterY else { return upstreamY } // VENGRAM: see above
+                        return max(upstreamY, floorToScreenPixels(vgAccessoryMinCenterY - height / 2.0)) // VENGRAM: see above
+                    } // VENGRAM: see above
                     var nextBadgeX: CGFloat = contentRect.maxX
                     if let _ = currentBadgeBackgroundImage {
-                        let badgeFrame = CGRect(x: nextBadgeX - badgeLayout.width, y: contentRect.maxY - badgeLayout.height + rightAccessoryVerticalOffset, width: badgeLayout.width, height: badgeLayout.height)
+                        let badgeFrame = CGRect(x: nextBadgeX - badgeLayout.width, y: vgAccessoryY(badgeLayout.height), width: badgeLayout.width, height: badgeLayout.height) // VENGRAM: y — see vgAccessoryMinCenterY
                         
                         transition.updateFrame(node: strongSelf.badgeNode, frame: badgeFrame)
                         nextBadgeX -= badgeLayout.width + 6.0
@@ -5095,7 +5128,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                     }
                     
                     if currentMentionBadgeImage != nil || currentBadgeBackgroundImage != nil {
-                        let badgeFrame = CGRect(x: nextBadgeX - mentionBadgeLayout.width, y: contentRect.maxY - mentionBadgeLayout.height + rightAccessoryVerticalOffset, width: mentionBadgeLayout.width, height: mentionBadgeLayout.height)
+                        let badgeFrame = CGRect(x: nextBadgeX - mentionBadgeLayout.width, y: vgAccessoryY(mentionBadgeLayout.height), width: mentionBadgeLayout.width, height: mentionBadgeLayout.height) // VENGRAM: y — see vgAccessoryMinCenterY
                         
                         transition.updateFrame(node: strongSelf.mentionBadgeNode, frame: badgeFrame)
                         nextBadgeX -= mentionBadgeLayout.width + 6.0
@@ -5111,7 +5144,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                         strongSelf.pinnedIconNode.isHidden = false
                         
                         let pinnedIconSize = currentPinnedIconImage.size
-                        let pinnedIconFrame = CGRect(x: nextBadgeX - pinnedIconSize.width, y: contentRect.maxY - pinnedIconSize.height + rightAccessoryVerticalOffset, width: pinnedIconSize.width, height: pinnedIconSize.height)
+                        let pinnedIconFrame = CGRect(x: nextBadgeX - pinnedIconSize.width, y: vgAccessoryY(pinnedIconSize.height), width: pinnedIconSize.width, height: pinnedIconSize.height) // VENGRAM: y — see vgAccessoryMinCenterY
                         
                         strongSelf.pinnedIconNode.frame = pinnedIconFrame
                         nextBadgeX -= pinnedIconSize.width + 6.0
@@ -5226,7 +5259,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                     let titleFrame = CGRect(origin: CGPoint(x: contentRect.origin.x + titleOffset, y: contentRect.origin.y + UIScreenPixel), size: titleLayout.size)
                     strongSelf.titleNode.frame = titleFrame
                     
-                    let authorNodeFrame = CGRect(origin: CGPoint(x: contentRect.origin.x - 1.0, y: contentRect.minY + titleLayout.size.height - 2.0), size: authorLayout)
+                    let authorNodeFrame = CGRect(origin: CGPoint(x: contentRect.origin.x - 1.0 + vgSenderInset, y: contentRect.minY + titleLayout.size.height - 2.0), size: authorLayout) // VENGRAM: see vgSenderInset
                     strongSelf.authorNode.frame = authorNodeFrame
                     let textNodeFrame = CGRect(origin: CGPoint(x: contentRect.origin.x - 1.0, y: contentRect.minY + titleLayout.size.height - 2.0 + (authorLayout.height.isZero ? 0.0 : (authorLayout.height - 3.0))), size: textLayout.size)
                     
@@ -5561,6 +5594,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                     inputActivitiesApply?()
                     
                     var mediaPreviewOffset = textNodeFrame.origin.offsetBy(dx: 1.0, dy: 1.0 + floor((measureLayout.size.height - contentImageSize.height) / 2.0))
+                    mediaPreviewOffset.x += vgSenderTextInset // VENGRAM: after the forum sender's avatar
                     
                     let messageTypeIconImage = currentMessageTypeIcon
                     let messageTypeIconOffset = CGPoint(x: mediaPreviewOffset.x + currentMessageTypeIconOffset.x, y: mediaPreviewOffset.y + currentMessageTypeIconOffset.y)
@@ -6116,6 +6150,13 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                         strongSelf.placeholderNode = nil
                         shimmerNode.removeFromSupernode()
                     }
+                    // VENGRAM: feature decorations of the row — badge, avatar shape (VGChatListHooks.rowDidLayout)
+                    vgChatListRowDidLayout(strongSelf, item: item, avatarFrame: avatarFrame)
+                    // VENGRAM: sender avatars (VGChatListStyleHooks.decorateRow) — in the content container, so they
+                    // move, clip and fade with the text (the forum sidebar collapses it); a forum's avatar sits at
+                    // the start of the text line
+                    let vgSenderAnchorFrame: CGRect? = vgSenderInset > 0.0 ? strongSelf.authorNode.frame : (vgSenderTextInset > 0.0 ? CGRect(x: textNodeFrame.minX + 1.0 + vgSenderTextInset, y: textNodeFrame.minY + 1.0, width: 0.0, height: measureLayout.size.height) : nil)
+                    vgChatListDecorateRow(VGChatListRowDecoration(context: item.context, node: strongSelf.mainContentContainerNode, style: item.presentationData.vgRowStyle, author: vgSenderAnchorFrame != nil ? messages.last?.author : nil, authorFrame: vgSenderAnchorFrame, theme: item.presentationData.theme))
                 }
             })
         }
@@ -6459,6 +6500,10 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
         guard let item = self.item, self.frame.height > 0.0 else {
             return nil
         }
+        // VENGRAM: a tap on the nick badge after the title shows its bulletin instead of opening the chat (VGNickBadgeSlot)
+        if !item.editing, let vgBadgeView = VGNickBadgeSlot.tappableBadgeView(at: point, in: self.view) {
+            return vgBadgeView
+        }
         
         if let compoundTextButtonNode = self.compoundTextButtonNode, let compoundHighlightingNode = self.compoundHighlightingNode, compoundHighlightingNode.alpha != 0.0 {
             let localPoint = self.view.convert(point, to: compoundHighlightingNode.view)
@@ -6560,4 +6605,15 @@ private class StarView: UIView {
         self.outline.frame = self.bounds
         self.foreground.frame = self.bounds
     }
+}
+
+// VENGRAM: «Галочки» › «В списке чатов» (appearance.checkmarks.inChatList): the read and the delivered
+// checkmark of a row in their own colors; an automatic color is the theme's. The theme has one color
+// for both, so the colors are not put into it. Layout path: one snapshot read.
+private func vgChatListCheckmarkColor(read: Bool, theme: PresentationTheme) -> UIColor {
+    let snapshot = VGAppearanceSnapshot.current
+    if snapshot.checkColorsInChatList, let rgb = read ? snapshot.readCheckRGB : snapshot.unreadCheckRGB {
+        return UIColor(rgb: rgb)
+    }
+    return theme.chatList.checkmarkColor
 }

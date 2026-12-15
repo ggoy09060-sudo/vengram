@@ -380,6 +380,10 @@ objc_library(
         "//third-party/libyuv",
         "//third-party/td:TdBinding",
         "//third-party/wamr:wamr",
+        # VENGRAM: call audio effects of SharedCallAudioDevice (W3-3)
+        "//Vengram/Features/CallsMedia/CallAudio:VGCallAudio",
+        # VENGRAM: frame hook of the camera capturer for Vengram call masks (W3-2)
+        "//Vengram/Features/CameraMasks:VGCallFrameBridge",
         "//third-party/svt-av1:svt_av1",
     ],
     sdk_frameworks = [

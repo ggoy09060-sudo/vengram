@@ -560,6 +560,8 @@ public extension Message {
     }
     
     func isCopyProtected() -> Bool {
+        // VENGRAM: features may lift copy protection (VGRestrictionHooks.copyProtection)
+        if let value = vgCopyProtectionOverride(.message(self)) { return value }
         if self.flags.contains(.CopyProtected) {
             return true
         } else if let group = self.peers[self.id.peerId] as? TelegramGroup, group.flags.contains(.copyProtectionEnabled) {

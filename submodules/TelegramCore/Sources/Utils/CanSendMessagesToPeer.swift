@@ -7,6 +7,8 @@ private final class LinkHelperClass: NSObject {
 }
 
 public func canSendMessagesToPeer(_ peer: EnginePeer, ignoreDefault: Bool = false) -> Bool {
+    // VENGRAM: features may open or close the input (VGRestrictionHooks.canSendMessages)
+    if let value = vgCanSendMessagesOverride(peer) { return value }
     if case let .user(user) = peer, user.addressName == "replies" {
         return false
     }

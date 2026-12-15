@@ -38,6 +38,8 @@ import GlassBackgroundComponent
 import PremiumUI
 import VideoChatMicButtonComponent
 import AlertComponent
+import VGCallsMediaHooks // VENGRAM: Vengram call overlay (VGCallsMediaHooks.screenOverlay)
+import VGCallCameraHooks // VENGRAM: virtual camera capturer (W3-2)
 
 extension VideoChatCall {
     var myAudioLevelAndSpeaking: Signal<(Float, Bool), NoError> {
@@ -291,6 +293,8 @@ final class VideoChatScreenComponent: Component {
         
         let videoRenderingContext = VideoRenderingContext()
         
+        private var vgOverlay: VGCallScreenOverlay? // VENGRAM: soundboard and the masks column in group calls
+        
         let title = ComponentView<Empty>()
         let navigationLeftButton = ComponentView<Empty>()
         let navigationRightButton = ComponentView<Empty>()
@@ -425,6 +429,7 @@ final class VideoChatScreenComponent: Component {
         }
         
         deinit {
+            self.vgOverlay?.screenWillClose() // VENGRAM: see vgOverlay
             self.stateDisposable?.dispose()
             self.membersDisposable?.dispose()
             self.invitedPeersDisposable?.dispose()
@@ -1020,7 +1025,7 @@ final class VideoChatScreenComponent: Component {
                         return
                     }
                     var isFrontCamera = true
-                    let videoCapturer = OngoingCallVideoCapturer()
+                    let videoCapturer = VGCallCameraHooks.makeCameraCapturer() ?? OngoingCallVideoCapturer() // VENGRAM: virtual camera (W3-2, VGCallCameraHooks)
                     let input = videoCapturer.video()
                     if let videoView = self.videoRenderingContext.makeView(input: input, blur: false) {
                         videoView.updateIsEnabled(true)
@@ -1036,6 +1041,7 @@ final class VideoChatScreenComponent: Component {
                         }, switchCamera: {
                             Queue.mainQueue().after(0.1) {
                                 isFrontCamera = !isFrontCamera
+                                if VGCallCameraHooks.switchCamera(capturer: videoCapturer, isFront: isFrontCamera) { return } // VENGRAM: virtual camera (W3-2, VGCallCameraHooks)
                                 videoCapturer.switchVideoInput(isFront: isFrontCamera)
                             }
                         }, presentCaptureKitPicker: currentCall.usesScreenCaptureKit ? { [weak self] in
@@ -4173,6 +4179,16 @@ final class VideoChatScreenComponent: Component {
                     self.containerView.addSubview(messagesListView)
                 }
                 transition.setFrame(view: messagesListView, frame: messagesListFrame)
+            }
+            
+            // VENGRAM: Vengram call overlay (VGCallsMediaHooks.screenOverlay)
+            if self.vgOverlay == nil, case let .group(groupCall) = call {
+                self.vgOverlay = VGCallsMediaHooks.makeScreenOverlay(VGCallScreen(context: groupCall.accountContext, call: nil, groupCall: groupCall, audioDevice: (groupCall as? PresentationGroupCallImpl)?.vgAudioDevice, present: { [weak self] controller in self?.environment?.controller()?.present(controller, in: .window(.root)) }))
+            }
+            if let vgOverlay = self.vgOverlay {
+                if vgOverlay.view.superview == nil { self.containerView.addSubview(vgOverlay.view) }
+                vgOverlay.view.frame = CGRect(origin: CGPoint(), size: availableSize)
+                vgOverlay.update(size: availableSize, insets: UIEdgeInsets(top: environment.statusBarHeight, left: environment.safeInsets.left, bottom: environment.safeInsets.bottom, right: environment.safeInsets.right), state: VGCallScreenState(hasLocalVideo: self.callState?.isMyVideoActive ?? false, signalQuality: nil, activeSince: nil, isTerminated: false), transition: .immediate)
             }
             
             return availableSize

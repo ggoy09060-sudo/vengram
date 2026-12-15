@@ -2,6 +2,7 @@
 #define OngoingCallContext_h
 
 #import <Foundation/Foundation.h>
+#import <VGCallAudio/VGCallAudio.h> // VENGRAM: call audio effects of SharedCallAudioDevice (Vengram calls)
 #import <TgVoipWebrtc/BroadcastAudioCoreC.h>
 
 #if TARGET_OS_IOS
@@ -81,6 +82,9 @@
 
 /// Stops the real device for good and ignores every later activation change.
 - (void)stop;
+
+// VENGRAM: silent mute, soundboard, voice effect and recording tap of this device only (VGCallAudio)
+@property (nonatomic, strong, readonly) VGCallAudioEffects * _Nonnull vgAudioEffects;
 
 @end
 

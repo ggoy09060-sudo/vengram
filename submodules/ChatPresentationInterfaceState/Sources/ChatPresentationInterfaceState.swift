@@ -9,6 +9,7 @@ import AccountContext
 import ChatInterfaceState
 import ChatContextQuery
 import AudioWaveform
+import VGFeaturesShared // VENGRAM: Vengram message settings (W2-3)
 
 public enum ChatMediaInputMode {
     case gif
@@ -862,8 +863,9 @@ public final class ChatPresentationInterfaceState: Equatable {
         self.reportReason = reportReason
         self.showCommands = showCommands
         self.hasBotCommands = hasBotCommands
-        self.showSendAsPeers = showSendAsPeers
-        self.sendAsPeers = sendAsPeers
+        // VENGRAM: «Скрыть "Отправить как"» (VGMessagesPolicy.hidesSendAsButton)
+        self.showSendAsPeers = showSendAsPeers && !VGMessagesPolicy.hidesSendAsButton
+        self.sendAsPeers = VGMessagesPolicy.hidesSendAsButton ? nil : sendAsPeers
         self.botMenuButton = botMenuButton
         self.showWebView = showWebView
         self.currentSendAsPeerId = currentSendAsPeerId

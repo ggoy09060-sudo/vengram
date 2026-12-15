@@ -14,6 +14,8 @@ swift_library(
         "//submodules/TelegramCore",
         "//submodules/TelegramStringFormatting",
         "//submodules/AccountContext",
+        # VENGRAM: Swiftgram-parity settings (W5-SG)
+        "//Vengram/Features/Shared:VGFeaturesShared",
         "//submodules/TelegramUIPreferences",
         "//submodules/TelegramCallsUI",
         "//submodules/Display",

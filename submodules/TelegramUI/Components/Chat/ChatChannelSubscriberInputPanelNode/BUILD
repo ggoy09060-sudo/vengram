@@ -33,6 +33,8 @@ swift_library(
         "//submodules/TelegramUI/Components/News/NewsFeedSupport",
         "//submodules/TelegramUI/Components/News/NewsChannelIsland",
         "//submodules/TelegramUI/Components/Chat/ChatOverscrollIsland",
+        # VENGRAM: «Скрыть кнопку под каналом» (VGMessagesPolicy)
+        "//Vengram/Features/Shared:VGFeaturesShared",
     ],
     visibility = [
         "//visibility:public",

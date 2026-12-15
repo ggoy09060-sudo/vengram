@@ -12,6 +12,7 @@ import TextFormat
 import Markdown
 import Display
 import TelegramStringFormatting
+import VGHooks // VENGRAM: chat screen points
 
 struct ChatHistoryEntriesForViewState {
     private var messageStableIdToLocalId: [UInt32: Int64] = [:]
@@ -179,6 +180,10 @@ func chatHistoryEntriesForView(
         }
         
         if pendingRemovedMessages.contains(message.id) {
+            continue
+        }
+        // VENGRAM: features may hide messages, e.g. of blocked users (VGChatScreenHooks.hidesMessage)
+        if VGChatScreenHooks.hidesMessage(message, context: context, location: location) {
             continue
         }
         

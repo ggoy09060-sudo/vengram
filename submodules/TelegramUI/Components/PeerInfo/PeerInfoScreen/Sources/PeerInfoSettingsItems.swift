@@ -13,6 +13,9 @@ import DeviceAccess
 import TelegramStringFormatting
 import PeerNameColorItem
 import WalletContext
+import VGHooks // VENGRAM: settings tab points
+import VGCore // VENGRAM: text of the account limit
+import VGFeaturesShared // VENGRAM: Swiftgram-parity settings (W5-SG)
 import NewsFeedSupport
 import PeerInfoData
 
@@ -146,6 +149,10 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
                 }))
             }
             
+            items[.accounts]!.append(PeerInfoScreenActionItem(id: 100, text: presentationData.strings.Settings_AddAccount, icon: PresentationResourcesItemList.plusIconImage(presentationData.theme), action: {
+                interaction.openSettings(.addAccount)
+            }))
+        } else if VGExtrasPolicy.alwaysShowsAddAccount { // VENGRAM: «Добавить аккаунт» with a single account too (VGExtrasPolicy.alwaysShowsAddAccount)
             items[.accounts]!.append(PeerInfoScreenActionItem(id: 100, text: presentationData.strings.Settings_AddAccount, icon: PresentationResourcesItemList.plusIconImage(presentationData.theme), action: {
                 interaction.openSettings(.addAccount)
             }))
@@ -366,12 +373,16 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
         interaction.openSettings(.tips)
     }))
     
+    // VENGRAM: Vengram rows and hidden Telegram rows of the Settings tab (VGSettingsTabHooks)
+    let vgBottomSections = vgApplySettingsTabHooks(&items, context: context, presentationData: presentationData)
     var result: [(AnyHashable, [PeerInfoScreenItem])] = []
     for section in SettingsSection.allCases {
         if let sectionItems = items[section], !sectionItems.isEmpty {
             result.append((section, sectionItems))
         }
     }
+    // VENGRAM: see VGSettingsTabHooks above (shortcuts under «Мой профиль», rows at the bottom)
+    vgInsertSettingsTabSections(&result, vgBottomSections)
     return result
 }
 
@@ -484,7 +495,8 @@ func settingsEditingItems(data: PeerInfoScreenData?, state: PeerInfoState, conte
     }
     
     if case let .user(user) = data.peer {
-        items[.info]!.append(PeerInfoScreenDisclosureItem(id: ItemPhoneNumber, label: .text(user.phone.flatMap({ formatPhoneNumber(context: context, number: $0) }) ?? ""), text: presentationData.strings.Settings_PhoneNumber, icon: PresentationResourcesSettings.recentCalls, action: {
+        // VENGRAM: features may hide or replace the shown number (VGPeerInfoHooks.displayedPhoneNumber)
+        items[.info]!.append(PeerInfoScreenDisclosureItem(id: ItemPhoneNumber, label: .text(VGPeerInfoHooks.phone(user.phone, peerId: user.id, context: context).flatMap({ formatPhoneNumber(context: context, number: $0) }) ?? ""), text: presentationData.strings.Settings_PhoneNumber, icon: PresentationResourcesSettings.recentCalls, action: {
             interaction.openSettings(.phoneNumber)
         }))
     }
@@ -566,7 +578,9 @@ func settingsEditingItems(data: PeerInfoScreenData?, state: PeerInfoState, conte
         }
     }
     
-    items[.account]!.append(PeerInfoScreenCommentItem(id: ItemAddAccountHelp, text: hasPremiumAccounts ? presentationData.strings.Settings_AddAnotherAccount_PremiumHelp : presentationData.strings.Settings_AddAnotherAccount_Help))
+    // VENGRAM: the help names the account limit when Premium no longer changes it (VGLimitHooks.accountLimit), not Telegram's "three / four"
+    let vgAddAccountHelp: String? = VGLimitHooks.premiumRaisesAccountLimit ? nil : VGStrings.AccountLimit.addAccountHelp(count: VGLimitHooks.maximumNumberOfAccounts(isPremium: false))
+    items[.account]!.append(PeerInfoScreenCommentItem(id: ItemAddAccountHelp, text: vgAddAccountHelp ?? (hasPremiumAccounts ? presentationData.strings.Settings_AddAnotherAccount_PremiumHelp : presentationData.strings.Settings_AddAnotherAccount_Help)))
     
     items[.logout]!.append(PeerInfoScreenActionItem(id: ItemLogout, text: presentationData.strings.Settings_Logout, color: .destructive, alignment: .center, action: {
         interaction.openSettings(.logout)

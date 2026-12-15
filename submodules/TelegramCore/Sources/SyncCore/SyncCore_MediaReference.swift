@@ -77,7 +77,7 @@ public struct MessageReference: PostboxCoding, Hashable, Equatable {
             } else {
                 author = nil
             }
-            self.content = .message(peer: inputPeer, author: author, id: message.id, timestamp: message.timestamp, incoming: message.flags.contains(.Incoming), secret: message.containsSecretMedia, threadId: message.threadId)
+            self.content = .message(peer: inputPeer, author: author, id: message.id, timestamp: message.timestamp, incoming: message.flags.contains(.Incoming), secret: message.vgRawContainsSecretMedia, threadId: message.threadId) // VENGRAM: the message's own answer, also when it is shown as ordinary media (VGRestrictionHooks.secretMediaDisplay)
         } else {
             self.content = .none
         }

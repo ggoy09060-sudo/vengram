@@ -44,6 +44,8 @@ import PlainButtonComponent
 import BundleIconComponent
 import MarqueeComponent
 import EdgeEffect
+import VGHooks // VENGRAM: peer info points
+import VGNickBadgeSlot // VENGRAM: a tap on the nick badge
 import PeerInfoData
 
 final class PeerInfoHeaderRegularContentNode: SparseNode {
@@ -1300,7 +1302,8 @@ final class PeerInfoHeaderNode: ASDisplayNode {
                 title = "" //"\u{00A0}"
             }
             if title.isEmpty {
-                if case let .user(user) = peer, let phone = user.phone {
+                // VENGRAM: features may hide or replace the shown number (VGPeerInfoHooks.displayedPhoneNumber)
+                if case let .user(user) = peer, let phone = VGPeerInfoHooks.phone(user.phone, peerId: user.id, context: self.context) {
                     title = formatPhoneNumber(context: self.context, number: phone)
                 } else if let addressName = peer.addressName {
                     title = "@\(addressName)"
@@ -1314,10 +1317,12 @@ final class PeerInfoHeaderNode: ASDisplayNode {
             smallTitleAttributes = MultiScaleTextState.Attributes(font: Font.medium(28.0), color: .white, shadowColor: titleShadowColor)
             
             if self.isSettings, case let .user(user) = peer {
-                var subtitle = formatPhoneNumber(context: self.context, number: user.phone ?? "")
+                // VENGRAM: features may hide or replace the shown number (VGPeerInfoHooks.displayedPhoneNumber)
+                var subtitle = VGPeerInfoHooks.phone(user.phone, peerId: user.id, context: self.context).flatMap({ formatPhoneNumber(context: self.context, number: $0) }) ?? ""
                 
                 if let mainUsername = user.addressName, !mainUsername.isEmpty {
-                    subtitle = "\(subtitle) • @\(mainUsername)"
+                    // VENGRAM: a hidden number leaves the username alone, without the « • » separator in front
+                    subtitle = subtitle.isEmpty ? "@\(mainUsername)" : "\(subtitle) • @\(mainUsername)"
                 }
                 subtitleStringText = subtitle
                 subtitleAttributes = MultiScaleTextState.Attributes(font: Font.regular(17.0), color: .white)
@@ -1494,7 +1499,9 @@ final class PeerInfoHeaderNode: ASDisplayNode {
 
         self.avatarListNode.avatarContainerNode.updateAccessibility(label: presentationData.strings.Privacy_ProfilePhoto, moreLabel: presentationData.strings.Common_More)
         
-        if let starRating = self.currentStarRating {
+        // VENGRAM: a hidden rating badge takes no room either — the subtitle stays centered (VGPeerInfoHooks.hidesItem)
+        let vgHidesStarRating = VGPeerInfoHooks.hidesItem(.starRating, context: peer.flatMap { VGPeerInfoContext(context: self.context, peer: $0, chatPeer: nil, isSettings: self.isSettings, controller: nil) })
+        if let starRating = self.currentStarRating, !vgHidesStarRating {
             let subtitleRating: ComponentView<Empty>
             var subtitleRatingTransition = ComponentTransition(transition)
             if let current = self.subtitleRating {
@@ -1701,13 +1708,19 @@ final class PeerInfoHeaderNode: ASDisplayNode {
         let _ = panelSubtitleNodeLayout[TitleNodeStateRegular]!.size
         let usernameSize = usernameNodeLayout[TitleNodeStateRegular]!.size
         
-        if let statusData, statusData.isHiddenStatus, !self.isPremiumDisabled {
+        let vgStatusBadgeAction = VGPeerInfoStatusBadgeHooks.badgeAction(self.peer.flatMap { VGPeerInfoStatusBadgeRequest(context: self.context, peer: $0, isSettings: self.isSettings) }) // VENGRAM: a feature's own «when?» (VGPeerInfoStatusBadgeHooks), e.g. ghost mode in Settings
+        if (statusData?.isHiddenStatus == true && !self.isPremiumDisabled) || vgStatusBadgeAction != nil { // VENGRAM: see vgStatusBadgeAction
             let subtitleBadgeView: PeerInfoSubtitleBadgeView
             if let current = self.subtitleBadgeView {
                 subtitleBadgeView = current
             } else {
                 subtitleBadgeView = PeerInfoSubtitleBadgeView(action: { [weak self] in
                     guard let self else {
+                        return
+                    }
+                    // VENGRAM: the feature's action while it shows the badge (VGPeerInfoStatusBadgeHooks)
+                    if let peer = self.peer, let vgAction = VGPeerInfoStatusBadgeHooks.badgeAction(VGPeerInfoStatusBadgeRequest(context: self.context, peer: peer, isSettings: self.isSettings)), let badgeView = self.subtitleBadgeView {
+                        vgAction(badgeView, self.controller)
                         return
                     }
                     self.displayStatusPremiumIntro?()
@@ -1719,6 +1732,7 @@ final class PeerInfoHeaderNode: ASDisplayNode {
             subtitleBadgeSize = subtitleBadgeView.update(title: presentationData.strings.PeerInfo_HiddenStatusBadge, fillColor: contentButtonBackgroundColor, foregroundColor: contentButtonForegroundColor)
         } else if let subtitleBadgeView = self.subtitleBadgeView {
             subtitleBadgeView.removeFromSuperview()
+            self.subtitleBadgeView = nil // VENGRAM: a removed badge was kept, caught taps in hitTest and never came back
         }
         
         var titleHorizontalOffset: CGFloat = 0.0
@@ -1778,6 +1792,8 @@ final class PeerInfoHeaderNode: ASDisplayNode {
                 nextExpandedIconX += 4.0 + titleExpandedVerifiedIconSize.width
             }
         }
+        // VENGRAM: room for a feature's mark after the name keeps the name centered (VGPeerInfoHooks.titleTrailingInset)
+        titleHorizontalOffset -= VGPeerInfoHooks.resolvedTitleTrailingInset(context: self.context, peer: peer, isSettings: self.isSettings, titleHeight: titleSize.height) * 0.5
         
         var titleFrame: CGRect
         var subtitleFrame: CGRect
@@ -2869,6 +2885,8 @@ final class PeerInfoHeaderNode: ASDisplayNode {
             self.updateAvatarMask(transition: .immediate)
         }
         
+        // VENGRAM: header decorations — badge, GIF background, avatar shape (VGPeerInfoHooks.headerDidLayout)
+        VGPeerInfoHooks.notifyHeaderDidLayout(VGPeerInfoHeader(context: self.context, peer: peer, isSettings: self.isSettings, node: self, width: width, height: resolvedHeight, transition: transition, backgroundContainerView: self.backgroundBannerView, titleStateViews: [TitleNodeStateRegular, TitleNodeStateExpanded].compactMap { self.titleNode.stateNode(forKey: $0)?.view })) // VENGRAM: no rating view any more — a hidden rating badge is left out above (VGPeerInfoHooks.hidesItem)
         return resolvedHeight
     }
     
@@ -2930,6 +2948,12 @@ final class PeerInfoHeaderNode: ASDisplayNode {
             if let result = customNavigationContentNode.view.hitTest(self.view.convert(point, to: customNavigationContentNode.view), with: event) {
                 return result
             }
+        }
+        
+        // VENGRAM: the nick badge after the name. The name lives in a zero-size container, so UIKit never
+        // reaches the badge on its own and a tap on it showed nothing (VGNickBadgeSlot)
+        if !(self.state?.isEditing ?? false), let vgBadgeView = VGNickBadgeSlot.tappableBadgeView(at: point, in: self.view) {
+            return vgBadgeView
         }
         
         let setByFrame = self.avatarListNode.listContainerNode.setByYouNode.view.convert(self.avatarListNode.listContainerNode.setByYouNode.bounds, to: self.view).insetBy(dx: -44.0, dy: 0.0)

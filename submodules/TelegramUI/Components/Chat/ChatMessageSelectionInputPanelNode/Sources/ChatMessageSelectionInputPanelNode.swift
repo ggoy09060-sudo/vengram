@@ -15,6 +15,9 @@ import TopMessageReactions
 import GlassBackgroundComponent
 import ComponentFlow
 import ComponentDisplayAdapters
+import VGCore // VENGRAM: Vengram strings (W5-SG)
+import VGFeaturesShared // VENGRAM: Swiftgram-parity settings (W5-SG)
+import VGExtrasHooks // VENGRAM: Swiftgram-parity points (W5-SG)
 
 private final class ChatMessageSelectionInputPanelNodeViewForOverlayContent: UIView, ChatInputPanelViewForOverlayContent {
     var reactionContextNode: ReactionContextNode?
@@ -190,6 +193,9 @@ public final class ChatMessageSelectionInputPanelNode: ChatInputPanelNode {
     private let shareButton: GlassButtonView
     private let tagButton: GlassButtonView
     private let tagEditButton: GlassButtonView
+    // VENGRAM: «В Избранное» / «Переслать без автора» (VGExtrasPolicy.showsSelectionPanelButtons, VGExtrasUIHooks.selectionAction)
+    private let vgCloudButton = GlassButtonView()
+    private let vgForwardWithoutAuthorButton = GlassButtonView()
     
     private let reactionOverlayContainer: ChatMessageSelectionInputPanelNodeViewForOverlayContent
     
@@ -256,6 +262,7 @@ public final class ChatMessageSelectionInputPanelNode: ChatInputPanelNode {
         self.view.addSubview(self.shareButton)
         self.view.addSubview(self.tagButton)
         self.view.addSubview(self.tagEditButton)
+        self.vgSetupExtraButtons() // VENGRAM: see the properties
         
         self.viewForOverlayContent = self.reactionOverlayContainer
         
@@ -532,7 +539,7 @@ public final class ChatMessageSelectionInputPanelNode: ChatInputPanelNode {
             tagButton = self.tagEditButton
         }
         
-        let buttons: [GlassButtonView]
+        var buttons: [GlassButtonView] // VENGRAM: var — the extra buttons are inserted below
         if self.reportButton.isHidden {
             if let tagButton {
                 buttons = [
@@ -584,6 +591,8 @@ public final class ChatMessageSelectionInputPanelNode: ChatInputPanelNode {
             }
         }
         
+        buttons = self.vgArrangeExtraButtons(buttons) // VENGRAM: see the properties
+        
         let buttonSize = CGSize(width: 40.0, height: 40.0)
         
         let availableWidth = width - leftInset - rightInset
@@ -621,5 +630,70 @@ public final class ChatMessageSelectionInputPanelNode: ChatInputPanelNode {
     
     override public func minimalHeight(interfaceState: ChatPresentationInterfaceState, metrics: LayoutMetrics) -> CGFloat {
         return defaultHeight(metrics: metrics)
+    }
+}
+
+// VENGRAM: the selection panel's extra buttons «В Избранное» / «Переслать без автора» (W5-SG). Off = the
+// buttons stay hidden and out of the row: upstream layout. The action itself is VGExtras' handler.
+extension ChatMessageSelectionInputPanelNode {
+    fileprivate func vgSetupExtraButtons() {
+        self.vgCloudButton.icon = "Chat/Context Menu/Fave"
+        self.vgCloudButton.isAccessibilityElement = true
+        self.vgCloudButton.accessibilityLabel = VGStrings.Extras.Selection.saveToCloud
+        self.vgCloudButton.isHidden = true
+        self.vgForwardWithoutAuthorButton.icon = "Chat/Input/Accessory Panels/ForwardSettingsIcon"
+        self.vgForwardWithoutAuthorButton.isAccessibilityElement = true
+        self.vgForwardWithoutAuthorButton.accessibilityLabel = VGStrings.Extras.Selection.forwardWithoutAuthor
+        self.vgForwardWithoutAuthorButton.isHidden = true
+        self.view.addSubview(self.vgCloudButton)
+        self.view.addSubview(self.vgForwardWithoutAuthorButton)
+        self.vgCloudButton.button.addTarget(self, action: #selector(self.vgCloudButtonPressed), for: .touchUpInside)
+        self.vgForwardWithoutAuthorButton.button.addTarget(self, action: #selector(self.vgForwardWithoutAuthorButtonPressed), for: .touchUpInside)
+    }
+
+    /// The row with the extra buttons right before «Переслать», enabled like it.
+    fileprivate func vgArrangeExtraButtons(_ buttons: [GlassButtonView]) -> [GlassButtonView] {
+        let isSecretChat = self.presentationInterfaceState?.renderedPeer?.peer is TelegramSecretChat
+        let isShown = VGExtrasPolicy.showsSelectionPanelButtons && !isSecretChat && !self.peerMedia
+        self.vgCloudButton.isHidden = !isShown
+        self.vgForwardWithoutAuthorButton.isHidden = !isShown
+        if !isShown {
+            return buttons
+        }
+        for button in [self.vgCloudButton, self.vgForwardWithoutAuthorButton] {
+            button.isEnabled = self.forwardButton.isEnabled
+            button.isImplicitlyDisabled = self.forwardButton.isImplicitlyDisabled
+        }
+        var result = buttons
+        // VENGRAM: as in Swiftgram (W6-SGD), the two buttons take the place of «Пожаловаться», which stays in the
+        // message menu. Upstream decides its visibility again at the start of every layout pass.
+        self.reportButton.isHidden = true
+        result.removeAll(where: { $0 === self.reportButton })
+        let index = result.firstIndex(where: { $0 === self.forwardButton }) ?? result.count
+        result.insert(contentsOf: [self.vgCloudButton, self.vgForwardWithoutAuthorButton], at: index)
+        return result
+    }
+
+    @objc fileprivate func vgCloudButtonPressed() {
+        self.vgPerformExtraAction(.saveToCloud, sourceView: self.vgCloudButton)
+    }
+
+    @objc fileprivate func vgForwardWithoutAuthorButtonPressed() {
+        self.vgPerformExtraAction(.forwardWithoutAuthor, sourceView: self.vgForwardWithoutAuthorButton)
+    }
+
+    private func vgPerformExtraAction(_ action: VGExtrasSelectionAction, sourceView: UIView) {
+        if self.presentationInterfaceState?.renderedPeer?.peer is TelegramSecretChat {
+            return
+        }
+        if let actions = self.actions, actions.isCopyProtected {
+            self.interfaceInteraction?.displayCopyProtectionTip(sourceView, false)
+            return
+        }
+        guard let context = self.context, !self.selectedMessages.isEmpty, !self.forwardButton.isImplicitlyDisabled else {
+            return
+        }
+        VGExtrasUIHooks.performSelectionAction(action, context: context, messageIds: Array(self.selectedMessages))
+        self.interfaceInteraction?.cancelMessageSelection(.animated(duration: 0.4, curve: .spring))
     }
 }

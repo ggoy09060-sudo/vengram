@@ -16,10 +16,13 @@ import WebUI
 import AvatarNode
 import PeerNameColorItem
 import BoostLevelIconComponent
+import VGHooks // VENGRAM: peer info points
+import VGFeaturesShared // VENGRAM: Swiftgram-parity settings (W5-SG)
 import PeerInfoData
 
 private let enabledPublicBioEntities: EnabledEntityTypes = [.allUrl, .mention, .hashtag]
-private let enabledPrivateBioEntities: EnabledEntityTypes = [.internalUrl, .mention, .hashtag]
+// VENGRAM: «Ссылки в описании» — every URL is tappable without Premium (VGExtrasPolicy.clickableBioLinks)
+private var enabledPrivateBioEntities: EnabledEntityTypes { return VGExtrasPolicy.clickableBioLinks ? [.allUrl, .mention, .hashtag] : [.internalUrl, .mention, .hashtag] }
 
 private func peerVerificationDescriptionEntities(_ verification: PeerVerification) -> [MessageTextEntity] {
     var result = verification.descriptionEntities
@@ -180,7 +183,8 @@ func infoItems(
             ))
         }
         
-        if let phone = user.phone {
+        // VENGRAM: features may hide or replace the shown number (VGPeerInfoHooks.displayedPhoneNumber)
+        if let phone = VGPeerInfoHooks.phone(user.phone, peerId: user.id, context: context) {
             let formattedPhone = formatPhoneNumber(context: context, number: phone)
             let label: String
             if formattedPhone.hasPrefix("+888 ") {
@@ -319,7 +323,8 @@ func infoItems(
                     })
                 }
                 
-                if hasAbout || hasWebApp || hasAgentKeyButton {
+                let vgHidesAbout = user.botInfo == nil && vgPeerInfoHidesItem(.description, data: data, context: context, interaction: interaction) // VENGRAM: features may hide «О себе» (VGPeerInfoHooks.hidesItem)
+                if (hasAbout || hasWebApp || hasAgentKeyButton) && !vgHidesAbout { // VENGRAM: see vgHidesAbout
                     var label: String = ""
                     if let about = cachedData.about, !about.isEmpty {
                         label = user.botInfo == nil ? presentationData.strings.Profile_About : presentationData.strings.Profile_BotInfo
@@ -756,7 +761,7 @@ func infoItems(
                     aboutText = nil
                 }
                 
-                if let aboutText = aboutText {
+                if let aboutText = aboutText, !(aboutText == cachedData.about && vgPeerInfoHidesItem(.description, data: data, context: context, interaction: interaction)) { // VENGRAM: features may hide the description, never a scam / fake warning (VGPeerInfoHooks.hidesItem)
                     var enabledEntities = enabledPublicBioEntities
                     if case .group = channel.info {
                         enabledEntities = enabledPrivateBioEntities
@@ -797,7 +802,7 @@ func infoItems(
 
                 if case .broadcast = channel.info {
                     var canEditMembers = false
-                    if channel.hasPermission(.banMembers) {
+                    if channel.hasPermission(.banMembers) || VGExtrasPolicy.adminListsForAllAdmins { // VENGRAM: «Списки для всех админов» (VGExtrasPolicy)
                         canEditMembers = true
                     }
                     if canEditMembers {
@@ -879,6 +884,8 @@ func infoItems(
                     items[section]!.append(PeerInfoScreenDisclosureItem(id: ItemEdit, label: .none, text: settingsTitle, icon: PresentationResourcesSettings.settings, action: {
                         interaction.openEditing()
                     }))
+                    // VENGRAM: «Недавние действия» in a channel's profile, as groups have it (VGExtrasPolicy.showsRecentActionsInProfile)
+                    if case .broadcast = channel.info, VGExtrasPolicy.showsRecentActionsInProfile { items[section]!.append(PeerInfoScreenDisclosureItem(id: "gg.recentActions", label: .none, text: presentationData.strings.Group_Info_AdminLog, icon: PresentationResourcesSettings.recentActions, action: { interaction.openRecentActions() })) }
                 }
                 
                 if channel.hasPermission(.manageDirect), let personalChannel = data.personalChannel {
@@ -910,7 +917,7 @@ func infoItems(
                 aboutText = nil
             }
             
-            if let aboutText = aboutText {
+            if let aboutText = aboutText, !(aboutText == cachedData.about && vgPeerInfoHidesItem(.description, data: data, context: context, interaction: interaction)) { // VENGRAM: features may hide the description, never a scam / fake warning (VGPeerInfoHooks.hidesItem)
                 items[currentPeerInfoSection]!.append(PeerInfoScreenLabeledValueItem(id: 0, label: presentationData.strings.Channel_Info_Description, text: aboutText, textColor: .primary, textBehavior: .multiLine(maxLines: 100, enabledEntities: enabledPrivateBioEntities), action: isMyProfile ? { node, _ in
                     bioContextAction(node, nil, nil)
                 } : nil, linkItemAction: bioLinkAction, contextAction: bioContextAction, requestLayout: { animated in
@@ -975,6 +982,8 @@ func infoItems(
         }
     }
     
+    // VENGRAM: feature rows in the info section: ID, data center, dates (VGPeerInfoHooks.infoRows)
+    vgAppendPeerInfoRows(&items[.peerInfo]!, data: data, context: context, interaction: interaction)
     var result: [(AnyHashable, [PeerInfoScreenItem])] = []
     for section in InfoSection.allCases {
         if let sectionItems = items[section], !sectionItems.isEmpty {
@@ -1161,7 +1170,7 @@ func editingItems(data: PeerInfoScreenData?, boostStatus: ChannelBoostStatus?, s
                     }
                     
                     let imageSignal: Signal<UIImage?, NoError>
-                    if let representation, let signal = peerAvatarImage(account: context.account, peerReference: PeerReference(user), authorOfMessage: nil, representation: representation, displayDimensions: CGSize(width: 28.0, height: 28.0)) {
+                    if let representation, let signal = peerAvatarImage(account: context.account, peerReference: PeerReference(user), authorOfMessage: nil, representation: representation, displayDimensions: CGSize(width: 28.0, height: 28.0), clipStyle: vgAvatarClipStyle(.round)) { // VENGRAM: square avatars (clipStyle)
                         imageSignal = signal
                         |> map { data -> UIImage? in
                             return data?.0
@@ -1376,7 +1385,7 @@ func editingItems(data: PeerInfoScreenData?, boostStatus: ChannelBoostStatus?, s
                 }
                 
                 var canEditMembers = false
-                if channel.hasPermission(.banMembers) && (channel.adminRights != nil || channel.flags.contains(.isCreator)) {
+                if (channel.hasPermission(.banMembers) || VGExtrasPolicy.adminListsForAllAdmins) && (channel.adminRights != nil || channel.flags.contains(.isCreator)) { // VENGRAM: «Списки для всех админов» (VGExtrasPolicy)
                     canEditMembers = true
                 }
                 if canEditMembers {

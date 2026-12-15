@@ -23,6 +23,8 @@ swift_library(
         "//submodules/Pdf:Pdf",
         "//submodules/AccountContext:AccountContext",
     	"//submodules/ShareItems/Impl:ShareItemsImpl",
+        # VENGRAM: Vengram's outgoing photo settings (VGOutgoingImageHooks)
+        "//submodules/ImageCompression:ImageCompression",
     ],
     visibility = [
         "//visibility:public",

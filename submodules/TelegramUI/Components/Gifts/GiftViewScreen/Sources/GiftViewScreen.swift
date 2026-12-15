@@ -2490,14 +2490,18 @@ private final class GiftViewSheetContent: CombinedComponent {
             let sourceView = rightItemView.menuSourceView
             
             guard let arguments = self.subject.arguments else {
+                // VENGRAM: a gift without arguments: «…» holds only Vengram items (VGGiftViewHooks.menuItems)
+                let vgItems = vgGiftViewMenuItems(context: self.context, subject: self.subject, controller: controller)
+                if !vgItems.isEmpty { controller.presentInGlobalOverlay(makeContextController(presentationData: self.context.sharedContext.currentPresentationData.with { $0 }, source: .reference(GiftViewContextReferenceContentSource(controller: controller, sourceView: sourceView)), items: .single(ContextController.Items(content: .list(vgItems))), gesture: nil)) }
                 return
             }
             
             let presentationData = self.context.sharedContext.currentPresentationData.with { $0 }
             
             guard case let .unique(gift) = arguments.gift else {
+                var items: [ContextMenuItem] = []
                 if self.canDeleteGift {
-                    let items: [ContextMenuItem] = [
+                    items.append(
                         .action(ContextMenuActionItem(text: presentationData.strings.Gift_View_Context_Delete, textColor: .destructive, icon: { theme in
                             return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Delete"), color: theme.contextMenu.destructiveColor)
                         }, action: { [weak self] c, _ in
@@ -2505,7 +2509,10 @@ private final class GiftViewSheetContent: CombinedComponent {
                             
                             self?.deleteGift()
                         }))
-                    ]
+                    )
+                }
+                items.append(contentsOf: vgGiftViewMenuItems(context: self.context, subject: self.subject, controller: controller)) // VENGRAM: Vengram items (VGGiftViewHooks.menuItems)
+                if !items.isEmpty {
                     let contextController = makeContextController(presentationData: presentationData, source: .reference(GiftViewContextReferenceContentSource(controller: controller, sourceView: sourceView)), items: .single(ContextController.Items(content: .list(items))), gesture: nil)
                     controller.presentInGlobalOverlay(contextController)
                 }
@@ -2669,6 +2676,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                     })))
                 }
                 
+                items.append(contentsOf: vgGiftViewMenuItems(context: self.context, subject: self.subject, controller: controller)) // VENGRAM: Vengram items (VGGiftViewHooks.menuItems)
                 let contextController = makeContextController(presentationData: presentationData, source: .reference(GiftViewContextReferenceContentSource(controller: controller, sourceView: sourceView)), items: .single(ContextController.Items(content: .list(items))), gesture: nil)
                 controller.presentInGlobalOverlay(contextController)
             })
@@ -3699,7 +3707,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 nameHidden = arguments.nameHidden
                 canGiftUpgrade = arguments.prepaidUpgradeHash != nil
                 
-                if case let .peerId(peerId) = uniqueGift?.owner, peerId == component.context.account.peerId {
+                if case let .peerId(peerId) = uniqueGift?.owner, peerId == component.context.account.peerId, !vgGiftViewIsLocalGift(context: component.context, subject: subject) { // VENGRAM: a local-only (fake) gift gets no transfer / wear / sell (VGGiftViewHooks.isLocalGift)
                     isMyOwnedUniqueGift = true
                 }
                 
@@ -6596,7 +6604,7 @@ private final class GiftViewSheetContent: CombinedComponent {
             ))
             
             var rightControlItems: [GlassControlGroupComponent.Item] = []
-            if uniqueGift != nil && !showWearPreview && !isDismantled {
+            if (uniqueGift != nil || vgGiftViewHasMenu(context: component.context, subject: state.subject)) && !showWearPreview && !isDismantled { // VENGRAM: «…» also for plain gifts with Vengram items (VGGiftViewHooks.menuItems)
                 if let _ = component.subject.arguments?.canCraftDate {
                     rightControlItems.append(GlassControlGroupComponent.Item(
                         id: AnyHashable("craft"),
@@ -6621,7 +6629,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                     }
                 ))
             }
-            if uniqueGift == nil && !showUpgradePreview && state.canDeleteGift {
+            if uniqueGift == nil && !showUpgradePreview && state.canDeleteGift && !rightControlItems.contains(where: { $0.id == AnyHashable("more") }) { // VENGRAM: one «…» when Vengram items already added it
                 rightControlItems.append(GlassControlGroupComponent.Item(
                     id: AnyHashable("more"),
                     content: .animation("anim_morewide"),

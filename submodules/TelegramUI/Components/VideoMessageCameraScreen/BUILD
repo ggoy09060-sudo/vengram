@@ -7,7 +7,10 @@ swift_library(
     module_name = "VideoMessageCameraScreen",
     srcs = glob([
         "Sources/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: video part of the Vengram round video settings and masks
+        "//Vengram/Features/CameraMasks:VideoMessageCameraScreenSources",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
@@ -46,6 +49,9 @@ swift_library(
         "//submodules/TelegramUI/Components/ChatControllerInteraction",
         "//submodules/TelegramUI/Components/LottieComponent",
         "//submodules/TelegramUI/Components/GlassBackgroundComponent",
+        # VENGRAM: Vengram round video settings and masks
+        "//Vengram/VGCore:VGCore",
+        "//Vengram/Features/CameraMasks:VGCameraPipeline",
     ],
     visibility = [
         "//visibility:public",

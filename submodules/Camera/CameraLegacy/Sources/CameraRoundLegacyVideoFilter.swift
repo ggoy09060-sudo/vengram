@@ -25,11 +25,14 @@ final class CameraRoundLegacyVideoFilter {
     private(set) var inputFormatDescription: CMFormatDescription?
     
     private(set) var isPrepared = false
+    // VENGRAM: side of the square from the round video settings (upstream: videoMessageDimensions)
+    private let vgSide: Int
     
-    init(ciContext: CIContext, colorSpace: CGColorSpace, simple: Bool) {
+    init(ciContext: CIContext, colorSpace: CGColorSpace, simple: Bool, side: Int = Int(videoMessageDimensions.width)) { // VENGRAM: `side` — round video resolution
         self.ciContext = ciContext
         self.colorSpace = colorSpace
         self.simple = simple
+        self.vgSide = side // VENGRAM: see `vgSide`
     }
     
     func prepare(with formatDescription: CMFormatDescription, outputRetainedBufferCountHint: Int) {
@@ -41,7 +44,7 @@ final class CameraRoundLegacyVideoFilter {
         }
         self.inputFormatDescription = formatDescription
         
-        let circleImage = generateImage(videoMessageDimensions.cgSize, opaque: false, scale: 1.0, rotatedContext: { size, context in
+        let circleImage = generateImage(CGSize(width: self.vgSide, height: self.vgSide) /* VENGRAM: round video resolution */, opaque: false, scale: 1.0, rotatedContext: { size, context in
             let bounds = CGRect(origin: .zero, size: size)
             context.clear(bounds)
             context.setFillColor(UIColor.white.cgColor)
@@ -100,7 +103,7 @@ final class CameraRoundLegacyVideoFilter {
             sourceOrientation = additional ? .leftMirrored : .right
         }
         sourceImage = sourceImage.oriented(sourceOrientation)
-        let scale = CGFloat(videoMessageDimensions.width) / min(sourceImage.extent.width, sourceImage.extent.height)
+        let scale = CGFloat(self.vgSide) / min(sourceImage.extent.width, sourceImage.extent.height) // VENGRAM: round video resolution
         
         if !self.simple {
             resizeFilter.setValue(sourceImage, forKey: kCIInputImageKey)
@@ -162,7 +165,7 @@ final class CameraRoundLegacyVideoFilter {
             return nil
         }
         
-        self.ciContext.render(finalImage, to: outputPixelBuffer, bounds: CGRect(origin: .zero, size: videoMessageDimensions.cgSize), colorSpace: outputColorSpace)
+        self.ciContext.render(finalImage, to: outputPixelBuffer, bounds: CGRect(origin: .zero, size: CGSize(width: self.vgSide, height: self.vgSide)) /* VENGRAM: round video resolution */, colorSpace: outputColorSpace)
         
         return outputPixelBuffer
     }

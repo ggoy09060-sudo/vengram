@@ -25,6 +25,7 @@ import ChatControllerInteraction
 import LegacyChatHeaderPanelComponent
 import UIKitRuntimeUtils
 import ShimmerEffect
+import VGHooks // VENGRAM: message decorations
 import ComponentFlow
 import EmojiStatusComponent
 
@@ -940,6 +941,10 @@ final class ChatPinnedMessageTitlePanelNode: ChatTitleAccessoryPanelNode {
                     }
                 }
             }
+            // VENGRAM: local text and revealed spoilers in the pinned bar too (VGMessageDecorationHooks)
+            var vgEntities: [MessageTextEntity]? = messageEntities
+            VGMessageDecorationHooks.applyText(&text, entities: &vgEntities, message: message, context: context)
+            messageEntities = vgEntities ?? []
             
             let entities = messageEntities.filter { entity in
                 switch entity.type {

@@ -24,6 +24,10 @@ swift_library(
         "//submodules/TelegramUI/Components/GlassBackgroundComponent",
         "//submodules/ComponentFlow",
         "//submodules/Components/ComponentDisplayAdapters",
+        # VENGRAM: Swiftgram-parity settings and points (W5-SG)
+        "//Vengram/VGCore:VGCore",
+        "//Vengram/Features/Shared:VGFeaturesShared",
+        "//Vengram/Features/Extras:VGExtrasHooks",
     ],
     visibility = [
         "//visibility:public",

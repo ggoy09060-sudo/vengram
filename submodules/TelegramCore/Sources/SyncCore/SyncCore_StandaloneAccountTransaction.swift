@@ -122,6 +122,8 @@ public let telegramPostboxSeedConfiguration: SeedConfiguration = {
             if previous.isEmpty {
                 return
             }
+            // VENGRAM: features keep their local attributes when the server stores a message again (VGMessageAttributeHooks.mergeAttributes)
+            vgMergeFeatureAttributes(previous, &updated)
             var audioTranscription: AudioTranscriptionMessageAttribute?
             for attribute in previous {
                 if let attribute = attribute as? AudioTranscriptionMessageAttribute {

@@ -5,7 +5,10 @@ swift_library(
     module_name = "GiftViewScreen",
     srcs = glob([
         "Sources/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: menu items of a gift's screen (VGGiftViewHooks, fake gifts), owned by W4-1
+        "//Vengram/Features/ProfileExport:GiftViewScreenHookSources",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
@@ -83,6 +86,9 @@ swift_library(
         "//submodules/Speak",
         "//submodules/TextSelectionNode",
         "//submodules/TranslateUI",
+        # VENGRAM: VGHookPoint and ContextMenuItem for VGGiftViewHooks
+        "//Vengram/VGCore:VGCore",
+        "//submodules/ContextUI:ContextUI",
     ],
     visibility = [
         "//visibility:public",

@@ -121,11 +121,9 @@ public func fetchPhotoLibraryResource(localIdentifier: String, width: Int32?, he
             if let width, let height {
                 size = CGSize(width: CGFloat(width), height: CGFloat(height))
             } else {
-                if hd {
-                    size = CGSize(width: 2560.0, height: 2560.0)
-                } else {
-                    size = CGSize(width: 1280.0, height: 1280.0)
-                }
+                // VENGRAM: features may change outgoing photo size (VGOutgoingImageHooks.parameters)
+                let vgMaxSide = VGOutgoingImageHooks.maxSide(hd ? 2560.0 : 1280.0, hd: hd)
+                size = CGSize(width: vgMaxSide, height: vgMaxSide)
             }
             
             var targetSize = PHImageManagerMaximumSize
@@ -170,7 +168,8 @@ public func fetchPhotoLibraryResource(localIdentifier: String, width: Int32?, he
                                 
                                 let scale = min(1.0, min(size.width / max(1.0, image.size.width), size.height / max(1.0, image.size.height)))
                                 let scaledSize = CGSize(width: floor(image.size.width * scale), height: floor(image.size.height * scale))
-                                let scaledImage = resizedImage(image, for: scaledSize)
+                                // VENGRAM: features may change outgoing photo pixels, e.g. a watermark (VGOutgoingImageHooks.image)
+                                let scaledImage = resizedImage(image, for: scaledSize).map { VGOutgoingImageHooks.transform($0, hd: hd) }
                                 
 #if DEBUG
                                 print("scaled completion \((CACurrentMediaTime() - startTime) * 1000.0) ms")
@@ -182,7 +181,8 @@ public func fetchPhotoLibraryResource(localIdentifier: String, width: Int32?, he
                                     defer {
                                         EngineTempBox.shared.dispose(tempFile)
                                     }
-                                    if let scaledImage = scaledImage, let data = compressImageToJPEG(scaledImage, quality: 0.6, tempFilePath: tempFile.path) {
+                                    // VENGRAM: features may change outgoing photo quality (VGOutgoingImageHooks.parameters)
+                                    if let scaledImage = scaledImage, let data = compressImageToJPEG(scaledImage, quality: VGOutgoingImageHooks.jpegQuality(0.6, hd: hd), tempFilePath: tempFile.path) {
     #if DEBUG
                                         print("compression completion \((CACurrentMediaTime() - startTime) * 1000.0) ms")
     #endif

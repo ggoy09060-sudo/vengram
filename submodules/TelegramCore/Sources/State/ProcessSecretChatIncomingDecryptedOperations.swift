@@ -301,10 +301,14 @@ func processSecretChatIncomingDecryptedOperations(encryptionProvider: Encryption
                                                 }
                                             }
                                         }
-                                        _internal_deleteMessages(transaction: transaction, mediaBox: mediaBox, ids: filteredMessageIds)
+                                        // VENGRAM: features may keep messages the other side deleted (VGUpdateHooks.messagesWillBeDeleted)
+                                        _internal_deleteMessages(transaction: transaction, mediaBox: mediaBox, ids: vgMessageIdsToDelete(filteredMessageIds, source: .secretChat, transaction: transaction, accountPeerId: nil))
                                     }
                                 case .clearHistory:
+                                    // VENGRAM: features may keep a history the other side cleared (VGUpdateHooks.historyWillBeCleared)
+                                    if !vgKeepsClearedHistory(peerId: peerId, source: .secretChat, transaction: transaction) {
                                     _internal_clearHistory(transaction: transaction, mediaBox: mediaBox, peerId: peerId, threadId: nil, namespaces: .all)
+                                    } // VENGRAM: end of the guard above
                                 case let .markMessagesContentAsConsumed(globallyUniqueIds):
                                     var messageIds: [MessageId] = []
                                     for id in globallyUniqueIds {

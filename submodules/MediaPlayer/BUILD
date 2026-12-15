@@ -7,7 +7,10 @@ swift_library(
     module_name = "UniversalMediaPlayer",
     srcs = glob([
         "Sources/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: playback equalizer instances (W3-1)
+        "//Vengram/Features/Voice:UniversalMediaPlayerSources",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
@@ -25,6 +28,8 @@ swift_library(
         "//submodules/TextFormat:TextFormat",
         "//submodules/ManagedFile",
         "//submodules/HLSPlayback:HLSPlayback",
+        # VENGRAM: playback equalizer DSP (W3-1)
+        "//Vengram/Features/Voice:VGVoiceDSP",
         "//submodules/AudioFeatureExtraction",
     ],
     visibility = [

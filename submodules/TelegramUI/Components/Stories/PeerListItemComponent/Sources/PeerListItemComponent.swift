@@ -21,6 +21,7 @@ import TextFormat
 import PhotoResources
 import ListSectionComponent
 import ListItemSwipeOptionContainer
+import VGNickBadgeSlot // VENGRAM: nick badge after the name
 
 private let avatarFont = avatarPlaceholderFont(size: 17.0)
 private let readIconImage: UIImage? = generateTintedImage(image: UIImage(bundleImageName: "Chat/Message/MenuReadIcon"), color: .white)?.withRenderingMode(.alwaysTemplate)
@@ -559,6 +560,7 @@ public final class PeerListItemComponent: Component {
         private var avatarImageView: UIImageView?
         private let avatarButtonView: HighlightTrackingButton
         private var avatarIcon: ComponentView<Empty>?
+        private var vgNickBadgeView: VGNickBadgeView? // VENGRAM: nick badge after the name (VGNickBadgeSlot)
         
         private var avatarComponentView: ComponentView<Empty>?
         
@@ -1210,6 +1212,8 @@ public final class PeerListItemComponent: Component {
             if statusIcon != nil {
                 titleAvailableWidth -= 14.0
             }
+            let vgNickBadgePeerId: EnginePeer.Id? = { if let peer = component.peer, case .user = peer { return peer.id } else { return nil } }() // VENGRAM: the nick badge, people only (VGNickBadgeSlot)
+            titleAvailableWidth -= VGNickBadgeSlot.reservedWidth(peerId: vgNickBadgePeerId, context: component.context, height: 16.0) // VENGRAM: room for it
             
             let titleSize = self.title.update(
                 transition: .immediate,
@@ -1353,6 +1357,7 @@ public final class PeerListItemComponent: Component {
                 self.avatarIcon = nil
                 avatarIcon.view?.removeFromSuperview()
             }
+            VGNickBadgeSlot.update(&self.vgNickBadgeView, peerId: vgNickBadgePeerId, context: component.context, container: self.containerButton, originX: max(nextTitleIconOriginX, self.avatarIcon?.view?.frame.maxX ?? 0.0), centerY: titleFrame.midY, height: 16.0) // VENGRAM: the nick badge after the name and its icons (VGNickBadgeSlot)
             
             if let labelView = self.label.view {
                 var iconLabelOffset: CGFloat = 0.0

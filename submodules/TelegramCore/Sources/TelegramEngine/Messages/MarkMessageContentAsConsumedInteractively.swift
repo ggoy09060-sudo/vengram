@@ -5,7 +5,10 @@ import SwiftSignalKit
 
 func _internal_markMessageContentAsConsumedInteractively(postbox: Postbox, messageId: MessageId) -> Signal<Void, NoError> {
     return postbox.transaction { transaction -> Void in
-        if let message = transaction.getMessage(messageId), message.flags.contains(.Incoming) {
+        // VENGRAM: features may leave content unconsumed (VGPresenceHooks.consumeContent)
+        if let message = transaction.getMessage(messageId), message.flags.contains(.Incoming), vgShouldConsumeContent(message: message, transaction: transaction) {
+            // VENGRAM: the other side of a secret chat learns "listened / opened" only if features allow it (VGPresenceHooks.sendReadReceipt)
+            let vgSendsSecretContentRead = vgShouldSendSecretContentRead(message: message, transaction: transaction)
             var updateMessage = false
             var updatedAttributes = message.attributes
             
@@ -26,7 +29,7 @@ func _internal_markMessageContentAsConsumedInteractively(postbox: Postbox, messa
                                     case let .sequenceBasedLayer(sequenceState):
                                         layer = sequenceState.layerNegotiationState.activeLayer.secretChatLayer
                                 }
-                                if let layer = layer {
+                                if let layer = layer, vgSendsSecretContentRead { // VENGRAM: see vgSendsSecretContentRead
                                     var globallyUniqueIds: [Int64] = []
                                     if let globallyUniqueId = message.globallyUniqueId {
                                         globallyUniqueIds.append(globallyUniqueId)
@@ -69,7 +72,7 @@ func _internal_markMessageContentAsConsumedInteractively(postbox: Postbox, messa
                                 }
                             }
                             
-                            if let state = state, let layer = layer, let globallyUniqueId = message.globallyUniqueId {
+                            if let state = state, let layer = layer, let globallyUniqueId = message.globallyUniqueId, vgSendsSecretContentRead { // VENGRAM: see vgSendsSecretContentRead
                                 let updatedState = addSecretChatOutgoingOperation(transaction: transaction, peerId: messageId.peerId, operation: .readMessagesContent(layer: layer, actionGloballyUniqueId: Int64.random(in: Int64.min ... Int64.max), globallyUniqueIds: [globallyUniqueId]), state: state)
                                 if updatedState != state {
                                     transaction.setPeerChatState(messageId.peerId, state: updatedState)
@@ -97,7 +100,7 @@ func _internal_markMessageContentAsConsumedInteractively(postbox: Postbox, messa
                                 }
                             }
                             
-                            if let state = state, let layer = layer, let globallyUniqueId = message.globallyUniqueId {
+                            if let state = state, let layer = layer, let globallyUniqueId = message.globallyUniqueId, vgSendsSecretContentRead { // VENGRAM: see vgSendsSecretContentRead
                                 let updatedState = addSecretChatOutgoingOperation(transaction: transaction, peerId: messageId.peerId, operation: .readMessagesContent(layer: layer, actionGloballyUniqueId: Int64.random(in: Int64.min ... Int64.max), globallyUniqueIds: [globallyUniqueId]), state: state)
                                 if updatedState != state {
                                     transaction.setPeerChatState(messageId.peerId, state: updatedState)
@@ -206,7 +209,7 @@ func markMessageContentAsConsumedRemotely(transaction: Transaction, messageId: M
         
         for i in 0 ..< updatedAttributes.count {
             if let attribute = updatedAttributes[i] as? AutoremoveTimeoutMessageAttribute {
-                if (attribute.countdownBeginTime == nil || attribute.countdownBeginTime == 0) && message.containsSecretMedia {
+                if (attribute.countdownBeginTime == nil || attribute.countdownBeginTime == 0) && message.vgRawContainsSecretMedia { // VENGRAM: raw, see VGRestrictionHooks.secretMediaDisplay
                     updatedAttributes[i] = AutoremoveTimeoutMessageAttribute(timeout: attribute.timeout, countdownBeginTime: countdownBeginTime)
                     updateMessage = true
                                  
@@ -230,7 +233,7 @@ func markMessageContentAsConsumedRemotely(transaction: Transaction, messageId: M
                     }
                 }
             } else if let attribute = updatedAttributes[i] as? AutoclearTimeoutMessageAttribute {
-                if (attribute.countdownBeginTime == nil || attribute.countdownBeginTime == 0) && message.containsSecretMedia {
+                if (attribute.countdownBeginTime == nil || attribute.countdownBeginTime == 0) && message.vgRawContainsSecretMedia { // VENGRAM: raw, see VGRestrictionHooks.secretMediaDisplay
                     updatedAttributes[i] = AutoclearTimeoutMessageAttribute(timeout: attribute.timeout, countdownBeginTime: countdownBeginTime)
                     updateMessage = true
                     

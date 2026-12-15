@@ -81,6 +81,8 @@ import ChatTitleView
 import ForumCreateTopicScreen
 import NotificationExceptionsScreen
 import ChatTimerScreen
+import VGHooks // VENGRAM: peer info points
+import VGCore // VENGRAM: settings revision for the tab avatar (square avatars)
 import NotificationPeerExceptionController
 import StickerPackPreviewUI
 import ChatListHeaderComponent
@@ -2246,7 +2248,8 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                 return data?.hasSecretValues ?? false
             }
                         
-            screenData = peerInfoScreenSettingsData(context: context, peerId: peerId, accountsAndPeers: self.accountsAndPeers.get(), activeSessionsContextAndCount: self.activeSessionsContextAndCount.get(), notificationExceptions: self.notificationExceptions.get(), privacySettings: self.privacySettings.get(), archivedStickerPacks: self.archivedPacks.get(), hasPassport: hasPassport, starsContext: starsContext, tonContext: tonContext)
+            // VENGRAM: the Settings tab is rebuilt when features change what it shows (VGSettingsTabHooks.invalidate)
+            screenData = vgSettingsTabRefreshing(peerInfoScreenSettingsData(context: context, peerId: peerId, accountsAndPeers: self.accountsAndPeers.get(), activeSessionsContextAndCount: self.activeSessionsContextAndCount.get(), notificationExceptions: self.notificationExceptions.get(), privacySettings: self.privacySettings.get(), archivedStickerPacks: self.archivedPacks.get(), hasPassport: hasPassport, starsContext: starsContext, tonContext: tonContext))
             
             
             self.headerNode.displayCopyContextMenu = { [weak self] node, copyPhone, copyUsername in
@@ -2254,7 +2257,8 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                     return
                 }
                 var actions: [ContextMenuAction] = []
-                if copyPhone, let phone = user.phone, !phone.isEmpty {
+                // VENGRAM: copy the number as features show it, a hidden one not at all (VGPeerInfoHooks.displayedPhoneNumber)
+                if copyPhone, let phone = VGPeerInfoHooks.phone(user.phone, peerId: user.id, context: strongSelf.context), !phone.isEmpty {
                     actions.append(ContextMenuAction(content: .text(title: strongSelf.presentationData.strings.Settings_CopyPhoneNumber, accessibilityLabel: strongSelf.presentationData.strings.Settings_CopyPhoneNumber), action: { [weak self] in
                         if let strongSelf = self {
                             UIPasteboard.general.string = formatPhoneNumber(context: strongSelf.context, number: phone)
@@ -3020,7 +3024,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             }
         }
         
-        setLayerDisableScreenshots(self.layer, peerInfoIsCopyProtected(data: data, sharedMediaFromForumTopic: self.sharedMediaFromForumTopic))
+        setLayerDisableScreenshots(self.layer, VGChatScreenHooks.captureProtection(peerInfoIsCopyProtected(data: data, sharedMediaFromForumTopic: self.sharedMediaFromForumTopic), context: self.context, chatLocation: .peer(id: self.peerId))) // VENGRAM: features may change capture protection (VGChatScreenHooks.captureProtection)
     }
     
     func scrollToTop() {
@@ -6202,6 +6206,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             // A pinned tab on CoreList's engine at its top hands a drag down to the page, which unpins the tabs in one
             // gesture (the user, 2026-11-18); a tab that is not pinned is locked at its top anyway.
             self.paneContainerNode.currentPane?.node.setYieldsDownwardDragsAtTop(true)
+            vgPeerInfoPaneContainerDidLayout(self) // VENGRAM: features may cover the shared media, e.g. of a protected chat (VGPeerInfoHooks.paneContainerDidLayout)
           
             // iPhone Duo unfolded portrait: the search field ends left of the status island.
             let navigationButtonsWidth = layout.size.width - layout.safeInsets.left - layout.safeInsets.right - layout.navigationBarTrailingButtonsInset
@@ -6736,6 +6741,14 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
         switchToMediaTarget: PeerInfoSwitchToMediaTarget? = nil,
         hidesSavedMessagesChats: Bool = false
     ) {
+        // VENGRAM: features may open another peer's profile instead (VGPeerInfoHooks.redirectPeer)
+        let vgSourcePeerId = peerId
+        let peerId = VGPeerInfoHooks.redirect(peerId, context: context)
+        // VENGRAM: a substituted profile keeps nothing of the source peer's context: thread, messages, media position, gifts, requests (VGPeerInfoHooks.redirectPeer)
+        let vgRedirected = peerId != vgSourcePeerId
+        let reactionSourceMessageId = vgRedirected ? nil : reactionSourceMessageId, sourceMessageId = vgRedirected ? nil : sourceMessageId, callMessages = vgRedirected ? [] : callMessages, hintGroupInCommon = vgRedirected ? nil : hintGroupInCommon // VENGRAM: see vgRedirected
+        let requestsContext = vgRedirected ? nil : requestsContext, profileGiftsContext = vgRedirected ? nil : profileGiftsContext, forumTopicThread = vgRedirected ? nil : forumTopicThread, sharedMediaFromForumTopic = vgRedirected ? nil : sharedMediaFromForumTopic // VENGRAM: see vgRedirected
+        let switchToMediaTarget = vgRedirected ? nil : switchToMediaTarget, switchToStoryFolder = vgRedirected ? nil : switchToStoryFolder, switchToGiftsTarget = vgRedirected ? nil : switchToGiftsTarget // VENGRAM: see vgRedirected
         self.context = context
         self.hidesSavedMessagesChats = hidesSavedMessagesChats
         self.updatedPresentationData = updatedPresentationData
@@ -6885,20 +6898,32 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
             }
             |> distinctUntilChanged
             
-            let accountTabBarAvatar: Signal<(UIImage, UIImage)?, NoError> = combineLatest(avatarPeerAndOthersBadge, context.sharedContext.presentationData)
-            |> map { avatarPeerAndOthersBadge, presentationData -> (Account, EnginePeer, PresentationTheme)? in
+            // VENGRAM: square avatars redraw the tab avatar on a settings change: + the settings revision and
+            // the avatar corner; the chain is split into typed steps (one expression timed the type checker out)
+            let vgTabAvatarSource: Signal<(Account, EnginePeer, PresentationTheme, CGFloat)?, NoError> = combineLatest(avatarPeerAndOthersBadge, context.sharedContext.presentationData, VGSettingsStore.shared.revision) // VENGRAM: see above
+            |> map { avatarPeerAndOthersBadge, presentationData, _ -> (Account, EnginePeer, PresentationTheme, CGFloat)? in // VENGRAM: see above
                 if let (account, peer) = avatarPeerAndOthersBadge.0 {
-                    return (account, peer, presentationData.theme)
+                    let vgCorner: CGFloat = vgAvatarCornerRadius(side: 31.0, isForum: false, upstream: 15.5) // VENGRAM: the corner the tab avatar is drawn with
+                    return (account, peer, presentationData.theme, vgCorner) // VENGRAM: see above
                 } else {
                     return nil
                 }
             }
-            |> distinctUntilChanged(isEqual: { $0?.0 === $1?.0 && $0?.1 == $1?.1 && $0?.2 === $1?.2 })
+            let vgTabAvatarDistinct: Signal<(Account, EnginePeer, PresentationTheme, CGFloat)?, NoError> = vgTabAvatarSource |> distinctUntilChanged(isEqual: { (lhs: (Account, EnginePeer, PresentationTheme, CGFloat)?, rhs: (Account, EnginePeer, PresentationTheme, CGFloat)?) -> Bool in // VENGRAM: see above
+                guard let lhs, let rhs else { // VENGRAM: see above
+                    return (lhs == nil) == (rhs == nil) // VENGRAM: see above
+                } // VENGRAM: see above
+                if lhs.0 !== rhs.0 || lhs.1 != rhs.1 { // VENGRAM: see above
+                    return false // VENGRAM: see above
+                } // VENGRAM: see above
+                return lhs.2 === rhs.2 && lhs.3 == rhs.3 // VENGRAM: see above
+            }) // VENGRAM: see above
+            let accountTabBarAvatar: Signal<(UIImage, UIImage)?, NoError> = vgTabAvatarDistinct // VENGRAM: see above
             |> mapToSignal { primary -> Signal<(UIImage, UIImage)?, NoError> in
                 if let primary = primary {
                     let size = CGSize(width: 31.0, height: 31.0)
                     let inset: CGFloat = 3.0
-                    if let signal = peerAvatarImage(account: primary.0, peerReference: PeerReference(primary.1), authorOfMessage: nil, representation: primary.1.profileImageRepresentations.first, displayDimensions: size, inset: 3.0, emptyColor: nil, synchronousLoad: false) {
+                    if let signal = peerAvatarImage(account: primary.0, peerReference: PeerReference(primary.1), authorOfMessage: nil, representation: primary.1.profileImageRepresentations.first, displayDimensions: size, clipStyle: vgAvatarClipStyle(.round), inset: 3.0, emptyColor: nil, synchronousLoad: false) { // VENGRAM: square avatars (clipStyle)
                         return signal
                         |> map { imageVersions -> (UIImage, UIImage)? in
                             if let image = imageVersions?.0 {
@@ -6914,11 +6939,18 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
                             if displayLetters.count == 2 && displayLetters[0].isSingleEmoji && displayLetters[1].isSingleEmoji {
                                 displayLetters = [displayLetters[0]]
                             }
-                            let image = generateImage(size, rotatedContext: { size, context in
+                            let image = generateImage(size, rotatedContext: { (size: CGSize, context: CGContext) -> Void in // VENGRAM: explicit types (the square-avatar clip below made inference time out)
                                 context.clear(CGRect(origin: CGPoint(), size: size))
                                 context.translateBy(x: inset, y: inset)
                                 
-                                drawPeerAvatarLetters(context: context, size: CGSize(width: size.width - inset * 2.0, height: size.height - inset * 2.0), font: avatarFont, letters: displayLetters, peerId: primary.1.id, nameColor: primary.1.nameColor)
+                                let vgLettersSize = CGSize(width: size.width - inset * 2.0, height: size.height - inset * 2.0) // VENGRAM: square avatars — the letter avatar in the same shape
+                                let vgLettersClip: CGPath? = vgAvatarClipPath(in: CGRect(origin: CGPoint(), size: vgLettersSize)) // VENGRAM: see vgLettersSize
+                                if let vgLettersClip { // VENGRAM: see vgLettersSize
+                                    context.addPath(vgLettersClip) // VENGRAM: see vgLettersSize
+                                    context.clip() // VENGRAM: see vgLettersSize
+                                } // VENGRAM: see vgLettersSize
+                                let vgRound: Bool = vgLettersClip == nil // VENGRAM: see vgLettersSize
+                                drawPeerAvatarLetters(context: context, size: vgLettersSize, round: vgRound, font: avatarFont, letters: displayLetters, peerId: primary.1.id, nameColor: primary.1.nameColor) // VENGRAM: size / round: — see vgLettersSize
                             })?.withRenderingMode(.alwaysOriginal)
                             if let image = image {
                                 subscriber.putNext((image, image))

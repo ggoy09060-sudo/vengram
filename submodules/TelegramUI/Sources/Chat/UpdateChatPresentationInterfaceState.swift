@@ -18,6 +18,7 @@ import ComponentFlow
 import ComponentDisplayAdapters
 import ChatTitleView
 import EmojiStatusComponent
+import VGAppearanceSettings // VENGRAM: chat top bar options
 
 extension ChatControllerImpl {
     func updateRightNavigationButtons(presentationInterfaceState: ChatPresentationInterfaceState, transition: ContainedViewLayoutTransition) {
@@ -560,6 +561,12 @@ func updateChatPresentationInterfaceStateImpl(
         var titleTransition = ComponentTransition(transition)
         if case .messageOptions = selfController.subject {
             titleTransition = titleTransition.withAnimation(.none)
+        }
+        // VENGRAM: no title panel in the chat header (appearance.chatTopBar.hideTitle)
+        let vgHidesTitle = VGAppearanceSnapshot.current.hideTitlePanel && selfController.presentationInterfaceState.mode == .standard(.default)
+        if chatTitleView.vgHidesContent != vgHidesTitle {
+            chatTitleView.vgHidesContent = vgHidesTitle
+            chatTitleView.requestUpdate?(.immediate)
         }
         let isChatTitleViewUpdated = chatTitleView.update(
             context: selfController.context,

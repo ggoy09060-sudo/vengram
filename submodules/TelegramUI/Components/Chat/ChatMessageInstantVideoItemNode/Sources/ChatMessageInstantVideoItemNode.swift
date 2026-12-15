@@ -27,6 +27,7 @@ import ChatMessageShareButton
 import ChatMessageActionButtonsNode
 import ChatSwipeToReplyRecognizer
 import ChatMessageReactionsFooterContentNode
+import VGHooks // VENGRAM: message decorations
 
 private let nameFont = Font.medium(14.0)
 
@@ -478,7 +479,8 @@ public class ChatMessageInstantVideoItemNode: ChatMessageItemView, ASGestureReco
             var replyIsLoading = false
             var inlineBotNameString: String?
             for attribute in item.message.attributes {
-                if let attribute = attribute as? InlineBotMessageAttribute {
+                // VENGRAM: features may hide "via @bot" (VGMessageDecorationHooks)
+                if let attribute = attribute as? InlineBotMessageAttribute, !VGMessageDecorationHooks.hidesViaBot(item.message, context: item.context) {
                     if let peerId = attribute.peerId, let bot = item.message.peers[peerId] as? TelegramUser {
                         inlineBotNameString = bot.addressName
                     } else {

@@ -53,6 +53,8 @@ swift_library(
     deps = [
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
         "//submodules/Utils/DeviceModel",
+        # VENGRAM: Vengram camera pipeline (frame processor, round video settings)
+        "//Vengram/Features/CameraMasks:VGCameraPipeline",
     ],
     visibility = [
         "//visibility:public",

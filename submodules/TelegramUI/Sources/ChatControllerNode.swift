@@ -83,6 +83,7 @@ import MessageWidget
 import ChatCompanion
 import CompanionSettingsScreen
 import TabBarLayout
+import VGHooks // VENGRAM: chat screen points
 
 final class VideoNavigationControllerDropContentItem: NavigationControllerDropContentItem {
     let itemNode: OverlayMediaItemNode
@@ -1035,7 +1036,8 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                 break
             }
         }
-        if let displayAdPeer {
+        // VENGRAM: features may turn off sponsored messages (VGChatScreenHooks.showsAdMessages)
+        if let displayAdPeer, VGChatScreenHooks.showsAdMessages(context: context, peerId: displayAdPeer) {
             self.adMessagesContext = context.engine.messages.adMessages(peerId: displayAdPeer, activateManually: true)
         } else {
             self.adMessagesContext = nil
@@ -1154,6 +1156,8 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
             self.contentContainerNode.contentNode.addSubnode(self.backgroundNode)
         }
         self.contentContainerNode.contentNode.addSubnode(self.historyNodeContainer)
+        // VENGRAM: feature overlays above the wallpaper / the history (VGChatScreenHooks.overlays)
+        vgInstallChatOverlays(self, context: context, chatLocation: chatLocation, controller: controller)
         
         self.contentContainerNode.contentNode.addSubnode(self.messageTransitionNode)
         
@@ -1571,7 +1575,8 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
             }
         }
         
-        let isSecret = self.chatPresentationInterfaceState.copyProtectionEnabled || self.chatLocation.peerId?.namespace == Namespaces.Peer.SecretChat || self.chatLocation.peerId?.isVerificationCodes == true
+        // VENGRAM: features may force or lift capture protection (VGChatScreenHooks.captureProtection)
+        let isSecret = VGChatScreenHooks.captureProtection(self.chatPresentationInterfaceState.copyProtectionEnabled || self.chatLocation.peerId?.namespace == Namespaces.Peer.SecretChat || self.chatLocation.peerId?.isVerificationCodes == true, context: self.context, chatLocation: self.chatLocation)
         if self.historyNodeContainer.isSecret != isSecret {
             #if DEBUG
             self.historyNodeContainer.isSecret = false
@@ -1580,6 +1585,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
             #endif
             setLayerDisableScreenshots(self.titleAccessoryPanelContainer.layer, isSecret)
         }
+        vgUpdateChatChromeCaptureProtection(self) // VENGRAM: features may hide the chat's chrome from screenshots (VGChatScreenHooks.hidesChromeFromCapture)
 
         var previousListBottomInset: CGFloat?
         if !self.historyNode.frame.isEmpty {
@@ -2830,6 +2836,8 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
             }
         }
         
+        // VENGRAM: lay out feature overlays (VGChatScreenHooks.overlays); the bottom inset includes the input panels
+        vgLayoutChatOverlays(self, bounds: wallpaperBounds, insets: UIEdgeInsets(top: insets.top, left: insets.left, bottom: insets.bottom + bottomOverflowOffset + inputPanelsHeight + inputPanelsInset, right: insets.right), transition: transition)
         var inputBackgroundFrame = CGRect(origin: CGPoint(x: 0.0, y: layout.size.height - insets.bottom - bottomOverflowOffset - inputPanelsHeight - inputPanelsInset), size: CGSize(width: layout.size.width, height: inputPanelsHeight))
         if self.dismissedAsOverlay {
             inputBackgroundFrame.origin.y = layout.size.height
@@ -5544,6 +5552,8 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
     }
 
     func sendCurrentMessage(silentPosting: Bool? = nil, scheduleTime: Int32? = nil, repeatPeriod: Int32? = nil, postpone: Bool = false, messageEffect: ChatSendMessageEffect? = nil, sendWithoutFormatting: Bool = false, completion: @escaping () -> Void = {}) {
+        // VENGRAM: features may pre-process the composed text, e.g. translate it (VGChatScreenHooks.willSendText)
+        if vgInterceptSendCurrentMessage(self, proceed: { [weak self] in self?.sendCurrentMessage(silentPosting: silentPosting, scheduleTime: scheduleTime, repeatPeriod: repeatPeriod, postpone: postpone, messageEffect: messageEffect, sendWithoutFormatting: sendWithoutFormatting, completion: completion) }) { return }
         guard let textInputPanelNode = self.inputPanelNode as? ChatTextInputPanelNode else {
             return
         }
@@ -6148,6 +6158,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
         if (self.context.sharedContext.currentPresentationData.with({ $0 })).reduceMotion {
             return false
         }
+        if vgChatChromeHiddenFromCapture(self) { return false } // VENGRAM: no send animation while the chrome is hidden from capture (VGChatScreenHooks.hidesChromeFromCapture)
         
         if self.chatPresentationInterfaceState.showCommands {
             return false

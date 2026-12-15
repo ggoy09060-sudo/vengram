@@ -14,6 +14,7 @@ import TelegramNotices
 import AlertComponent
 import WalletContext
 import WalletSendScreen
+import VGHooks // VENGRAM: peer info points
 import PeerInfoData
 
 extension PeerInfoScreenNode {
@@ -566,7 +567,7 @@ extension PeerInfoScreenNode {
                         }
                     }
                     
-                    if user.botInfo == nil && data.isContact, case let .user(peer) = strongSelf.data?.peer, let phone = peer.phone {
+                    if user.botInfo == nil && data.isContact, case let .user(peer) = strongSelf.data?.peer, let phone = peer.phone, !VGPeerInfoHooks.hidesItem(.shareButton, context: VGPeerInfoContext(context: strongSelf.context, peer: .user(peer), chatPeer: strongSelf.data?.chatPeer, isSettings: strongSelf.isSettings, controller: strongSelf.controller, sourceChatPeerId: strongSelf.sourceMessageId?.peerId)) { // VENGRAM: features may hide «Поделиться контактом» (VGPeerInfoHooks.hidesItem)
                         items.append(.action(ContextMenuActionItem(text: presentationData.strings.Profile_ShareContactButton, icon: { theme in
                             generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Forward"), color: theme.contextMenu.primaryColor)
                         }, action: { [weak self] _, f in
@@ -1279,6 +1280,8 @@ extension PeerInfoScreenNode {
                     }
                 }
                 
+                // VENGRAM: features add items to the profile's «…» menu (VGPeerInfoHooks.menuItems)
+                items = VGPeerInfoHooks.appendMenuItems(items, context: VGPeerInfoContext(context: strongSelf.context, peer: peer, chatPeer: chatPeer, isSettings: strongSelf.isSettings, controller: strongSelf.controller, sourceChatPeerId: strongSelf.sourceMessageId?.peerId))
                 return .single(items)
             }
             

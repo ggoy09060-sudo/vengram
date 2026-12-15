@@ -287,7 +287,7 @@ func _internal_renderStorageUsageStatsMessages(account: Account, stats: StorageU
                     }
                     
                     if let message = existingMessages[id] {
-                        if message.isSelfExpiring {
+                        if message.vgRawMinAutoremoveOrClearTimeout != nil { // VENGRAM: raw `isSelfExpiring`, see VGRestrictionHooks.secretMediaDisplay
                             messageIsHidden[id] = true
                         } else {
                             messageIsHidden[id] = false
@@ -308,7 +308,7 @@ func _internal_renderStorageUsageStatsMessages(account: Account, stats: StorageU
                         }
                         
                         if matches, let message = transaction.getMessage(id) {
-                            if message.isSelfExpiring {
+                            if message.vgRawMinAutoremoveOrClearTimeout != nil { // VENGRAM: raw `isSelfExpiring`, see VGRestrictionHooks.secretMediaDisplay
                                 messageIsHidden[id] = true
                             } else {
                                 messageIsHidden[id] = false

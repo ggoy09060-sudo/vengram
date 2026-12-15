@@ -133,6 +133,8 @@ func managedSynchronizeViewStoriesOperations(postbox: Postbox, network: Network,
 }
 
 private func pushStoriesAreSeen(postbox: Postbox, network: Network, stateManager: AccountStateManager, peer: Peer, operation: SynchronizeViewStoriesOperation, once: SyncCoreOutboxAttempt? = nil) -> Signal<Void, NoError> {
+    // VENGRAM: features may keep story views on the device (VGPresenceHooks.sendReadReceipt)
+    if !vgShouldSendReadReceipt(peerId: peer.id, kind: .stories(maxId: operation.storyId), accountPeerId: stateManager.accountPeerId) { return .complete() }
     guard let inputPeer = apiInputPeer(peer) else {
         return .complete()
     }

@@ -133,6 +133,13 @@ private final class MediaPlayerContext {
     private var continuePlayingWithoutSoundOnLostAudioSession: Bool
     private let storeAfterDownload: (() -> Void)?
     private let isAudioVideoMessage: Bool
+    // VENGRAM: what the playback equalizer treats this player as (VGPlaybackEqualizer)
+    private var vgEqualizerKind: VGPlaybackEqualizerKind {
+        if !self.video {
+            return .audio
+        }
+        return self.isAudioVideoMessage ? .roundVideo : .video
+    }
     
     private var seekId: Int = 0
     
@@ -431,7 +438,7 @@ private final class MediaPlayerContext {
                             }
                         }
                     }
-                })
+                }, vgEqualizerKind: self.vgEqualizerKind) // VENGRAM: playback equalizer (voice/music, round video, video)
                 self.audioRenderer = MediaPlayerAudioRendererContext(renderer: renderer)
                 renderer.start()
             }
@@ -514,7 +521,7 @@ private final class MediaPlayerContext {
                                 }
                             }
                         }
-                    })
+                    }, vgEqualizerKind: self.vgEqualizerKind) // VENGRAM: playback equalizer (voice/music, round video, video)
                     self.audioRenderer = MediaPlayerAudioRendererContext(renderer: renderer)
                     renderer.start()
                 }

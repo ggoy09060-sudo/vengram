@@ -461,6 +461,8 @@ func applyAudioSessionOutputMode(_ outputMode: AudioSessionOutputMode, type: Man
                 try AVAudioSession.sharedInstance().overrideOutputAudioPort(.none)
         }
     }
+    // VENGRAM: record voice messages and round videos with the built-in microphone (VGAudioSessionHooks); both session backends come here
+    vgApplyBuiltInMicrophoneIfNeeded(isRecording: type.isRecord, isHeadsetConnected: isHeadsetPluggedIn)
 }
 
 /// The `AVAudioSession` operations `ConcurrentManagedAudioSession` performs, so its tests can

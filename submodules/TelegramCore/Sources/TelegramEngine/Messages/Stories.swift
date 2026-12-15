@@ -2123,6 +2123,8 @@ func _internal_markStoryAsSeen(account: Account, peerId: PeerId, id: Int32, asPi
             }
             #endif
             
+            // VENGRAM: features may keep a story view on the device (VGPresenceHooks.sendReadReceipt)
+            if !vgShouldSendReadReceipt(peerId: peerId, kind: .storyView(id: id), accountPeerId: account.peerId) { return .complete() }
             return account.network.request(Api.functions.stories.incrementStoryViews(peer: inputPeer, id: [id]))
             |> `catch` { _ -> Signal<Api.Bool, NoError> in
                 return .single(.boolFalse)

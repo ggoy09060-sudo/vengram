@@ -18,6 +18,7 @@ import ViewControllerComponent
 import MultilineTextComponent
 import ListSectionComponent
 import ListActionItemComponent
+import VGHooks // VENGRAM: extra auto-lock values (VGPasscodeUIHooks)
 
 private struct PasscodeOptionsScreenData: Equatable {
     var accessChallenge: PostboxAccessChallengeData
@@ -54,7 +55,7 @@ private func passcodeOptionsAutolockString(strings: PresentationStrings, timeout
     case 5 * 60 * 60:
         return strings.PasscodeSettings_AutoLock_IfAwayFor_5hours
     default:
-        return ""
+        return VGPasscodeUIHooks.title(forAutolockTimeout: timeout) ?? "" // VENGRAM: titles of extra auto-lock values (VGPasscodeUIHooks.autolockTitle)
     }
 }
 
@@ -607,6 +608,7 @@ private final class PasscodeOptionsScreenComponent: Component {
             values.append(10)
             values.sort()
             #endif
+            values = VGPasscodeUIHooks.transformAutolockValues(values) // VENGRAM: extra auto-lock values (VGPasscodeUIHooks.autolockValues)
 
             var items: [ContextMenuItem] = []
             for value in values {

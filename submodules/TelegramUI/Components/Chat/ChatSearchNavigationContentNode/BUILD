@@ -23,6 +23,8 @@ swift_library(
         "//submodules/ComponentFlow",
         "//submodules/Components/ComponentDisplayAdapters",
         "//submodules/ActivityIndicator",
+        # VENGRAM: bookmarks row under the search field (W2-2)
+        "//Vengram/Features/AntiDelete:VGBookmarkSearchRow",
     ],
     visibility = [
         "//visibility:public",

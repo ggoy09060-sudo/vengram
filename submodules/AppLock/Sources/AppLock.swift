@@ -8,6 +8,7 @@ import MonotonicTime
 import AccountContext
 import TelegramPresentationData
 import PasscodeUI
+import VGFeaturesShared // VENGRAM: Swiftgram-parity settings (W5-SG)
 import TelegramUIPreferences
 import ImageBlur
 import FastBlur
@@ -153,6 +154,9 @@ public final class AppLockContextImpl: AppLockContext {
             self.currentStateValue = LockState()
         }
         self.autolockTimeout.set(self.currentStateValue.autolockTimeout)
+        // VENGRAM: optional lock on every cold start, in place before the first lock evaluation (VGPasscodeHooks.locksOnLaunch); persisted like `lock()`
+        if VGPasscodeHooks.shouldLockOnLaunch() && !self.currentStateValue.isManuallyLocked { self.currentStateValue.isManuallyLocked = true; let vgState = self.currentStateValue, vgPath = appLockStatePath(rootPath: rootPath)
+            self.syncQueue.async { if let data = try? JSONEncoder().encode(vgState) { let _ = try? data.write(to: URL(fileURLWithPath: vgPath), options: .atomic) } } }
         
         self.disposable = (combineLatest(queue: .mainQueue(),
             accountManager.accessChallengeData(),
@@ -335,7 +339,7 @@ public final class AppLockContextImpl: AppLockContext {
     private func updateTimestampRenewTimer(shouldRun: Bool) {
         if shouldRun {
             if self.timestampRenewTimer == nil {
-                let timestampRenewTimer = SwiftSignalKit.Timer(timeout: 5.0, repeat: true, completion: { [weak self] in
+                let timestampRenewTimer = SwiftSignalKit.Timer(timeout: VGExtrasPolicy.appLockActivityRenewInterval(autolockTimeout: self.currentStateValue.autolockTimeout), repeat: true, completion: { [weak self] in // VENGRAM: 2.5 s with the 5-second auto-lock (VGExtrasPolicy)
                     guard let strongSelf = self else {
                         return
                     }

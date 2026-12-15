@@ -77,6 +77,8 @@ swift_library(
         "//submodules/FileMediaResourceStatus",
         "//submodules/TelegramUI/Components/MediaEditor/ImageObjectSeparation",
         "//submodules/TelegramUI/Components/MediaAssetsContext",
+        # VENGRAM: round video quality settings.
+        "//Vengram/Features/CameraMasks:VGCameraPipeline",
         "//submodules/TelegramUI/Components/MediaEditor/StoryCaptionsModel",
     ],
     visibility = [

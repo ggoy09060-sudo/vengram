@@ -11,6 +11,11 @@ swift_library(
         #"-Xfrontend", "-debug-time-function-bodies"
     ],
     deps = [
+        # VENGRAM: Vengram hook points
+        "//Vengram/VGCore:VGCore",
+        "//Vengram/VGHooks:VGHooks",
+        # VENGRAM: transcription for everyone (Premium → Telegram, otherwise Apple Speech), W3-1
+        "//Vengram/Features/Voice:VGVoiceTranscription",
         "//submodules/AsyncDisplayKit",
         "//submodules/Display",
         "//submodules/SSignalKit/SwiftSignalKit",

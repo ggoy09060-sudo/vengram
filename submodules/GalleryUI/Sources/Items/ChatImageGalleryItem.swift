@@ -28,6 +28,7 @@ import AdsReportScreen
 import GlassBackgroundComponent
 import ComponentFlow
 import ComponentDisplayAdapters
+import VGHooks // VENGRAM: gallery points
 
 /// Upper bound on the pixel dimensions a full-screen photo is decoded and rasterized at.
 /// Photos larger than this are downscaled to fit; smaller ones are left untouched.
@@ -464,7 +465,7 @@ final class ChatImageGalleryItemNode: ZoomableContentGalleryItemNode {
         self.translateToLanguage = translateToLanguage
         self.peerIsCopyProtected = peerIsCopyProtected
         self.isSecret = isSecret
-        self.imageNode.captureProtected = message.id.peerId.namespace == Namespaces.Peer.SecretChat || message.isCopyProtected() || peerIsCopyProtected || isSecret || message.paidContent != nil
+        self.imageNode.captureProtected = VGChatScreenHooks.captureProtection(message.id.peerId.namespace == Namespaces.Peer.SecretChat || message.isCopyProtected() || peerIsCopyProtected || isSecret || message.paidContent != nil, context: self.context, chatLocation: .peer(id: message.id.peerId)) // VENGRAM: «Обход скриншотов» in the viewer too (VGChatScreenHooks.captureProtection)
         self.updateFooter(animated: false)
         
         var title: String?
@@ -812,6 +813,8 @@ final class ChatImageGalleryItemNode: ZoomableContentGalleryItemNode {
                     }
                 })))
             }
+            // VENGRAM: features add gallery menu items (VGGalleryHooks.menuItems)
+            items = VGGalleryHooks.appendMenuItems(items, context: context, message: self.message, kind: .image, isCopyProtected: (self.message?.isCopyProtected() ?? false) || self.peerIsCopyProtected || self.message?.paidContent != nil) // VENGRAM: + whether the media is protected, as for «Save»
             return items
         }
     }

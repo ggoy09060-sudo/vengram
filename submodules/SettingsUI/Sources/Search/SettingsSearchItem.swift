@@ -15,6 +15,8 @@ import ChatListSearchItemHeader
 import EdgeEffect
 import ComponentFlow
 import ComponentDisplayAdapters
+// VENGRAM: Vengram tile for Vengram search results
+import VGSettingsUI
 
 extension SettingsSearchableItemIcon {
     func image() -> UIImage? {
@@ -71,6 +73,9 @@ extension SettingsSearchableItemIcon {
                 return PresentationResourcesSettings.premiumGift
             case .powerSaving:
                 return PresentationResourcesSettings.powerSaving
+            case .vengram:
+                // VENGRAM: the «Vengram» tile from VGSettingsUI
+                return vgSettingsTileIcon()
         }
     }
 }

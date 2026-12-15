@@ -244,6 +244,8 @@ extension PeerInfoScreenNode {
                     }
                 }
                 
+                // VENGRAM: one account limit for every check (VGLimitHooks.accountLimit; Vengram: 100 with and without Premium)
+                maximumAvailableAccounts = VGLimitHooks.maximumNumberOfAccounts(upstream: maximumAvailableAccounts)
                 if count >= maximumAvailableAccounts {
                     var replaceImpl: ((ViewController) -> Void)?
                     let controller = PremiumLimitScreen(context: strongSelf.context, subject: .accounts, count: Int32(count), action: {

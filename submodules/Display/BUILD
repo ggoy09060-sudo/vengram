@@ -9,7 +9,10 @@ swift_library(
     module_name = "Display",
     srcs = glob([
         "Source/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: font substitution point (VGFontHooks)
+        "//Vengram/VGHooks:DisplayHookSources",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
@@ -20,6 +23,8 @@ swift_library(
     	"//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
         "//submodules/Markdown:Markdown",
         "//submodules/AsyncDisplayKit:AsyncDisplayKit",
+        # VENGRAM: hook points
+        "//Vengram/VGCore:VGCore",
     ],
     visibility = [
         "//visibility:public",

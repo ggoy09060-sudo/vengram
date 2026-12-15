@@ -506,10 +506,12 @@ private final class FetchImpl {
             if isStory {
                 self.defaultPartSize = 512 * 1024
             } else {
-                self.defaultPartSize = 128 * 1024
+                // VENGRAM: features may tune download parts (VGNetworkHooks.downloadParameters)
+                self.defaultPartSize = vgDownloadPartSize(128 * 1024, fileSize: size)
             }
             self.cdnPartSize = 128 * 1024
-            self.masterPendingParts = self.fastDownloads ? fastDownloadMasterPendingParts : 6
+            // VENGRAM: features may tune download parts (VGNetworkHooks.downloadParameters)
+            self.masterPendingParts = vgDownloadPendingParts(self.fastDownloads ? fastDownloadMasterPendingParts : 6, fileSize: size)
             self.cdnPendingParts = self.fastDownloads ? fastDownloadCdnPendingParts : 6
             
             // The resource id tells concurrent downloads apart; an Api value prints only its constructor name.

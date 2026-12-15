@@ -27,6 +27,7 @@ import StoryContainerScreen
 import WallpaperGalleryScreen
 import BrowserUI
 import PeerMessagesMediaPlaylist
+import VGHooks // VENGRAM: documents features open themselves
 
 func openChatMessageImpl(_ params: OpenChatMessageParams) -> Bool {
     var story: TelegramMediaStory?
@@ -231,6 +232,7 @@ func openChatMessageImpl(_ params: OpenChatMessageParams) -> Bool {
                 params.present(controller, nil, .window(.root))
                 return true
             case let .document(file, immediateShare):
+                if !immediateShare, VGChatScreenHooks.handleOpenDocument(vgOpenDocumentRequest(params, file: file)) { return true } // VENGRAM: icon packs and badges install from a chat (VGChatScreenHooks.openDocument)
                 params.dismissInput()
                 let presentationData = params.context.sharedContext.currentPresentationData.with { $0 }
                 if immediateShare {

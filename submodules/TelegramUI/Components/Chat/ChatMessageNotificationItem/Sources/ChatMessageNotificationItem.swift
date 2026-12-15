@@ -18,6 +18,7 @@ import InvisibleInkDustNode
 import TextNodeWithEntities
 import AnimationCache
 import MultiAnimationRenderer
+import VGFeaturesShared // VENGRAM: Vengram message settings (W2-3)
 
 public final class ChatMessageNotificationItem: NotificationItem {
     public let context: AccountContext
@@ -223,7 +224,7 @@ final class ChatMessageNotificationItemNode: NotificationItemNode {
                 messageText = message.text
                 messageEntities = message.textEntitiesAttribute?.entities.filter { entity in
                     if case .Spoiler = entity.type {
-                        return true
+                        return !VGMessagesPolicy.revealsSpoilers // VENGRAM: anti-spoiler (login codes below stay hidden)
                     } else if case .CustomEmoji = entity.type {
                         return true
                     } else {

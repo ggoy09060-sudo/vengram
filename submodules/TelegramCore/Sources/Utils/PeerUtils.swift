@@ -38,6 +38,8 @@ public extension Peer {
     }
     
     func restrictionText(platform: String, contentSettings: ContentSettings) -> String? {
+        // VENGRAM: features may ignore platform restrictions (VGRestrictionHooks.peerRestriction)
+        if !vgPeerRestrictionApplies(self) { return nil }
         var restrictionInfo: PeerAccessRestrictionInfo?
         switch self {
         case let user as TelegramUser:
@@ -55,7 +57,7 @@ public extension Peer {
                 }
                 if rule.appliesTo(platform: platform, contentSettings: contentSettings) {
                     if !contentSettings.ignoreContentRestrictionReasons.contains(rule.reason) {
-                        return rule.text
+                        return vgExtrasRestrictionText(rule.text, reason: rule.reason, platform: rule.platform) // VENGRAM: «Код ограничения» (VGExtrasCoreHooks.restrictionText)
                     }
                 }
             }
@@ -270,6 +272,8 @@ public extension Peer {
     }
     
     var isCopyProtectionEnabled: Bool {
+        // VENGRAM: features may lift copy protection (VGRestrictionHooks.copyProtection)
+        if let value = vgCopyProtectionOverride(.peer(self)) { return value }
         switch self {
         case let group as TelegramGroup:
             return group.flags.contains(.copyProtectionEnabled)

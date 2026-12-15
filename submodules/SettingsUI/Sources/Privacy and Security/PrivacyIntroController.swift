@@ -8,6 +8,7 @@ import TelegramPresentationData
 import AccountContext
 import AppBundle
 import PhoneNumberFormat
+import VGHooks // VENGRAM: the own number as features show it (VGPeerInfoHooks.displayedPhoneNumber)
 
 public enum PrivacyIntroControllerMode {
     case passcode
@@ -50,7 +51,9 @@ public enum PrivacyIntroControllerMode {
             case .twoStepVerification:
                 return strings.TwoStepAuth_AdditionalPassword
             case let .changePhoneNumber(phoneNumber):
-                return formatPhoneNumber(context: context, number: phoneNumber)
+                // VENGRAM: the own number as features show it; a hidden one gives way to the screen's title (VGPeerInfoHooks.displayedPhoneNumber)
+                guard let shownNumber = VGPeerInfoHooks.phone(phoneNumber, peerId: context.account.peerId, context: context) else { return strings.ChangePhoneNumberNumber_Title }
+                return formatPhoneNumber(context: context, number: shownNumber)
         }
     }
     

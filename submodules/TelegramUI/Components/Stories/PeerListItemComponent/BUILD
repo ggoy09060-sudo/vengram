@@ -32,6 +32,8 @@ swift_library(
         "//submodules/PhotoResources",
         "//submodules/TelegramUI/Components/ListSectionComponent",
         "//submodules/TelegramUI/Components/ListItemSwipeOptionContainer",
+        # VENGRAM: the nick badge slot next to the name (W4-1)
+        "//Vengram/Features/ProfileExport:VGNickBadgeSlot",
     ],
     visibility = [
         "//visibility:public",

@@ -4,6 +4,7 @@ import SwiftSignalKit
 import TelegramCore
 import AccountContext
 import TelegramUIPreferences
+import VGFeaturesShared // VENGRAM: chat translation without Premium (VGMessagesPolicy)
 
 public struct ChatTranslationState: Codable, Equatable {
     enum CodingKeys: String, CodingKey {
@@ -299,6 +300,8 @@ public func translateMessageIds(context: AccountContext, messageIds: [EngineMess
         default:
             break
         }
+        // VENGRAM: without Premium Telegram's server gets the messages as texts (VGMessagesPolicy.translateChatWithoutPremium)
+        if !enableLocalIfPossible, let signal = VGMessagesPolicy.translateChatWithoutPremium(account: context.account, isPremium: context.isPremium, messageIds: messageIdsToTranslate, toLang: toLang) { return signal }
         return context.engine.messages.translateMessages(messageIds: messageIdsToTranslate, fromLang: fromLang, toLang: toLang, enableLocalIfPossible: enableLocalIfPossible)
         |> `catch` { _ -> Signal<Never, NoError> in
             return .complete()

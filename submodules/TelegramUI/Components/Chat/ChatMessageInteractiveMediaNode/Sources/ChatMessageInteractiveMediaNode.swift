@@ -34,6 +34,7 @@ import RangeSet
 import GiftItemComponent
 import MediaResources
 import UIKitRuntimeUtils
+import VGHooks // VENGRAM: message decorations, capture protection
 import ShimmerEffect
 import GlassBackgroundComponent
 
@@ -958,7 +959,8 @@ public final class ChatMessageInteractiveMediaNode: ASDisplayNode, GalleryItemTr
                 }
             }
             
-            let hasSpoiler = message.attributes.contains(where: { $0 is MediaSpoilerMessageAttribute })
+            // VENGRAM: anti-spoiler reveals media spoilers (VGMessageDecorationHooks)
+            let hasSpoiler = message.attributes.contains(where: { $0 is MediaSpoilerMessageAttribute }) && !VGMessageDecorationHooks.decoration(for: message, context: context).revealsSpoilers
             var isExtendedMediaPreview = false
             var isInlinePlayableVideo = false
             var isSticker = false
@@ -2059,7 +2061,7 @@ public final class ChatMessageInteractiveMediaNode: ASDisplayNode, GalleryItemTr
                                             autoFetchFullSizeThumbnail: true,
                                             // The node made here is the one the gallery takes over: protect it as the
                                             // gallery would.
-                                            captureProtected: associatedData.isCopyProtectionEnabled || message.isCopyProtected() || isExtendedMedia || message.paidContent != nil || message.containsSecretMedia || message.minAutoremoveOrClearTimeout == viewOnceTimeout,
+                                            captureProtected: VGChatScreenHooks.captureProtection(associatedData.isCopyProtectionEnabled || message.isCopyProtected() || isExtendedMedia || message.paidContent != nil || message.containsSecretMedia || message.minAutoremoveOrClearTimeout == viewOnceTimeout, context: context, chatLocation: .peer(id: message.id.peerId)), // VENGRAM: screenshot bypass, as in the gallery (base 13.2)
                                             codecConfiguration: HLSCodecConfiguration(context: context),
                                             // These three reach only the base-file player used when no quality is
                                             // playable.
@@ -2086,7 +2088,7 @@ public final class ChatMessageInteractiveMediaNode: ASDisplayNode, GalleryItemTr
                                             autoFetchFullSizeThumbnail: true,
                                             continuePlayingWithoutSoundOnLostAudioSession: isInlinePlayableVideo,
                                             placeholderColor: emptyColor,
-                                            captureProtected: associatedData.isCopyProtectionEnabled || message.isCopyProtected() || isExtendedMedia,
+                                            captureProtected: VGChatScreenHooks.captureProtection(associatedData.isCopyProtectionEnabled || message.isCopyProtected() || isExtendedMedia, context: context, chatLocation: .peer(id: message.id.peerId)), // VENGRAM: screenshot bypass
                                             storeAfterDownload: { [weak context] in
                                                 guard let context, let peerId else {
                                                     return
@@ -2210,7 +2212,7 @@ public final class ChatMessageInteractiveMediaNode: ASDisplayNode, GalleryItemTr
                                 }
                             }
                             
-                            if message.attributes.contains(where: { $0 is MediaSpoilerMessageAttribute }), strongSelf.extendedMediaOverlayNode == nil {
+                            if hasSpoiler, strongSelf.extendedMediaOverlayNode == nil { // VENGRAM: anti-spoiler (see hasSpoiler)
                                 strongSelf.internallyVisible = false
                             }
                                                         
@@ -2388,7 +2390,8 @@ public final class ChatMessageInteractiveMediaNode: ASDisplayNode, GalleryItemTr
                             }
                             
                             if let updateImageSignal = updateImageSignal {
-                                strongSelf.imageNode.captureProtected = associatedData.isCopyProtectionEnabled || message.isCopyProtected() || isExtendedMedia
+                                // VENGRAM: features may lift capture protection (VGChatScreenHooks.captureProtection)
+                                strongSelf.imageNode.captureProtected = VGChatScreenHooks.captureProtection(associatedData.isCopyProtectionEnabled || message.isCopyProtected() || isExtendedMedia, context: context, chatLocation: .peer(id: message.id.peerId))
                                 strongSelf.imageNode.setSignal(updateImageSignal(synchronousLoads, false), attemptSynchronously: synchronousLoads)
 
                                 var imageDimensions: CGSize?
@@ -3212,7 +3215,7 @@ public final class ChatMessageInteractiveMediaNode: ASDisplayNode, GalleryItemTr
                 icon = .lock
             }
             displaySpoiler = true
-        } else if message.attributes.contains(where: { $0 is MediaSpoilerMessageAttribute }) {
+        } else if message.attributes.contains(where: { $0 is MediaSpoilerMessageAttribute }), !(self.context.flatMap { VGMessageDecorationHooks.decoration(for: message, context: $0).revealsSpoilers } ?? false) { // VENGRAM: anti-spoiler
             displaySpoiler = true
         } else if isSecretMedia {
             displaySpoiler = true

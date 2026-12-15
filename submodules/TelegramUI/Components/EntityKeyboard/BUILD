@@ -7,11 +7,16 @@ swift_library(
     module_name = "EntityKeyboard",
     srcs = glob([
         "Sources/**/*.swift",
-    ]),
+    ]) + [
+        # VENGRAM: emoji keyboard point of W2-5 (SG-G9)
+        "//Vengram/Features/Interface:EntityKeyboardPointSources",
+    ],
     copts = [
         "-warnings-as-errors",
     ],
     deps = [
+        # VENGRAM: hook points
+        "//Vengram/VGCore:VGCore",
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
         "//submodules/Display:Display",
         "//submodules/ComponentFlow:ComponentFlow",

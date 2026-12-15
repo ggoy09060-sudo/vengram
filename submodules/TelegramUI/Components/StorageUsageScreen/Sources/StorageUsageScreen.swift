@@ -28,6 +28,7 @@ import BottomButtonPanelComponent
 import GlassBackgroundComponent
 import EdgeEffect
 import MessageWidgetStorage
+import VGFeaturesShared // VENGRAM: Swiftgram-parity settings (W5-SG)
 import ChatMediaSend
 
 #if DEBUG
@@ -2021,7 +2022,7 @@ final class StorageUsageScreenComponent: Component {
                             guard let self, let component = self.component else {
                                 return
                             }
-                            let value = max(5, value)
+                            let value = max(VGExtrasPolicy.minimumCacheSizeLimit, value) // VENGRAM: «1 ГБ» is allowed with «Больше вариантов кэша» (VGExtrasPolicy)
                             let _ = updateCacheStorageSettingsInteractively(accountManager: component.context.sharedContext.accountManager, { current in
                                 var current = current
                                 current.defaultCacheStorageLimitGigabytes = value
@@ -3275,6 +3276,7 @@ final class StorageUsageScreenComponent: Component {
                     ]
                 }
                 
+                presetValues = VGExtrasPolicy.keepMediaPresets(presetValues) // VENGRAM: «1 час» with «Больше вариантов кэша» (VGExtrasPolicy)
                 if currentValue != 0 && !presetValues.contains(currentValue) {
                     presetValues.append(currentValue)
                     presetValues.sort(by: >)

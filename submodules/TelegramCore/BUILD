@@ -10,7 +10,13 @@ swift_library(
     srcs = glob(
         ["Sources/**/*.swift"],
         exclude = ["Sources/**/SwiftPMGenerated/**"],
-    ) + ["//submodules/TelegramCore/SyncCore:SyncCoreBindingsSwift"],
+    ) + ["//submodules/TelegramCore/SyncCore:SyncCoreBindingsSwift"] + [
+        # VENGRAM: VGCore bridge (W1-1) and Core extension points compiled into TelegramCore
+        "//Vengram/VGCore:TelegramCoreBridgeSources",
+        "//Vengram/VGHooks:TelegramCoreHookSources",
+        # VENGRAM: TelegramCore points of the Swiftgram-parity features (W5-SG)
+        "//Vengram/Features/Extras:TelegramCoreSources",
+    ],
     copts = [
         "-warnings-as-errors",
         "-DTELEGRAM_NEWS_FEED_API",
@@ -36,6 +42,8 @@ swift_library(
         "//submodules/TelegramCore/FlatBuffers",
         "//submodules/TelegramCore/FlatSerialization",
         "//submodules/MurMurHash32",
+        # VENGRAM: Vengram core (settings, hook points)
+        "//Vengram/VGCore:VGCore",
     ],
     visibility = [
         "//visibility:public",

@@ -20,6 +20,8 @@ swift_library(
         "//submodules/TelegramUIPreferences:TelegramUIPreferences",
         "//submodules/ImageBlur:ImageBlur",
         "//submodules/AccountContext:AccountContext",
+        # VENGRAM: Swiftgram-parity settings (W5-SG)
+        "//Vengram/Features/Shared:VGFeaturesShared",
         "//submodules/AppLockState:AppLockState",
         "//submodules/PasscodeCore",
     ],
