@@ -105,8 +105,6 @@
   "antiDelete.menu.keepMediaInfo": "تبقى الملفات حتى عند مسح ذاكرة التخزين المؤقت. باستثناء المحادثات السرية",
   "antiDelete.menu.keepOwn": "حفظ رسائلك عند حذفها للجميع",
   "antiDelete.menu.keepOwnInfo": "رسائلك الصادرة فقط. الحذف مرة أخرى يحذفها فعليًا",
-  "antiDelete.menu.keepSelfDestructing": "حفظ الرسائل ذاتية التدمير",
-  "antiDelete.menu.keepSelfDestructingInfo": "تبقى الرسائل الواردة ذات المؤقت (والمحادثات السرية أيضًا) أو العرض لمرة واحدة. أما رسائلك فتختفي كالمعتاد",
   "antiDelete.menu.keywords": "منع الحذف رسائل محذوفة سلة المهملات",
   "antiDelete.menu.localEdit": "التعديل لديّ فقط",
   "antiDelete.menu.localEditInfo": "عنصر في قائمة الرسالة: النص الجديد تراه أنت فقط — في المحادثة وفي قائمة المحادثات وعند النسخ",

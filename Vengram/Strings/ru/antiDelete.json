@@ -97,8 +97,6 @@
   "antiDelete.menu.keepMediaInfo": "Файлы остаются, даже если кэш очищен. Кроме секретных чатов",
   "antiDelete.menu.keepOwn": "Сохранять свои при «Удалить у всех»",
   "antiDelete.menu.keepOwnInfo": "Только ваши исходящие. Повторное удаление удаляет по-настоящему",
-  "antiDelete.menu.keepSelfDestructing": "Сохранять исчезающие",
-  "antiDelete.menu.keepSelfDestructingInfo": "Входящие с таймером (и в секретных чатах) и «просмотр один раз» не исчезают. Ваши исчезают как обычно",
   "antiDelete.menu.keywords": "анти-удаление удалённые сообщения корзина",
   "antiDelete.menu.localEdit": "Изменить только у себя",
   "antiDelete.menu.localEditInfo": "Пункт в меню сообщения: новый текст видите только вы — в чате, в списке чатов и при копировании",

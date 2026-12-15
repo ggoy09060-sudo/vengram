@@ -449,16 +449,6 @@ public enum VGStrings {
                 return VGLocalization.shared.string("antiDelete.menu.keepOwnInfo")
             }
 
-            /// Keep self-destructing messages
-            public static var keepSelfDestructing: Swift.String {
-                return VGLocalization.shared.string("antiDelete.menu.keepSelfDestructing")
-            }
-
-            /// Incoming messages with a timer (secret chats too) or view-once stay. Yours disappear as usual
-            public static var keepSelfDestructingInfo: Swift.String {
-                return VGLocalization.shared.string("antiDelete.menu.keepSelfDestructingInfo")
-            }
-
             /// anti-delete deleted messages trash
             public static var keywords: Swift.String {
                 return VGLocalization.shared.string("antiDelete.menu.keywords")
@@ -10094,7 +10084,7 @@ public enum VGStrings {
                 return VGLocalization.shared.string("nickBadge.screen.getHeader")
             }
 
-            /// Your badge is shown next to your name to everyone who uses Vengram with badges turned on. It goes to the Telegram account that paid for it in @{bot}. One p...
+            /// Your badge is shown next to your name to everyone who uses Vengram with badges turned on. It goes to the Telegram account that paid for it in @{bot}. One pay...
             public static func info(bot: Swift.String) -> Swift.String {
                 return VGLocalization.shared.format("nickBadge.screen.info", [("bot", bot)])
             }
@@ -10422,7 +10412,7 @@ public enum VGStrings {
                 return VGLocalization.shared.string("security.accountSettings.copyPickerTitle")
             }
 
-            /// Ghost mode with its exceptions, delayed sending, protected chats, the secret folder and other chat lists are kept per account. Every other Vengram setting ...
+            /// Ghost mode with its exceptions, delayed sending, protected chats, the secret folder and other chat lists are kept per account. Every other Vengram setting is...
             public static var footer: Swift.String {
                 return VGLocalization.shared.string("security.accountSettings.footer")
             }
@@ -11053,181 +11043,6 @@ public enum VGStrings {
             /// Translate subtitles
             public static var translate: Swift.String {
                 return VGLocalization.shared.string("subtitles.menu.translate")
-            }
-        }
-    }
-
-    public enum TikTok {
-        public enum Error {
-            /// the link does not lead to a video
-            public static var badLink: Swift.String {
-                return VGLocalization.shared.string("tikTok.error.badLink")
-            }
-
-            /// download stopped
-            public static var cancelled: Swift.String {
-                return VGLocalization.shared.string("tikTok.error.cancelled")
-            }
-
-            /// error {code}
-            public static func http(code: Swift.String) -> Swift.String {
-                return VGLocalization.shared.format("tikTok.error.http", [("code", code)])
-            }
-
-            /// no connection
-            public static var network: Swift.String {
-                return VGLocalization.shared.string("tikTok.error.network")
-            }
-
-            /// could not read the page
-            public static var parse: Swift.String {
-                return VGLocalization.shared.string("tikTok.error.parse")
-            }
-
-            /// the current proxy does not carry this request
-            public static var proxy: Swift.String {
-                return VGLocalization.shared.string("tikTok.error.proxy")
-            }
-
-            /// the file is too large
-            public static var tooLarge: Swift.String {
-                return VGLocalization.shared.string("tikTok.error.tooLarge")
-            }
-
-            /// the video is unavailable
-            public static var unavailable: Swift.String {
-                return VGLocalization.shared.string("tikTok.error.unavailable")
-            }
-        }
-
-        public enum Link {
-            /// Download without watermark
-            public static var download: Swift.String {
-                return VGLocalization.shared.string("tikTok.link.download")
-            }
-        }
-
-        public enum Menu {
-            /// Video instead of the link
-            public static var autoSend: Swift.String {
-                return VGLocalization.shared.string("tikTok.menu.autoSend")
-            }
-
-            /// A link you send does not go: the video itself goes to the chat, the rest of the text as its caption
-            public static var autoSendInfo: Swift.String {
-                return VGLocalization.shared.string("tikTok.menu.autoSendInfo")
-            }
-
-            /// Download TikTok videos
-            public static var enable: Swift.String {
-                return VGLocalization.shared.string("tikTok.menu.enable")
-            }
-
-            /// A TikTok link you send to a chat is downloaded at once, without the watermark
-            public static var enableInfo: Swift.String {
-                return VGLocalization.shared.string("tikTok.menu.enableInfo")
-            }
-
-            /// If the video cannot be downloaded, your message goes as written. Tapping the circle in the panel cancels the send. For links in other messages, use «Download...
-            public static var footer: Swift.String {
-                return VGLocalization.shared.string("tikTok.menu.footer")
-            }
-
-            /// TikTok
-            public static var header: Swift.String {
-                return VGLocalization.shared.string("tikTok.menu.header")
-            }
-
-            /// tiktok video photo download watermark
-            public static var keywords: Swift.String {
-                return VGLocalization.shared.string("tikTok.menu.keywords")
-            }
-
-            /// Save to Photos
-            public static var saveToPhotos: Swift.String {
-                return VGLocalization.shared.string("tikTok.menu.saveToPhotos")
-            }
-
-            /// A copy of the video stays in your library
-            public static var saveToPhotosInfo: Swift.String {
-                return VGLocalization.shared.string("tikTok.menu.saveToPhotosInfo")
-            }
-        }
-
-        public enum Strip {
-            /// Downloaded
-            public static var downloaded: Swift.String {
-                return VGLocalization.shared.string("tikTok.strip.downloaded")
-            }
-
-            /// Downloading · {percent}%
-            public static func downloading(percent: Swift.String) -> Swift.String {
-                return VGLocalization.shared.format("tikTok.strip.downloading", [("percent", percent)])
-            }
-
-            /// Downloading · {done} of {total}
-            public static func downloadingBytes(done: Swift.String, total: Swift.String) -> Swift.String {
-                return VGLocalization.shared.format("tikTok.strip.downloadingBytes", [("done", done), ("total", total)])
-            }
-
-            /// Downloading photo {current} of {total}
-            public static func downloadingPhotos(current: Swift.String, total: Swift.String) -> Swift.String {
-                return VGLocalization.shared.format("tikTok.strip.downloadingPhotos", [("current", current), ("total", total)])
-            }
-
-            /// Downloading · {done}
-            public static func downloadingSize(done: Swift.String) -> Swift.String {
-                return VGLocalization.shared.format("tikTok.strip.downloadingSize", [("done", done)])
-            }
-
-            /// Downloaded, no access to Photos
-            public static var photosUnavailable: Swift.String {
-                return VGLocalization.shared.string("tikTok.strip.photosUnavailable")
-            }
-
-            /// Finding the video…
-            public static var resolving: Swift.String {
-                return VGLocalization.shared.string("tikTok.strip.resolving")
-            }
-
-            /// Retry
-            public static var retry: Swift.String {
-                return VGLocalization.shared.string("tikTok.strip.retry")
-            }
-
-            /// Saved to Photos
-            public static var saved: Swift.String {
-                return VGLocalization.shared.string("tikTok.strip.saved")
-            }
-
-            /// Saving to Photos…
-            public static var saving: Swift.String {
-                return VGLocalization.shared.string("tikTok.strip.saving")
-            }
-
-            /// Send
-            public static var sendHere: Swift.String {
-                return VGLocalization.shared.string("tikTok.strip.sendHere")
-            }
-
-            /// Sent to the chat
-            public static var sent: Swift.String {
-                return VGLocalization.shared.string("tikTok.strip.sent")
-            }
-
-            /// Sent to the chat and saved to Photos
-            public static var sentAndSaved: Swift.String {
-                return VGLocalization.shared.string("tikTok.strip.sentAndSaved")
-            }
-
-            /// {error}, the link was sent instead
-            public static func sentLinkInstead(error: Swift.String) -> Swift.String {
-                return VGLocalization.shared.format("tikTok.strip.sentLinkInstead", [("error", error)])
-            }
-
-            /// TikTok
-            public static var title: Swift.String {
-                return VGLocalization.shared.string("tikTok.strip.title")
             }
         }
     }

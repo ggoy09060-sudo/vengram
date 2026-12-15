@@ -89,8 +89,6 @@
   "antiDelete.menu.keepMediaInfo": "Files stay even when the cache is cleared. Except secret chats",
   "antiDelete.menu.keepOwn": "Keep your own when deleted for everyone",
   "antiDelete.menu.keepOwnInfo": "Only your outgoing messages. Deleting again removes them for real",
-  "antiDelete.menu.keepSelfDestructing": "Keep self-destructing messages",
-  "antiDelete.menu.keepSelfDestructingInfo": "Incoming messages with a timer (secret chats too) or view-once stay. Yours disappear as usual",
   "antiDelete.menu.keywords": "anti-delete deleted messages trash",
   "antiDelete.menu.localEdit": "Edit Only for Me",
   "antiDelete.menu.localEditInfo": "A message menu item: only you see the new text — in the chat, in the chat list and when copying",
