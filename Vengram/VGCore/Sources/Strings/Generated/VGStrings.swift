@@ -9,6 +9,181 @@ public enum VGStrings {
         }
     }
 
+    public enum Ai {
+        /// AI is thinking…
+        public static var thinking: Swift.String {
+            return VGLocalization.shared.string("ai.thinking")
+        }
+
+        public enum Action {
+            /// AI: explain
+            public static var explain: Swift.String {
+                return VGLocalization.shared.string("ai.action.explain")
+            }
+
+            /// AI: more formal
+            public static var formal: Swift.String {
+                return VGLocalization.shared.string("ai.action.formal")
+            }
+
+            /// AI: friendlier
+            public static var friendly: Swift.String {
+                return VGLocalization.shared.string("ai.action.friendly")
+            }
+
+            /// AI: fix the text
+            public static var improve: Swift.String {
+                return VGLocalization.shared.string("ai.action.improve")
+            }
+
+            /// AI: reply ideas
+            public static var replies: Swift.String {
+                return VGLocalization.shared.string("ai.action.replies")
+            }
+
+            /// AI: summary
+            public static var summarize: Swift.String {
+                return VGLocalization.shared.string("ai.action.summarize")
+            }
+        }
+
+        public enum Consent {
+            /// Allow
+            public static var allow: Swift.String {
+                return VGLocalization.shared.string("ai.consent.allow")
+            }
+
+            /// The selected text will be sent to {host} with your key. Vengram asks once per server.
+            public static func text(host: Swift.String) -> Swift.String {
+                return VGLocalization.shared.format("ai.consent.text", [("host", host)])
+            }
+
+            /// Send text to AI?
+            public static var title: Swift.String {
+                return VGLocalization.shared.string("ai.consent.title")
+            }
+        }
+
+        public enum Error {
+            /// The AI returned an empty answer
+            public static var empty: Swift.String {
+                return VGLocalization.shared.string("ai.error.empty")
+            }
+
+            /// AI error: {text}
+            public static func failed(text: Swift.String) -> Swift.String {
+                return VGLocalization.shared.format("ai.error.failed", [("text", text)])
+            }
+
+            /// The address must start with https:// — over http the key and text would travel unencrypted. Nothing was sent.
+            public static var insecure: Swift.String {
+                return VGLocalization.shared.string("ai.error.insecure")
+            }
+
+            /// Set up AI first: Vengram › More › AI (service and key)
+            public static var notConfigured: Swift.String {
+                return VGLocalization.shared.string("ai.error.notConfigured")
+            }
+        }
+
+        public enum Menu {
+            /// Custom
+            public static var custom: Swift.String {
+                return VGLocalization.shared.string("ai.menu.custom")
+            }
+
+            /// AI assistant
+            public static var enable: Swift.String {
+                return VGLocalization.shared.string("ai.menu.enable")
+            }
+
+            /// Summaries, explanations and reply ideas in the message menu; text fixes on long-press Send
+            public static var enableInfo: Swift.String {
+                return VGLocalization.shared.string("ai.menu.enableInfo")
+            }
+
+            /// API address
+            public static var endpoint: Swift.String {
+                return VGLocalization.shared.string("ai.menu.endpoint")
+            }
+
+            /// Base address ending in /v1 (https only)
+            public static var endpointInfo: Swift.String {
+                return VGLocalization.shared.string("ai.menu.endpointInfo")
+            }
+
+            /// API key
+            public static var key: Swift.String {
+                return VGLocalization.shared.string("ai.menu.key")
+            }
+
+            /// Leave empty to remove the key
+            public static var keyInfo: Swift.String {
+                return VGLocalization.shared.string("ai.menu.keyInfo")
+            }
+
+            /// Not set
+            public static var keyMissing: Swift.String {
+                return VGLocalization.shared.string("ai.menu.keyMissing")
+            }
+
+            /// Key removed
+            public static var keyRemoved: Swift.String {
+                return VGLocalization.shared.string("ai.menu.keyRemoved")
+            }
+
+            /// Key saved
+            public static var keySaved: Swift.String {
+                return VGLocalization.shared.string("ai.menu.keySaved")
+            }
+
+            /// Set
+            public static var keySet: Swift.String {
+                return VGLocalization.shared.string("ai.menu.keySet")
+            }
+
+            /// ai gpt chatgpt openai assistant summary neural
+            public static var keywords: Swift.String {
+                return VGLocalization.shared.string("ai.menu.keywords")
+            }
+
+            /// Model
+            public static var model: Swift.String {
+                return VGLocalization.shared.string("ai.menu.model")
+            }
+
+            /// Service
+            public static var preset: Swift.String {
+                return VGLocalization.shared.string("ai.menu.preset")
+            }
+
+            /// {name} selected
+            public static func presetApplied(name: Swift.String) -> Swift.String {
+                return VGLocalization.shared.format("ai.menu.presetApplied", [("name", name)])
+            }
+
+            /// Any OpenAI-compatible service with your own key. The key stays in the Keychain on this device and is never exported. Nothing is sent until you choose an AI a...
+            public static var serviceFooter: Swift.String {
+                return VGLocalization.shared.string("ai.menu.serviceFooter")
+            }
+
+            /// Service
+            public static var serviceHeader: Swift.String {
+                return VGLocalization.shared.string("ai.menu.serviceHeader")
+            }
+
+            /// Check connection
+            public static var test: Swift.String {
+                return VGLocalization.shared.string("ai.menu.test")
+            }
+
+            /// AI is working
+            public static var testOk: Swift.String {
+                return VGLocalization.shared.string("ai.menu.testOk")
+            }
+        }
+    }
+
     public enum AntiDelete {
         public enum AutoClear {
             /// Older than a day
@@ -9915,6 +10090,16 @@ public enum VGStrings {
                     return VGLocalization.shared.string("menu.tab.more.aboutInfo")
                 }
 
+                /// AI
+                public static var ai: Swift.String {
+                    return VGLocalization.shared.string("menu.tab.more.ai")
+                }
+
+                /// An assistant with your own key: summaries, replies, text fixes
+                public static var aiInfo: Swift.String {
+                    return VGLocalization.shared.string("menu.tab.more.aiInfo")
+                }
+
                 /// Visual Decorations
                 public static var fakeGifts: Swift.String {
                     return VGLocalization.shared.string("menu.tab.more.fakeGifts")
@@ -9923,6 +10108,16 @@ public enum VGStrings {
                 /// Gifts and Stars on your profile that only you see
                 public static var fakeGiftsInfo: Swift.String {
                     return VGLocalization.shared.string("menu.tab.more.fakeGiftsInfo")
+                }
+
+                /// Plugins
+                public static var plugins: Swift.String {
+                    return VGLocalization.shared.string("menu.tab.more.plugins")
+                }
+
+                /// Small scripts that change messages and add commands
+                public static var pluginsInfo: Swift.String {
+                    return VGLocalization.shared.string("menu.tab.more.pluginsInfo")
                 }
 
                 /// Vengram Settings

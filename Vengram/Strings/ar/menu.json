@@ -197,5 +197,9 @@
   "menu.tab.security.passcodeInfo": "إضافات إلى رمز المرور المدمج",
   "menu.title": "Vengram",
   "menu.tab.messages.encryption": "التشفير",
-  "menu.tab.messages.encryptionInfo": "رسائل لا يقرؤها إلا من يملك كلمة مرور المحادثة"
+  "menu.tab.messages.encryptionInfo": "رسائل لا يقرؤها إلا من يملك كلمة مرور المحادثة",
+  "menu.tab.more.ai": "الذكاء الاصطناعي",
+  "menu.tab.more.aiInfo": "مساعد بمفتاحك: تلخيص وردود وتصحيح النص",
+  "menu.tab.more.plugins": "الإضافات",
+  "menu.tab.more.pluginsInfo": "نصوص برمجية صغيرة تغيّر الرسائل وتضيف أوامر"
 }

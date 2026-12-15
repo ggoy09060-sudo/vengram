@@ -34,6 +34,8 @@ swift_library(
         "//Vengram/Features/SessionBackup:VGSessionBackup",
         # Darkgram (rewritten): «Шифрование»
         "//Vengram/Features/Encryption:VGEncryption",
+        # AstraGram + FullGram + Darkgram: «ИИ»
+        "//Vengram/Features/AI:VGAI",
     ],
     visibility = [
         "//visibility:public",

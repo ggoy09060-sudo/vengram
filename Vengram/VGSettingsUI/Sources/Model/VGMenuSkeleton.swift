@@ -90,6 +90,8 @@ extension VGMenuTabID {
     public static let securityAccounts = VGMenuTabID("security.accounts")
     // More
     public static let moreVpn = VGMenuTabID("more.vpn")
+    public static let moreAI = VGMenuTabID("more.ai")
+    public static let morePlugins = VGMenuTabID("more.plugins")
     public static let moreFakeGifts = VGMenuTabID("more.fakeGifts")
     public static let moreVengramSettings = VGMenuTabID("more.vengramSettings")
     public static let moreAbout = VGMenuTabID("more.about")
@@ -168,9 +170,11 @@ private func vgSkeletonTabs() -> [VGSkeletonTab] {
         VGSkeletonTab(id: .securityAccounts, section: .securityTabs, order: 400, title: { VGStrings.Menu.Tab.Security.accounts }, info: { VGStrings.Menu.Tab.Security.accountsInfo }, icon: .bundle("Chat/Context Menu/AddUser"), emoji: "👤"),
 
         VGSkeletonTab(id: .moreVpn, section: .moreTabs, order: 100, title: { VGStrings.Menu.Tab.More.vpn }, info: { VGStrings.Menu.Tab.More.vpnInfo }, icon: .bundle("Chat/Context Menu/Globe"), emoji: "🛡"),
+        VGSkeletonTab(id: .moreAI, section: .moreTabs, order: 150, title: { VGStrings.Menu.Tab.More.ai }, info: { VGStrings.Menu.Tab.More.aiInfo }, icon: .bundle("Chat/Context Menu/Bots"), emoji: "🤖"),
+        VGSkeletonTab(id: .morePlugins, section: .moreTabs, order: 200, title: { VGStrings.Menu.Tab.More.plugins }, info: { VGStrings.Menu.Tab.More.pluginsInfo }, icon: .bundle("Chat/Context Menu/Apps"), emoji: "🧩"),
         VGSkeletonTab(id: .moreFakeGifts, section: .moreTabs, order: 300, title: { VGStrings.Menu.Tab.More.fakeGifts }, info: { VGStrings.Menu.Tab.More.fakeGiftsInfo }, icon: .bundle("Chat/Context Menu/Gift"), emoji: "🎁"),
         VGSkeletonTab(id: .moreVengramSettings, section: .moreTabs, order: 400, title: { VGStrings.Menu.Tab.More.vengramSettings }, info: { VGStrings.Menu.Tab.More.vengramSettingsInfo }, icon: .bundle("Chat/Context Menu/Settings"), emoji: "⚙️"),
-        VGSkeletonTab(id: .moreAbout, section: .moreTabs, order: 500, title: { VGStrings.Menu.Tab.More.about }, info: { VGStrings.Menu.Tab.More.aboutInfo }, icon: .bundle("Chat/Context Menu/Info"), emoji: "👻")
+        VGSkeletonTab(id: .moreAbout, section: .moreTabs, order: 500, title: { VGStrings.Menu.Tab.More.about }, info: { VGStrings.Menu.Tab.More.aboutInfo }, icon: .bundle("Chat/Context Menu/Info"), emoji: "🖤")
     ]
 }
 

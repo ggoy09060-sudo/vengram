@@ -181,5 +181,9 @@
   "menu.tab.security.passcodeInfo": "Additions to the built-in passcode",
   "menu.title": "Vengram",
   "menu.tab.messages.encryption": "Encryption",
-  "menu.tab.messages.encryptionInfo": "Messages only those with the chat's password can read"
+  "menu.tab.messages.encryptionInfo": "Messages only those with the chat's password can read",
+  "menu.tab.more.ai": "AI",
+  "menu.tab.more.aiInfo": "An assistant with your own key: summaries, replies, text fixes",
+  "menu.tab.more.plugins": "Plugins",
+  "menu.tab.more.pluginsInfo": "Small scripts that change messages and add commands"
 }

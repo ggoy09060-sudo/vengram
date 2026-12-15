@@ -189,5 +189,9 @@
   "menu.tab.security.passcodeInfo": "Доповнення до штатного код-пароля",
   "menu.title": "Vengram",
   "menu.tab.messages.encryption": "Шифрування",
-  "menu.tab.messages.encryptionInfo": "Повідомлення, які прочитає лише той, хто має пароль чату"
+  "menu.tab.messages.encryptionInfo": "Повідомлення, які прочитає лише той, хто має пароль чату",
+  "menu.tab.more.ai": "ШІ",
+  "menu.tab.more.aiInfo": "Помічник із вашим ключем: переказ, відповіді, виправлення тексту",
+  "menu.tab.more.plugins": "Плагіни",
+  "menu.tab.more.pluginsInfo": "Невеликі скрипти, що змінюють повідомлення й додають команди"
 }
