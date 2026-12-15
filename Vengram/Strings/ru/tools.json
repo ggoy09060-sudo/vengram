@@ -28,5 +28,12 @@
   "tools.muteAll.done#one": "Заглушён {count} чат",
   "tools.muteAll.done#few": "Заглушено {count} чата",
   "tools.muteAll.done#many": "Заглушено {count} чатов",
-  "tools.muteAll.done#other": "Заглушено {count} чата"
+  "tools.muteAll.done#other": "Заглушено {count} чата",
+  "tools.textEffects.toggle": "Эффекты текста",
+  "tools.textEffects.toggleInfo": "Радужный, крупный, мелкий и приглушённый текст (формат Margelet / ViboGram); зажмите «Отправить», чтобы применить",
+  "tools.textEffects.keywords": "эффекты текста радуга крупный мелкий margelet",
+  "tools.textEffects.rainbow": "Эффект: радуга",
+  "tools.textEffects.big": "Эффект: крупно",
+  "tools.textEffects.small": "Эффект: мелко",
+  "tools.textEffects.dim": "Эффект: приглушить"
 }

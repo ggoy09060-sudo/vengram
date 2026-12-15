@@ -26,5 +26,12 @@
   "tools.muteAll.action": "Mute all",
   "tools.muteAll.nothing": "All groups and channels are already muted",
   "tools.muteAll.done#one": "Muted {count} chat",
-  "tools.muteAll.done#other": "Muted {count} chats"
+  "tools.muteAll.done#other": "Muted {count} chats",
+  "tools.textEffects.toggle": "Text effects",
+  "tools.textEffects.toggleInfo": "Rainbow, big, small and dim text (Margelet / ViboGram format); long-press Send to apply",
+  "tools.textEffects.keywords": "text effects rainbow big small dim margelet",
+  "tools.textEffects.rainbow": "Effect: rainbow",
+  "tools.textEffects.big": "Effect: big",
+  "tools.textEffects.small": "Effect: small",
+  "tools.textEffects.dim": "Effect: dim"
 }

@@ -12052,6 +12052,43 @@ public enum VGStrings {
                 return VGLocalization.shared.string("tools.templates.title")
             }
         }
+
+        public enum TextEffects {
+            /// Effect: big
+            public static var big: Swift.String {
+                return VGLocalization.shared.string("tools.textEffects.big")
+            }
+
+            /// Effect: dim
+            public static var dim: Swift.String {
+                return VGLocalization.shared.string("tools.textEffects.dim")
+            }
+
+            /// text effects rainbow big small dim margelet
+            public static var keywords: Swift.String {
+                return VGLocalization.shared.string("tools.textEffects.keywords")
+            }
+
+            /// Effect: rainbow
+            public static var rainbow: Swift.String {
+                return VGLocalization.shared.string("tools.textEffects.rainbow")
+            }
+
+            /// Effect: small
+            public static var small: Swift.String {
+                return VGLocalization.shared.string("tools.textEffects.small")
+            }
+
+            /// Text effects
+            public static var toggle: Swift.String {
+                return VGLocalization.shared.string("tools.textEffects.toggle")
+            }
+
+            /// Rainbow, big, small and dim text (Margelet / ViboGram format); long-press Send to apply
+            public static var toggleInfo: Swift.String {
+                return VGLocalization.shared.string("tools.textEffects.toggleInfo")
+            }
+        }
     }
 
     public enum Translation {

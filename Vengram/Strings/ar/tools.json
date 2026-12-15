@@ -30,5 +30,12 @@
   "tools.muteAll.done#two": "تم كتم محادثتين",
   "tools.muteAll.done#few": "تم كتم {count} محادثات",
   "tools.muteAll.done#many": "تم كتم {count} محادثة",
-  "tools.muteAll.done#other": "تم كتم {count} محادثة"
+  "tools.muteAll.done#other": "تم كتم {count} محادثة",
+  "tools.textEffects.toggle": "تأثيرات النص",
+  "tools.textEffects.toggleInfo": "نص ملوّن وكبير وصغير وباهت (تنسيق Margelet / ViboGram)؛ اضغط مطولًا على «إرسال» للتطبيق",
+  "tools.textEffects.keywords": "تأثيرات نص قوس قزح كبير صغير margelet",
+  "tools.textEffects.rainbow": "تأثير: قوس قزح",
+  "tools.textEffects.big": "تأثير: كبير",
+  "tools.textEffects.small": "تأثير: صغير",
+  "tools.textEffects.dim": "تأثير: باهت"
 }
