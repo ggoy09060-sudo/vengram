@@ -1,4 +1,5 @@
 import Foundation
+import SwiftSignalKit
 import VGCore
 
 /// The part of VGVoice that the extensions (notification service, share) also link: settings with
@@ -168,6 +169,24 @@ public enum VGVoiceRecordingHooks {
             }
         }
         return nil
+    }
+
+    /// Post-processing of a finished voice message recording (the Ogg Opus stream) before it is sent or
+    /// previewed: the first handler that returns a signal wins; the signal answers nil to keep the
+    /// recording as it is. VGVoice («Запикивать мат», after FullGram).
+    public static let finishedRecording = VGHookPoint<(Data) -> Signal<Data?, NoError>?>("voice.finishedRecording")
+
+    /// `ManagedAudioRecorder.takenRecordedData`. Without handlers: the recording itself.
+    public static func processFinishedRecording(_ data: Data) -> Signal<Data?, NoError> {
+        if VGVoiceRecordingHooks.finishedRecording.isEmpty {
+            return .single(nil)
+        }
+        for handler in VGVoiceRecordingHooks.finishedRecording.handlers {
+            if let signal = handler(data) {
+                return signal
+            }
+        }
+        return .single(nil)
     }
 
     /// `SharedMediaPlayer.setActionAtEnd`: stop after a voice message / round video instead of

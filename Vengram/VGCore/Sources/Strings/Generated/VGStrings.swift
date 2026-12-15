@@ -12720,6 +12720,38 @@ public enum VGStrings {
             }
         }
 
+        public enum Bleep {
+            /// Bleep swearing
+            public static var enabled: Swift.String {
+                return VGLocalization.shared.string("voice.bleep.enabled")
+            }
+
+            /// Swear words in your voice messages are covered before sending. Uses speech recognition: on the device, or Apple's server when the language has no local model
+            public static var enabledInfo: Swift.String {
+                return VGLocalization.shared.string("voice.bleep.enabledInfo")
+            }
+
+            /// bleep swearing profanity censor mat
+            public static var keywords: Swift.String {
+                return VGLocalization.shared.string("voice.bleep.keywords")
+            }
+
+            /// Cover with
+            public static var sound: Swift.String {
+                return VGLocalization.shared.string("voice.bleep.sound")
+            }
+
+            /// Beep
+            public static var soundBeep: Swift.String {
+                return VGLocalization.shared.string("voice.bleep.soundBeep")
+            }
+
+            /// Silence
+            public static var soundSilence: Swift.String {
+                return VGLocalization.shared.string("voice.bleep.soundSilence")
+            }
+        }
+
         public enum Custom {
             /// Bass
             public static var bass: Swift.String {
@@ -13300,6 +13332,38 @@ public enum VGStrings {
             /// {value} st
             public static func semitones(value: Swift.String) -> Swift.String {
                 return VGLocalization.shared.format("voice.unit.semitones", [("value", value)])
+            }
+        }
+
+        public enum VideoToVoice {
+            /// Send Sound as Voice
+            public static var action: Swift.String {
+                return VGLocalization.shared.string("voice.videoToVoice.action")
+            }
+
+            /// Couldn't read the sound of this file
+            public static var failed: Swift.String {
+                return VGLocalization.shared.string("voice.videoToVoice.failed")
+            }
+
+            /// video to voice audio voice message convert
+            public static var keywords: Swift.String {
+                return VGLocalization.shared.string("voice.videoToVoice.keywords")
+            }
+
+            /// Preparing the voice message…
+            public static var preparing: Swift.String {
+                return VGLocalization.shared.string("voice.videoToVoice.preparing")
+            }
+
+            /// Sound as voice message
+            public static var toggle: Swift.String {
+                return VGLocalization.shared.string("voice.videoToVoice.toggle")
+            }
+
+            /// In the menu of a video, round video or music file: send its sound to the chat as a voice message (up to 10 minutes)
+            public static var toggleInfo: Swift.String {
+                return VGLocalization.shared.string("voice.videoToVoice.toggleInfo")
             }
         }
     }

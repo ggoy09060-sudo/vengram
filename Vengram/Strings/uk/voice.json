@@ -120,5 +120,17 @@
   "voice.unit.decibels": "{value} дБ",
   "voice.unit.off": "Вимк.",
   "voice.unit.percent": "{value} %",
-  "voice.unit.semitones": "{value} пт"
+  "voice.unit.semitones": "{value} пт",
+  "voice.bleep.enabled": "Запікувати лайку",
+  "voice.bleep.enabledInfo": "Лайка у ваших голосових закривається до надсилання. Працює через розпізнавання мовлення: на пристрої або на сервері Apple, якщо для мови немає локальної моделі",
+  "voice.bleep.keywords": "запікувати лайка цензура мат біп",
+  "voice.bleep.sound": "Чим закривати",
+  "voice.bleep.soundBeep": "Писк",
+  "voice.bleep.soundSilence": "Тиша",
+  "voice.videoToVoice.toggle": "Звук як голосове",
+  "voice.videoToVoice.toggleInfo": "У меню відео, кружечка чи музики: надіслати їхній звук у чат голосовим (до 10 хвилин)",
+  "voice.videoToVoice.keywords": "відео в голосове звук аудіо конвертувати",
+  "voice.videoToVoice.action": "Надіслати звук голосовим",
+  "voice.videoToVoice.preparing": "Готую голосове…",
+  "voice.videoToVoice.failed": "Не вдалося прочитати звук цього файлу"
 }

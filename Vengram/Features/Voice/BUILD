@@ -133,6 +133,10 @@ swift_library(
         "//submodules/TelegramCallsUI:TelegramCallsUI",
         "//submodules/UndoUI:UndoUI",
         "//submodules/PromptUI:PromptUI",
+        "//submodules/OpusBinding:OpusBinding",
+        "//submodules/AudioWaveform:AudioWaveform",
+        "//submodules/ContextUI:ContextUI",
+        "//submodules/AppBundle:AppBundle",
     ],
     visibility = [
         "//visibility:public",

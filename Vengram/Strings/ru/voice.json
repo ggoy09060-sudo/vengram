@@ -120,5 +120,17 @@
   "voice.unit.decibels": "{value} дБ",
   "voice.unit.off": "Выкл.",
   "voice.unit.percent": "{value} %",
-  "voice.unit.semitones": "{value} пт"
+  "voice.unit.semitones": "{value} пт",
+  "voice.bleep.enabled": "Запикивать мат",
+  "voice.bleep.enabledInfo": "Мат в ваших голосовых закрывается до отправки. Работает через распознавание речи: на устройстве или на сервере Apple, если для языка нет локальной модели",
+  "voice.bleep.keywords": "запикивать мат цензура ругательства бип",
+  "voice.bleep.sound": "Чем закрывать",
+  "voice.bleep.soundBeep": "Писк",
+  "voice.bleep.soundSilence": "Тишина",
+  "voice.videoToVoice.toggle": "Звук как голосовое",
+  "voice.videoToVoice.toggleInfo": "В меню видео, кружка или музыки: отправить их звук в чат голосовым (до 10 минут)",
+  "voice.videoToVoice.keywords": "видео в голосовое звук аудио конвертировать",
+  "voice.videoToVoice.action": "Отправить звук голосовым",
+  "voice.videoToVoice.preparing": "Готовлю голосовое…",
+  "voice.videoToVoice.failed": "Не удалось прочитать звук этого файла"
 }

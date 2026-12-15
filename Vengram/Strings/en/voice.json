@@ -120,5 +120,17 @@
   "voice.unit.decibels": "{value} dB",
   "voice.unit.off": "Off",
   "voice.unit.percent": "{value}%",
-  "voice.unit.semitones": "{value} st"
+  "voice.unit.semitones": "{value} st",
+  "voice.bleep.enabled": "Bleep swearing",
+  "voice.bleep.enabledInfo": "Swear words in your voice messages are covered before sending. Uses speech recognition: on the device, or Apple's server when the language has no local model",
+  "voice.bleep.keywords": "bleep swearing profanity censor mat",
+  "voice.bleep.sound": "Cover with",
+  "voice.bleep.soundBeep": "Beep",
+  "voice.bleep.soundSilence": "Silence",
+  "voice.videoToVoice.toggle": "Sound as voice message",
+  "voice.videoToVoice.toggleInfo": "In the menu of a video, round video or music file: send its sound to the chat as a voice message (up to 10 minutes)",
+  "voice.videoToVoice.keywords": "video to voice audio voice message convert",
+  "voice.videoToVoice.action": "Send Sound as Voice",
+  "voice.videoToVoice.preparing": "Preparing the voice message…",
+  "voice.videoToVoice.failed": "Couldn't read the sound of this file"
 }
