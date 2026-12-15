@@ -27,6 +27,8 @@ swift_library(
         "//submodules/AppBundle:AppBundle",
         "//submodules/PromptUI:PromptUI",
         "//submodules/UndoUI:UndoUI",
+        # VGChatListHooks (the chat list preview of encrypted messages) compile into ChatListUI.
+        "//submodules/ChatListUI:ChatListUI",
     ],
     visibility = [
         "//visibility:public",

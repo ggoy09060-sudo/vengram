@@ -3,7 +3,7 @@ import Postbox
 import VGCore
 
 /// Stories (compiled into TelegramCore).
-public enum VGStoryHooks {
+public enum VGStoryDeletionHooks {
     /// Another peer's story that the server reported deleted (or answered without), read from the store
     /// just before Telegram drops it. Notification only: Telegram removes the story exactly as upstream.
     /// Called inside a Postbox transaction: handlers only copy what they need and return.
@@ -13,7 +13,7 @@ public enum VGStoryHooks {
 
 /// `_internal_applyStoryUpdate` (deleted) and `_internal_dropStoryFromActiveList` (missing).
 func vgNotifyStoryDeleted(transaction: Transaction, peerId: PeerId, id: Int32) {
-    if VGStoryHooks.storyDeleted.isEmpty {
+    if VGStoryDeletionHooks.storyDeleted.isEmpty {
         return
     }
     var item: Stories.Item?
@@ -28,7 +28,7 @@ func vgNotifyStoryDeleted(transaction: Transaction, peerId: PeerId, id: Int32) {
     guard let item, !item.isMy else {
         return
     }
-    for handler in VGStoryHooks.storyDeleted.handlers {
+    for handler in VGStoryDeletionHooks.storyDeleted.handlers {
         handler(peerId, item)
     }
 }

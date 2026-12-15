@@ -45,7 +45,7 @@ enum VGDeletedStories {
             VGDeletedStories.lock.unlock()
             VGDeletedStories.prune(account: context.account.id.gg)
         })
-        VGStoryHooks.storyDeleted.register({ peerId, item in
+        VGStoryDeletionHooks.storyDeleted.register({ peerId, item in
             guard VGDeletedStories.enabled.value, item.expirationTimestamp > Int32(Date().timeIntervalSince1970) else {
                 return
             }

@@ -13,6 +13,7 @@ import UndoUI
 import VGCore
 import VGHooks
 import VGSettingsUI
+import ChatListUI
 
 /// «Шифрование»: text messages encrypted with a password both sides set for the chat (the idea of
 /// Darkgram's encryption). Telegram's servers and anyone without the password see only the envelope;
