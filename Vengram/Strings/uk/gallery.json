@@ -6,5 +6,8 @@
   "gallery.menu.copyPhoto": "Пункт «Скопіювати фото»",
   "gallery.photoCopied": "Фото скопійовано",
   "gallery.photoNotLoaded": "Фото ще не завантажено",
-  "gallery.videoNotLoaded": "Відео ще не завантажено повністю"
+  "gallery.videoNotLoaded": "Відео ще не завантажено повністю",
+  "gallery.menu.saveAt30fps": "Швидкі відео — у 30 fps",
+  "gallery.menu.saveAt30fpsInfo": "Відео понад 30 кадрів/с під час збереження у «Фото» перекодовуються в 30 fps H.264, щоб усюди відтворюватися й редагуватися",
+  "gallery.menu.saveAt30fpsKeywords": "30 fps кадри частота hfr 60 fps зберегти відео фото"
 }

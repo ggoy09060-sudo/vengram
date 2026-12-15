@@ -1,0 +1,10 @@
+{
+  "music.lyrics.toggle": "Тексты песен",
+  "music.lyrics.toggleInfo": "«Текст песни» в меню музыкального файла; синхронизированные строки идут за плеером. Название и исполнитель уходят на lrclib.net и lyrics.ovh, только когда вы открываете текст",
+  "music.lyrics.keywords": "текст песни караоке музыка lyrics",
+  "music.lyrics.action": "Текст песни",
+  "music.lyrics.title": "Текст песни",
+  "music.lyrics.searching": "Ищу текст…",
+  "music.lyrics.notFound": "Текст этой песни не найден",
+  "music.lyrics.source": "Текст: LRCLIB, lyrics.ovh"
+}

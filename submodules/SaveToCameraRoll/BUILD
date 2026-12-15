@@ -16,6 +16,7 @@ swift_library(
         "//submodules/AccountContext:AccountContext",
         "//submodules/DeviceAccess:DeviceAccess",
         "//submodules/LegacyComponents:LegacyComponents",
+        "//Vengram/Features/Shared:VGFeaturesShared",
     ],
     visibility = [
         "//visibility:public",

@@ -7067,6 +7067,21 @@ public enum VGStrings {
             public static var copyPhoto: Swift.String {
                 return VGLocalization.shared.string("gallery.menu.copyPhoto")
             }
+
+            /// Save fast videos at 30 fps
+            public static var saveAt30fps: Swift.String {
+                return VGLocalization.shared.string("gallery.menu.saveAt30fps")
+            }
+
+            /// Videos above 30 fps are re-encoded to 30 fps H.264 when saved to Photos, so they play and edit everywhere
+            public static var saveAt30fpsInfo: Swift.String {
+                return VGLocalization.shared.string("gallery.menu.saveAt30fpsInfo")
+            }
+
+            /// 30 fps frame rate hfr 60 fps save video photos
+            public static var saveAt30fpsKeywords: Swift.String {
+                return VGLocalization.shared.string("gallery.menu.saveAt30fpsKeywords")
+            }
         }
     }
 
@@ -10494,6 +10509,50 @@ public enum VGStrings {
             /// Save to Saved Messages
             public static var saveToCloud: Swift.String {
                 return VGLocalization.shared.string("messageMenu.menu.saveToCloud")
+            }
+        }
+    }
+
+    public enum Music {
+        public enum Lyrics {
+            /// Lyrics
+            public static var action: Swift.String {
+                return VGLocalization.shared.string("music.lyrics.action")
+            }
+
+            /// lyrics song text karaoke music
+            public static var keywords: Swift.String {
+                return VGLocalization.shared.string("music.lyrics.keywords")
+            }
+
+            /// No lyrics found for this song
+            public static var notFound: Swift.String {
+                return VGLocalization.shared.string("music.lyrics.notFound")
+            }
+
+            /// Looking for the lyrics…
+            public static var searching: Swift.String {
+                return VGLocalization.shared.string("music.lyrics.searching")
+            }
+
+            /// Lyrics: LRCLIB, lyrics.ovh
+            public static var source: Swift.String {
+                return VGLocalization.shared.string("music.lyrics.source")
+            }
+
+            /// Lyrics
+            public static var title: Swift.String {
+                return VGLocalization.shared.string("music.lyrics.title")
+            }
+
+            /// Song lyrics
+            public static var toggle: Swift.String {
+                return VGLocalization.shared.string("music.lyrics.toggle")
+            }
+
+            /// «Lyrics» in the menu of a music file; synced lines follow the player. The title and performer are sent to lrclib.net and lyrics.ovh only when you open them
+            public static var toggleInfo: Swift.String {
+                return VGLocalization.shared.string("music.lyrics.toggleInfo")
             }
         }
     }

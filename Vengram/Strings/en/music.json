@@ -1,0 +1,10 @@
+{
+  "music.lyrics.toggle": "Song lyrics",
+  "music.lyrics.toggleInfo": "«Lyrics» in the menu of a music file; synced lines follow the player. The title and performer are sent to lrclib.net and lyrics.ovh only when you open them",
+  "music.lyrics.keywords": "lyrics song text karaoke music",
+  "music.lyrics.action": "Lyrics",
+  "music.lyrics.title": "Lyrics",
+  "music.lyrics.searching": "Looking for the lyrics…",
+  "music.lyrics.notFound": "No lyrics found for this song",
+  "music.lyrics.source": "Lyrics: LRCLIB, lyrics.ovh"
+}

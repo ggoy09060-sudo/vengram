@@ -6,5 +6,8 @@
   "gallery.menu.copyPhoto": "“Copy Photo” item",
   "gallery.photoCopied": "Photo copied",
   "gallery.photoNotLoaded": "The photo hasn’t loaded yet",
-  "gallery.videoNotLoaded": "The video hasn’t fully downloaded yet"
+  "gallery.videoNotLoaded": "The video hasn’t fully downloaded yet",
+  "gallery.menu.saveAt30fps": "Save fast videos at 30 fps",
+  "gallery.menu.saveAt30fpsInfo": "Videos above 30 fps are re-encoded to 30 fps H.264 when saved to Photos, so they play and edit everywhere",
+  "gallery.menu.saveAt30fpsKeywords": "30 fps frame rate hfr 60 fps save video photos"
 }

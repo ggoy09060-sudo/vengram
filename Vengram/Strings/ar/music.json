@@ -1,0 +1,10 @@
+{
+  "music.lyrics.toggle": "كلمات الأغاني",
+  "music.lyrics.toggleInfo": "«كلمات الأغنية» في قائمة الملف الموسيقي؛ الأسطر المتزامنة تتبع المشغّل. يُرسل العنوان والمؤدي إلى lrclib.net وlyrics.ovh فقط عند فتحها",
+  "music.lyrics.keywords": "كلمات أغنية كاريوكي موسيقى",
+  "music.lyrics.action": "كلمات الأغنية",
+  "music.lyrics.title": "كلمات الأغنية",
+  "music.lyrics.searching": "جارٍ البحث عن الكلمات…",
+  "music.lyrics.notFound": "لم يُعثر على كلمات هذه الأغنية",
+  "music.lyrics.source": "الكلمات: LRCLIB، lyrics.ovh"
+}

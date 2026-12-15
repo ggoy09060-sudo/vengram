@@ -11,6 +11,10 @@ public enum VGCallsMediaModule {
 
         VGTransferTuning.register()
         VGGalleryTweaks.register()
+        // TGExtra: high-frame-rate videos saved to Photos at 30 fps.
+        VGVideoFrameRate.register()
+        // FullGram: song lyrics.
+        VGLyrics.register()
         VGSubtitlesFeature.register()
         VGDownloadStatusViews.register()
         VGCallFeatures.register()

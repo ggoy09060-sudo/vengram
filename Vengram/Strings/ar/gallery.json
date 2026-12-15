@@ -6,5 +6,8 @@
   "gallery.menu.copyPhoto": "عنصر «نسخ الصورة»",
   "gallery.photoCopied": "تم نسخ الصورة",
   "gallery.photoNotLoaded": "لم يتم تحميل الصورة بعد",
-  "gallery.videoNotLoaded": "لم يكتمل تنزيل الفيديو بعد"
+  "gallery.videoNotLoaded": "لم يكتمل تنزيل الفيديو بعد",
+  "gallery.menu.saveAt30fps": "حفظ الفيديو السريع بـ 30 إطارًا",
+  "gallery.menu.saveAt30fpsInfo": "يُعاد ترميز الفيديو الأعلى من 30 إطارًا/ث إلى 30 إطارًا H.264 عند حفظه في «الصور» ليعمل ويُحرَّر في كل مكان",
+  "gallery.menu.saveAt30fpsKeywords": "30 إطار معدل hfr 60 حفظ فيديو صور"
 }

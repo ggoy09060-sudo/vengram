@@ -8,6 +8,7 @@ import UniformTypeIdentifiers
 import DeviceAccess
 import AccountContext
 import LegacyComponents
+import VGFeaturesShared // VENGRAM
 
 public enum FetchMediaDataState {
     case progress(Float)
@@ -171,6 +172,22 @@ public func saveToCameraRoll(context: AccountContext, userLocation: MediaResourc
                                 request.addResource(with: .pairedVideo, fileURL: outputVideoURL, options: nil)
                             }, completionHandler: { _, error in
                                 let _ = try? FileManager.default.removeItem(atPath: tempVideoPath)
+                                subscriber.putNext(1.0)
+                                subscriber.putCompletion()
+                            })
+                        }
+                    } else if !isImage, let normalizer = VGMediaSaveHooks.videoNormalizer() {
+                        // VENGRAM: the video may be re-encoded before it goes to Photos (VGMediaSaveHooks).
+                        let _ = try? FileManager.default.copyItem(atPath: mainData.path, toPath: tempVideoPath)
+                        Queue.concurrentDefaultQueue().async {
+                            let normalizedURL = normalizer(URL(fileURLWithPath: tempVideoPath))
+                            PHPhotoLibrary.shared().performChanges({
+                                PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: normalizedURL ?? URL(fileURLWithPath: tempVideoPath))
+                            }, completionHandler: { _, _ in
+                                let _ = try? FileManager.default.removeItem(atPath: tempVideoPath)
+                                if let normalizedURL {
+                                    let _ = try? FileManager.default.removeItem(at: normalizedURL)
+                                }
                                 subscriber.putNext(1.0)
                                 subscriber.putCompletion()
                             })

@@ -134,6 +134,8 @@ enum VGCallsMediaMenu {
         VGMenuRegistry.register(toggle("downloads.largePhotos", section: photos, order: 200, setting: VGCallsMediaSettings.largePhotos, title: { VGStrings.Downloads.Menu.largePhotos }, subtitle: { VGStrings.Downloads.Menu.largePhotosInfo }))
 
         VGMenuRegistry.register(toggle("gallery.copyPhoto", section: gallery, order: 100, setting: VGCallsMediaSettings.copyPhotoItem, title: { VGStrings.Gallery.Menu.copyPhoto }))
+        VGMenuRegistry.register(toggle("gallery.saveAt30fps", section: gallery, order: 300, setting: VGVideoFrameRate.enabled, title: { VGStrings.Gallery.Menu.saveAt30fps }, subtitle: { VGStrings.Gallery.Menu.saveAt30fpsInfo }, keywords: { [VGStrings.Gallery.Menu.saveAt30fpsKeywords] }))
+        VGMenuRegistry.register(toggle("music.lyrics", section: gallery, order: 400, setting: VGLyrics.enabled, title: { VGStrings.Music.Lyrics.toggle }, subtitle: { VGStrings.Music.Lyrics.toggleInfo }, keywords: { [VGStrings.Music.Lyrics.keywords] }))
         VGMenuRegistry.register(toggle("gallery.airPlay", section: gallery, order: 200, setting: VGCallsMediaSettings.airPlayItem, title: { VGStrings.Gallery.Menu.airPlay }, subtitle: { VGStrings.Gallery.Menu.airPlayInfo }))
     }
 

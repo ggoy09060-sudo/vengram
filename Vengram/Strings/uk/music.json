@@ -1,0 +1,10 @@
+{
+  "music.lyrics.toggle": "Тексти пісень",
+  "music.lyrics.toggleInfo": "«Текст пісні» в меню музичного файлу; синхронізовані рядки йдуть за плеєром. Назва й виконавець надсилаються на lrclib.net і lyrics.ovh, лише коли ви відкриваєте текст",
+  "music.lyrics.keywords": "текст пісні караоке музика lyrics",
+  "music.lyrics.action": "Текст пісні",
+  "music.lyrics.title": "Текст пісні",
+  "music.lyrics.searching": "Шукаю текст…",
+  "music.lyrics.notFound": "Текст цієї пісні не знайдено",
+  "music.lyrics.source": "Текст: LRCLIB, lyrics.ovh"
+}
