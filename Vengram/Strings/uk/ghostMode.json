@@ -144,5 +144,18 @@
   "ghostMode.traces.hidePhone": "Сховати свій номер у налаштуваннях",
   "ghostMode.traces.hidePhoneInfo": "Лише на екрані, наприклад для знімків екрана. Хто бачить номер, задається в налаштуваннях конфіденційності Telegram.",
   "ghostMode.traces.warnBeforeStories": "Попереджати перед історіями",
-  "ghostMode.traces.warnBeforeStoriesInfo": "Якщо автор побачить перегляд, спершу запитати. Коли привид приховує перегляди, запитання немає."
+  "ghostMode.traces.warnBeforeStoriesInfo": "Якщо автор побачить перегляд, спершу запитати. Коли привид приховує перегляди, запитання немає.",
+  "ghostMode.schedule.toggle": "За розкладом",
+  "ghostMode.schedule.toggleInfo": "Режим привида сам вмикається і вимикається в обраний час",
+  "ghostMode.schedule.keywords": "розклад ніч час автоматично привид",
+  "ghostMode.schedule.start": "Вмикати о",
+  "ghostMode.schedule.end": "Вимикати о",
+  "ghostMode.onlineAlerts.row": "Сповіщення про вхід у мережу",
+  "ghostMode.onlineAlerts.rowInfo": "Оберіть людей у їхньому профілі: «…» → «Повідомити, коли в мережі». Надійде сповіщення, коли людина з'явиться в мережі, якщо вона це вам показує.",
+  "ghostMode.onlineAlerts.keywords": "онлайн у мережі сповіщення з'явився",
+  "ghostMode.onlineAlerts.start": "Повідомити, коли в мережі",
+  "ghostMode.onlineAlerts.stop": "Не повідомляти про вхід у мережу",
+  "ghostMode.onlineAlerts.started": "Надійде сповіщення, коли людина буде в мережі",
+  "ghostMode.onlineAlerts.stopped": "Сповіщення про вхід у мережу для цієї людини вимкнено",
+  "ghostMode.onlineAlerts.notificationBody": "у мережі"
 }

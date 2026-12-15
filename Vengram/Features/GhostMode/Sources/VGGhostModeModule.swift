@@ -22,6 +22,11 @@ public enum VGGhostModeModule {
         VGGhostQuickActions.register()
         VGGhostShortcut.register()
         VGGhostLastSeenBadge.register()
+        // AstraGram: ghost mode on a schedule, alerts when chosen people come online.
+        VGGhostExtrasSettings.declare()
+        VGGhostSchedule.register()
+        VGGhostSchedule.registerMenu()
+        VGOnlineAlerts.register()
 
         VGAccountHooks.accountWillBeRemoved.register({ id in
             let account = id.gg

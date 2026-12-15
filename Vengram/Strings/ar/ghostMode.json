@@ -150,5 +150,18 @@
   "ghostMode.traces.hidePhone": "إخفاء رقمي في الإعدادات",
   "ghostMode.traces.hidePhoneInfo": "على الشاشة فقط، مثلًا من أجل لقطات الشاشة. من يمكنه رؤية رقمك يُحدَّد في إعدادات الخصوصية في Telegram.",
   "ghostMode.traces.warnBeforeStories": "التنبيه قبل القصص",
-  "ghostMode.traces.warnBeforeStoriesInfo": "إذا كان المؤلف سيرى المشاهدة، فاسأل أولًا. لا سؤال ما دام وضع الشبح يخفي المشاهدات."
+  "ghostMode.traces.warnBeforeStoriesInfo": "إذا كان المؤلف سيرى المشاهدة، فاسأل أولًا. لا سؤال ما دام وضع الشبح يخفي المشاهدات.",
+  "ghostMode.schedule.toggle": "حسب جدول",
+  "ghostMode.schedule.toggleInfo": "يعمل وضع الشبح ويتوقف تلقائيًا في الأوقات المختارة",
+  "ghostMode.schedule.keywords": "جدول ليل وقت تلقائي شبح",
+  "ghostMode.schedule.start": "التشغيل عند",
+  "ghostMode.schedule.end": "الإيقاف عند",
+  "ghostMode.onlineAlerts.row": "تنبيهات الاتصال",
+  "ghostMode.onlineAlerts.rowInfo": "اختر الأشخاص من ملفهم: «…» ← «أعلمني عند الاتصال». يصلك إشعار عندما يتصلون، إن كانوا يُظهرون ذلك لك.",
+  "ghostMode.onlineAlerts.keywords": "متصل تنبيه إشعار",
+  "ghostMode.onlineAlerts.start": "أعلمني عند الاتصال",
+  "ghostMode.onlineAlerts.stop": "إيقاف تنبيهات الاتصال",
+  "ghostMode.onlineAlerts.started": "سيصلك إشعار عندما يتصل",
+  "ghostMode.onlineAlerts.stopped": "أُوقفت تنبيهات الاتصال لهذا الشخص",
+  "ghostMode.onlineAlerts.notificationBody": "متصل الآن"
 }

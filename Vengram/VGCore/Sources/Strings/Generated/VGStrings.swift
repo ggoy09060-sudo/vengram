@@ -7301,6 +7301,48 @@ public enum VGStrings {
             }
         }
 
+        public enum OnlineAlerts {
+            /// online alert notify came online presence
+            public static var keywords: Swift.String {
+                return VGLocalization.shared.string("ghostMode.onlineAlerts.keywords")
+            }
+
+            /// is online
+            public static var notificationBody: Swift.String {
+                return VGLocalization.shared.string("ghostMode.onlineAlerts.notificationBody")
+            }
+
+            /// Online alerts
+            public static var row: Swift.String {
+                return VGLocalization.shared.string("ghostMode.onlineAlerts.row")
+            }
+
+            /// Choose people in their profile: «…» → «Notify when online». You get a notification when they come online, if they show it to you.
+            public static var rowInfo: Swift.String {
+                return VGLocalization.shared.string("ghostMode.onlineAlerts.rowInfo")
+            }
+
+            /// Notify when online
+            public static var start: Swift.String {
+                return VGLocalization.shared.string("ghostMode.onlineAlerts.start")
+            }
+
+            /// You'll be notified when they come online
+            public static var started: Swift.String {
+                return VGLocalization.shared.string("ghostMode.onlineAlerts.started")
+            }
+
+            /// Stop online alerts
+            public static var stop: Swift.String {
+                return VGLocalization.shared.string("ghostMode.onlineAlerts.stop")
+            }
+
+            /// Online alerts are off for this person
+            public static var stopped: Swift.String {
+                return VGLocalization.shared.string("ghostMode.onlineAlerts.stopped")
+            }
+        }
+
         public enum Preview {
             /// Yes, one sec
             public static var answer: Swift.String {
@@ -7372,6 +7414,33 @@ public enum VGStrings {
             /// Back to Ghost Mode Exceptions
             public static var restoreException: Swift.String {
                 return VGLocalization.shared.string("ghostMode.profile.restoreException")
+            }
+        }
+
+        public enum Schedule {
+            /// Turn off at
+            public static var end: Swift.String {
+                return VGLocalization.shared.string("ghostMode.schedule.end")
+            }
+
+            /// schedule night time automatic ghost
+            public static var keywords: Swift.String {
+                return VGLocalization.shared.string("ghostMode.schedule.keywords")
+            }
+
+            /// Turn on at
+            public static var start: Swift.String {
+                return VGLocalization.shared.string("ghostMode.schedule.start")
+            }
+
+            /// On a schedule
+            public static var toggle: Swift.String {
+                return VGLocalization.shared.string("ghostMode.schedule.toggle")
+            }
+
+            /// Ghost mode turns on and off by itself at the chosen times
+            public static var toggleInfo: Swift.String {
+                return VGLocalization.shared.string("ghostMode.schedule.toggleInfo")
             }
         }
 

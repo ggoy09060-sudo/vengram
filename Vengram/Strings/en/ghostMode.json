@@ -138,5 +138,18 @@
   "ghostMode.traces.hidePhone": "Hide My Number in Settings",
   "ghostMode.traces.hidePhoneInfo": "On screen only, e.g. for screenshots. Who can see your number is set in Telegram's privacy settings.",
   "ghostMode.traces.warnBeforeStories": "Warn Before Stories",
-  "ghostMode.traces.warnBeforeStoriesInfo": "If the author would see the view, ask first. No question while ghost mode hides views."
+  "ghostMode.traces.warnBeforeStoriesInfo": "If the author would see the view, ask first. No question while ghost mode hides views.",
+  "ghostMode.schedule.toggle": "On a schedule",
+  "ghostMode.schedule.toggleInfo": "Ghost mode turns on and off by itself at the chosen times",
+  "ghostMode.schedule.keywords": "schedule night time automatic ghost",
+  "ghostMode.schedule.start": "Turn on at",
+  "ghostMode.schedule.end": "Turn off at",
+  "ghostMode.onlineAlerts.row": "Online alerts",
+  "ghostMode.onlineAlerts.rowInfo": "Choose people in their profile: «…» → «Notify when online». You get a notification when they come online, if they show it to you.",
+  "ghostMode.onlineAlerts.keywords": "online alert notify came online presence",
+  "ghostMode.onlineAlerts.start": "Notify when online",
+  "ghostMode.onlineAlerts.stop": "Stop online alerts",
+  "ghostMode.onlineAlerts.started": "You'll be notified when they come online",
+  "ghostMode.onlineAlerts.stopped": "Online alerts are off for this person",
+  "ghostMode.onlineAlerts.notificationBody": "is online"
 }

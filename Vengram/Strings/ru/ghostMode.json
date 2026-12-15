@@ -144,5 +144,18 @@
   "ghostMode.traces.hidePhone": "Скрыть свой номер в Настройках",
   "ghostMode.traces.hidePhoneInfo": "Только на экране, например для скриншотов. Кто видит номер, задаётся в настройках конфиденциальности Telegram.",
   "ghostMode.traces.warnBeforeStories": "Предупреждать перед историями",
-  "ghostMode.traces.warnBeforeStoriesInfo": "Если автор увидит просмотр, сначала спросить. Когда призрак скрывает просмотры, вопроса нет."
+  "ghostMode.traces.warnBeforeStoriesInfo": "Если автор увидит просмотр, сначала спросить. Когда призрак скрывает просмотры, вопроса нет.",
+  "ghostMode.schedule.toggle": "По расписанию",
+  "ghostMode.schedule.toggleInfo": "Режим призрака сам включается и выключается в выбранное время",
+  "ghostMode.schedule.keywords": "расписание ночь время автоматически призрак",
+  "ghostMode.schedule.start": "Включать в",
+  "ghostMode.schedule.end": "Выключать в",
+  "ghostMode.onlineAlerts.row": "Уведомления о входе в сеть",
+  "ghostMode.onlineAlerts.rowInfo": "Выберите людей в их профиле: «…» → «Сообщить, когда в сети». Придёт уведомление, когда человек появится в сети, если он показывает вам это.",
+  "ghostMode.onlineAlerts.keywords": "онлайн в сети уведомление появился",
+  "ghostMode.onlineAlerts.start": "Сообщить, когда в сети",
+  "ghostMode.onlineAlerts.stop": "Не сообщать о входе в сеть",
+  "ghostMode.onlineAlerts.started": "Придёт уведомление, когда человек будет в сети",
+  "ghostMode.onlineAlerts.stopped": "Уведомления о входе в сеть для этого человека выключены",
+  "ghostMode.onlineAlerts.notificationBody": "в сети"
 }
