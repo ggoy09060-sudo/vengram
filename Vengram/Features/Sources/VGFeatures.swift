@@ -19,6 +19,7 @@ import VGSessionBackup
 import VGEncryption
 import VGAI
 import VGPlugins
+import VGAntiScam
 
 /// Aggregator of the feature modules, called from `AppDelegate` (see FOUNDATION_SPEC §2):
 /// `VGCore.bootstrap` → `VGFeatures.registerAll()` → `VGCore.runGlobalMigrations()` →
@@ -53,5 +54,7 @@ public enum VGFeatures {
         VGAIModule.register()
         // AstraGram: «Плагины» (JavaScript).
         VGPluginsModule.register()
+        // FullGram: «Защита от скама».
+        VGAntiScamModule.register()
     }
 }

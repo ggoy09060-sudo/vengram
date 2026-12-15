@@ -88,6 +88,7 @@ extension VGMenuTabID {
     public static let securityChatProtection = VGMenuTabID("security.chatProtection")
     public static let securityPasscode = VGMenuTabID("security.passcode")
     public static let securityAccounts = VGMenuTabID("security.accounts")
+    public static let securityAntiScam = VGMenuTabID("security.antiScam")
     // More
     public static let moreVpn = VGMenuTabID("more.vpn")
     public static let moreAI = VGMenuTabID("more.ai")
@@ -168,6 +169,7 @@ private func vgSkeletonTabs() -> [VGSkeletonTab] {
         VGSkeletonTab(id: .securityChatProtection, section: .securityTabs, order: 100, title: { VGStrings.Menu.Tab.Security.chatProtection }, info: { VGStrings.Menu.Tab.Security.chatProtectionInfo }, icon: .bundle("Chat/Context Menu/Lock"), emoji: "🔐"),
         VGSkeletonTab(id: .securityPasscode, section: .securityTabs, order: 300, title: { VGStrings.Menu.Tab.Security.passcode }, info: { VGStrings.Menu.Tab.Security.passcodeInfo }, icon: .bundle("Chat/Context Menu/FaceId"), emoji: "🔢"),
         VGSkeletonTab(id: .securityAccounts, section: .securityTabs, order: 400, title: { VGStrings.Menu.Tab.Security.accounts }, info: { VGStrings.Menu.Tab.Security.accountsInfo }, icon: .bundle("Chat/Context Menu/AddUser"), emoji: "👤"),
+        VGSkeletonTab(id: .securityAntiScam, section: .securityTabs, order: 500, title: { VGStrings.Menu.Tab.Security.antiScam }, info: { VGStrings.Menu.Tab.Security.antiScamInfo }, icon: .bundle("Chat/Context Menu/Report"), emoji: "🛡️"),
 
         VGSkeletonTab(id: .moreVpn, section: .moreTabs, order: 100, title: { VGStrings.Menu.Tab.More.vpn }, info: { VGStrings.Menu.Tab.More.vpnInfo }, icon: .bundle("Chat/Context Menu/Globe"), emoji: "🛡"),
         VGSkeletonTab(id: .moreAI, section: .moreTabs, order: 150, title: { VGStrings.Menu.Tab.More.ai }, info: { VGStrings.Menu.Tab.More.aiInfo }, icon: .bundle("Chat/Context Menu/Bots"), emoji: "🤖"),

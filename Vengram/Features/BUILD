@@ -38,6 +38,8 @@ swift_library(
         "//Vengram/Features/AI:VGAI",
         # AstraGram: «Плагины»
         "//Vengram/Features/Plugins:VGPlugins",
+        # FullGram: «Защита от скама»
+        "//Vengram/Features/AntiScam:VGAntiScam",
     ],
     visibility = [
         "//visibility:public",

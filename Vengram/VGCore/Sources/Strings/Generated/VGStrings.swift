@@ -791,6 +791,186 @@ public enum VGStrings {
         }
     }
 
+    public enum AntiScam {
+        public enum File {
+            /// Open anyway
+            public static var openAnyway: Swift.String {
+                return VGLocalization.shared.string("antiScam.file.openAnyway")
+            }
+
+            /// «{name}» can run code or change your device's settings. Open it only if you trust the sender.
+            public static func text(name: Swift.String) -> Swift.String {
+                return VGLocalization.shared.format("antiScam.file.text", [("name", name)])
+            }
+
+            /// Risky file
+            public static var title: Swift.String {
+                return VGLocalization.shared.string("antiScam.file.title")
+            }
+        }
+
+        public enum Menu {
+            /// Anti-scam
+            public static var enable: Swift.String {
+                return VGLocalization.shared.string("antiScam.menu.enable")
+            }
+
+            /// Checks incoming messages on this device: nothing is sent anywhere
+            public static var enableInfo: Swift.String {
+                return VGLocalization.shared.string("antiScam.menu.enableInfo")
+            }
+
+            /// Risky files
+            public static var files: Swift.String {
+                return VGLocalization.shared.string("antiScam.menu.files")
+            }
+
+            /// Ask before opening apps, scripts and profiles (.apk, .exe, .js, .mobileconfig…)
+            public static var filesInfo: Swift.String {
+                return VGLocalization.shared.string("antiScam.menu.filesInfo")
+            }
+
+            /// scam phishing fraud protection links files
+            public static var keywords: Swift.String {
+                return VGLocalization.shared.string("antiScam.menu.keywords")
+            }
+
+            /// Suspicious links
+            public static var links: Swift.String {
+                return VGLocalization.shared.string("antiScam.menu.links")
+            }
+
+            /// Look-alike domains, punycode, IP addresses, risky domain zones
+            public static var linksInfo: Swift.String {
+                return VGLocalization.shared.string("antiScam.menu.linksInfo")
+            }
+
+            /// Scam phrases
+            public static var messages: Swift.String {
+                return VGLocalization.shared.string("antiScam.menu.messages")
+            }
+
+            /// Fake support, account threats, requests for codes and seed phrases
+            public static var messagesInfo: Swift.String {
+                return VGLocalization.shared.string("antiScam.menu.messagesInfo")
+            }
+
+            /// Dubious deals
+            public static var offers: Swift.String {
+                return VGLocalization.shared.string("antiScam.menu.offers")
+            }
+
+            /// «Send first», buying your gifts or channel, fake escrow
+            public static var offersInfo: Swift.String {
+                return VGLocalization.shared.string("antiScam.menu.offersInfo")
+            }
+
+            /// Short links
+            public static var shorteners: Swift.String {
+                return VGLocalization.shared.string("antiScam.menu.shorteners")
+            }
+
+            /// bit.ly and similar hide where they lead
+            public static var shortenersInfo: Swift.String {
+                return VGLocalization.shared.string("antiScam.menu.shortenersInfo")
+            }
+        }
+
+        public enum Reason {
+            /// threatens to block your account
+            public static var accountThreat: Swift.String {
+                return VGLocalization.shared.string("antiScam.reason.accountThreat")
+            }
+
+            /// a third-party site imitates Telegram or Fragment
+            public static var brandImitation: Swift.String {
+                return VGLocalization.shared.string("antiScam.reason.brandImitation")
+            }
+
+            /// asks for a login code
+            public static var codeRequest: Swift.String {
+                return VGLocalization.shared.string("antiScam.reason.codeRequest")
+            }
+
+            /// the link hides its real domain behind «@»
+            public static var domainMasking: Swift.String {
+                return VGLocalization.shared.string("antiScam.reason.domainMasking")
+            }
+
+            /// mentions an «escrow» or «guarantor», a common scheme
+            public static var escrow: Swift.String {
+                return VGLocalization.shared.string("antiScam.reason.escrow")
+            }
+
+            /// promises a prize or free Premium
+            public static var fakePrize: Swift.String {
+                return VGLocalization.shared.string("antiScam.reason.fakePrize")
+            }
+
+            /// pretends to be Telegram support
+            public static var fakeSupport: Swift.String {
+                return VGLocalization.shared.string("antiScam.reason.fakeSupport")
+            }
+
+            /// a bot or Mini App link with a giveaway or verification bait
+            public static var miniAppBait: Swift.String {
+                return VGLocalization.shared.string("antiScam.reason.miniAppBait")
+            }
+
+            /// a deal that asks you to pay or send first
+            public static var offer: Swift.String {
+                return VGLocalization.shared.string("antiScam.reason.offer")
+            }
+
+            /// a login or wallet page without encryption (http)
+            public static var plainHttp: Swift.String {
+                return VGLocalization.shared.string("antiScam.reason.plainHttp")
+            }
+
+            /// the link uses look-alike letters (punycode)
+            public static var punycode: Swift.String {
+                return VGLocalization.shared.string("antiScam.reason.punycode")
+            }
+
+            /// the link goes to a bare IP address
+            public static var rawIp: Swift.String {
+                return VGLocalization.shared.string("antiScam.reason.rawIp")
+            }
+
+            /// a risky .{zone} domain with a login or giveaway page
+            public static func riskyZone(zone: Swift.String) -> Swift.String {
+                return VGLocalization.shared.format("antiScam.reason.riskyZone", [("zone", zone)])
+            }
+
+            /// asks for a seed phrase or to connect a wallet
+            public static var seedPhrase: Swift.String {
+                return VGLocalization.shared.string("antiScam.reason.seedPhrase")
+            }
+
+            /// a short link ({host}) hides where it leads
+            public static func shortener(host: Swift.String) -> Swift.String {
+                return VGLocalization.shared.format("antiScam.reason.shortener", [("host", host)])
+            }
+
+            /// pushes you to hurry
+            public static var urgency: Swift.String {
+                return VGLocalization.shared.string("antiScam.reason.urgency")
+            }
+        }
+
+        public enum Warning {
+            /// ⚠️ Looks like a scam
+            public static var high: Swift.String {
+                return VGLocalization.shared.string("antiScam.warning.high")
+            }
+
+            /// ⚠️ Be careful
+            public static var low: Swift.String {
+                return VGLocalization.shared.string("antiScam.warning.low")
+            }
+        }
+    }
+
     public enum Appearance {
         public enum Background {
             /// Animated chat background
@@ -10192,6 +10372,16 @@ public enum VGStrings {
                 /// Accounts button in Chats, per-account settings
                 public static var accountsInfo: Swift.String {
                     return VGLocalization.shared.string("menu.tab.security.accountsInfo")
+                }
+
+                /// Anti-scam
+                public static var antiScam: Swift.String {
+                    return VGLocalization.shared.string("menu.tab.security.antiScam")
+                }
+
+                /// Warnings about phishing links, scam messages and risky files
+                public static var antiScamInfo: Swift.String {
+                    return VGLocalization.shared.string("menu.tab.security.antiScamInfo")
                 }
 
                 /// Chat Protection

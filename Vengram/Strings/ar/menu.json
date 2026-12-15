@@ -201,5 +201,7 @@
   "menu.tab.more.ai": "الذكاء الاصطناعي",
   "menu.tab.more.aiInfo": "مساعد بمفتاحك: تلخيص وردود وتصحيح النص",
   "menu.tab.more.plugins": "الإضافات",
-  "menu.tab.more.pluginsInfo": "نصوص برمجية صغيرة تغيّر الرسائل وتضيف أوامر"
+  "menu.tab.more.pluginsInfo": "نصوص برمجية صغيرة تغيّر الرسائل وتضيف أوامر",
+  "menu.tab.security.antiScam": "مكافحة الاحتيال",
+  "menu.tab.security.antiScamInfo": "تحذيرات من روابط التصيّد ورسائل الاحتيال والملفات الخطرة"
 }

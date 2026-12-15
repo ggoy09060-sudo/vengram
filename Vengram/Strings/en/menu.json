@@ -185,5 +185,7 @@
   "menu.tab.more.ai": "AI",
   "menu.tab.more.aiInfo": "An assistant with your own key: summaries, replies, text fixes",
   "menu.tab.more.plugins": "Plugins",
-  "menu.tab.more.pluginsInfo": "Small scripts that change messages and add commands"
+  "menu.tab.more.pluginsInfo": "Small scripts that change messages and add commands",
+  "menu.tab.security.antiScam": "Anti-scam",
+  "menu.tab.security.antiScamInfo": "Warnings about phishing links, scam messages and risky files"
 }
