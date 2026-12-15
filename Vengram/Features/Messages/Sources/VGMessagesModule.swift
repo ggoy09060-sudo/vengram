@@ -32,6 +32,11 @@ public enum VGMessagesModule {
         VGLocalCreatorMode.register()
 
         VGMessagesMenu.register()
+        // AstraGram: templates, keyword alerts, «mute all».
+        VGMessageToolsSettings.declare()
+        VGMessageTemplates.register()
+        VGKeywordAlerts.register()
+        VGToolsMenu.register()
         VGMessagesMigrations.register()
 
         // Placeholders of dropped pushes the notification extension did not live to remove

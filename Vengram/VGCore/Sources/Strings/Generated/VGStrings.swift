@@ -11345,6 +11345,149 @@ public enum VGStrings {
         }
     }
 
+    public enum Tools {
+        public enum KeywordAlerts {
+            /// Add word
+            public static var add: Swift.String {
+                return VGLocalization.shared.string("tools.keywordAlerts.add")
+            }
+
+            /// Delete
+            public static var delete: Swift.String {
+                return VGLocalization.shared.string("tools.keywordAlerts.delete")
+            }
+
+            /// No words yet
+            public static var empty: Swift.String {
+                return VGLocalization.shared.string("tools.keywordAlerts.empty")
+            }
+
+            /// Works while Vengram is open or was just minimized: nothing can wake the app for a muted chat.
+            public static var footer: Swift.String {
+                return VGLocalization.shared.string("tools.keywordAlerts.footer")
+            }
+
+            /// keyword alert notify word muted
+            public static var keywords: Swift.String {
+                return VGLocalization.shared.string("tools.keywordAlerts.keywords")
+            }
+
+            /// Keyword alert
+            public static var notificationSubtitle: Swift.String {
+                return VGLocalization.shared.string("tools.keywordAlerts.notificationSubtitle")
+            }
+
+            /// Word or phrase
+            public static var prompt: Swift.String {
+                return VGLocalization.shared.string("tools.keywordAlerts.prompt")
+            }
+
+            /// Alert words
+            public static var title: Swift.String {
+                return VGLocalization.shared.string("tools.keywordAlerts.title")
+            }
+
+            /// Keyword alerts
+            public static var toggle: Swift.String {
+                return VGLocalization.shared.string("tools.keywordAlerts.toggle")
+            }
+
+            /// A notification from muted chats when a message has one of your words
+            public static var toggleInfo: Swift.String {
+                return VGLocalization.shared.string("tools.keywordAlerts.toggleInfo")
+            }
+        }
+
+        public enum MuteAll {
+            /// Mute all
+            public static var action: Swift.String {
+                return VGLocalization.shared.string("tools.muteAll.action")
+            }
+
+            /// Turn notifications off in all groups and channels? Private chats stay as they are.
+            public static var confirm: Swift.String {
+                return VGLocalization.shared.string("tools.muteAll.confirm")
+            }
+
+            /// Muted {count} chats
+            public static func done(count: Swift.Int) -> Swift.String {
+                return VGLocalization.shared.plural("tools.muteAll.done", count: count, [])
+            }
+
+            /// Notifications off in every group and channel at once
+            public static var info: Swift.String {
+                return VGLocalization.shared.string("tools.muteAll.info")
+            }
+
+            /// mute silence all groups channels dedsec
+            public static var keywords: Swift.String {
+                return VGLocalization.shared.string("tools.muteAll.keywords")
+            }
+
+            /// All groups and channels are already muted
+            public static var nothing: Swift.String {
+                return VGLocalization.shared.string("tools.muteAll.nothing")
+            }
+
+            /// Mute all groups and channels
+            public static var title: Swift.String {
+                return VGLocalization.shared.string("tools.muteAll.title")
+            }
+        }
+
+        public enum Templates {
+            /// Add template
+            public static var add: Swift.String {
+                return VGLocalization.shared.string("tools.templates.add")
+            }
+
+            /// Delete
+            public static var delete: Swift.String {
+                return VGLocalization.shared.string("tools.templates.delete")
+            }
+
+            /// Edit
+            public static var edit: Swift.String {
+                return VGLocalization.shared.string("tools.templates.edit")
+            }
+
+            /// No templates yet
+            public static var empty: Swift.String {
+                return VGLocalization.shared.string("tools.templates.empty")
+            }
+
+            /// Send «;name» as a whole message to send the template. Use \n for a new line.
+            public static var footer: Swift.String {
+                return VGLocalization.shared.string("tools.templates.footer")
+            }
+
+            /// template snippet quick reply
+            public static var keywords: Swift.String {
+                return VGLocalization.shared.string("tools.templates.keywords")
+            }
+
+            /// Template name (used as ;name)
+            public static var namePrompt: Swift.String {
+                return VGLocalization.shared.string("tools.templates.namePrompt")
+            }
+
+            /// Send «;name» and the template's text goes instead
+            public static var rowInfo: Swift.String {
+                return VGLocalization.shared.string("tools.templates.rowInfo")
+            }
+
+            /// Template text
+            public static var textPrompt: Swift.String {
+                return VGLocalization.shared.string("tools.templates.textPrompt")
+            }
+
+            /// Templates
+            public static var title: Swift.String {
+                return VGLocalization.shared.string("tools.templates.title")
+            }
+        }
+    }
+
     public enum Translation {
         /// System translation requires iOS 18
         public static var systemUnavailable: Swift.String {
