@@ -13,8 +13,6 @@ public enum VGVoiceModule {
         // Settings are declared by VGVoiceShared (VGFeaturesShared): upstream modules read them.
         VGVoiceMigrations.register()
         VGVoiceMenu.register()
-        // FullGram: «Запикивать мат».
-        VGProfanityBleep.register()
         // TGExtra: video → voice.
         VGVideoToVoice.register()
 

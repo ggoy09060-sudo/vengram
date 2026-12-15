@@ -77,18 +77,6 @@ public enum VGVoiceTranscription {
         }
     }
 
-    /// Recognition of a local audio file (a voice message just recorded, before it is sent).
-    public static func recognize(path: String, interfaceLanguage: String) -> Signal<VGSpeechTranscript, VGSpeechError> {
-        return VGSpeechRecognition.authorize()
-        |> castError(VGSpeechError.self)
-        |> mapToSignal { authorized -> Signal<VGSpeechTranscript, VGSpeechError> in
-            if !authorized {
-                return .fail(.notAuthorized)
-            }
-            return VGSpeechRecognition.recognize(path: path, interfaceLanguage: interfaceLanguage)
-        }
-    }
-
     /// Recognition only (no storing): used by the auto-transcription of own messages.
     public static func recognize(context: AccountContext, message: Message) -> Signal<VGSpeechTranscript, VGSpeechError> {
         guard let file = VGVoiceTranscription.transcribableFile(in: message) else {

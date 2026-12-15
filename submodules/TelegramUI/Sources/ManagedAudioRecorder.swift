@@ -892,24 +892,8 @@ final class ManagedAudioRecorderImpl: ManagedAudioRecorder {
         }
         let previewState = self.previewStateValue.get()
         
-        // VENGRAM: post-processing of the finished recording («Запикивать мат», VGVoiceRecordingHooks).
-        // A changed stream no longer matches the encoder state, so it cannot be resumed.
-        let processedDataState: Signal<RecordedAudioData?, NoError> = dataState
-        |> mapToSignal { data -> Signal<RecordedAudioData?, NoError> in
-            guard let data else {
-                return .single(nil)
-            }
-            return VGVoiceRecordingHooks.processFinishedRecording(data.compressedData)
-            |> map { processed -> RecordedAudioData? in
-                guard let processed else {
-                    return data
-                }
-                return RecordedAudioData(compressedData: processed, resumeData: nil, duration: data.duration, waveform: data.waveform, trimRange: data.trimRange)
-            }
-        }
-        
         return combineLatest(
-            processedDataState,
+            dataState,
             previewState
         ) |> map { data, preview -> RecordedAudioData? in
             if let data {

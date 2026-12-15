@@ -12821,38 +12821,6 @@ public enum VGStrings {
             }
         }
 
-        public enum Bleep {
-            /// Bleep swearing
-            public static var enabled: Swift.String {
-                return VGLocalization.shared.string("voice.bleep.enabled")
-            }
-
-            /// Swear words in your voice messages are covered before sending. Uses speech recognition: on the device, or Apple's server when the language has no local model
-            public static var enabledInfo: Swift.String {
-                return VGLocalization.shared.string("voice.bleep.enabledInfo")
-            }
-
-            /// bleep swearing profanity censor mat
-            public static var keywords: Swift.String {
-                return VGLocalization.shared.string("voice.bleep.keywords")
-            }
-
-            /// Cover with
-            public static var sound: Swift.String {
-                return VGLocalization.shared.string("voice.bleep.sound")
-            }
-
-            /// Beep
-            public static var soundBeep: Swift.String {
-                return VGLocalization.shared.string("voice.bleep.soundBeep")
-            }
-
-            /// Silence
-            public static var soundSilence: Swift.String {
-                return VGLocalization.shared.string("voice.bleep.soundSilence")
-            }
-        }
-
         public enum Custom {
             /// Bass
             public static var bass: Swift.String {
