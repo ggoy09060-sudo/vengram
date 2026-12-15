@@ -10632,6 +10632,118 @@ public enum VGStrings {
         }
     }
 
+    public enum Plugins {
+        /// The clipboard has no text
+        public static var clipboardEmpty: Swift.String {
+            return VGLocalization.shared.string("plugins.clipboardEmpty")
+        }
+
+        /// Turn off
+        public static var disable: Swift.String {
+            return VGLocalization.shared.string("plugins.disable")
+        }
+
+        /// Could not download the plugin
+        public static var downloadFailed: Swift.String {
+            return VGLocalization.shared.string("plugins.downloadFailed")
+        }
+
+        /// No plugins installed
+        public static var empty: Swift.String {
+            return VGLocalization.shared.string("plugins.empty")
+        }
+
+        /// Turn on
+        public static var enable: Swift.String {
+            return VGLocalization.shared.string("plugins.enable")
+        }
+
+        /// Install from clipboard
+        public static var fromClipboard: Swift.String {
+            return VGLocalization.shared.string("plugins.fromClipboard")
+        }
+
+        /// Install from link
+        public static var fromLink: Swift.String {
+            return VGLocalization.shared.string("plugins.fromLink")
+        }
+
+        /// Switched off: the app hung or closed inside this plugin
+        public static var hungError: Swift.String {
+            return VGLocalization.shared.string("plugins.hungError")
+        }
+
+        /// A plugin is a JavaScript file (AstraGram's format). New plugins are installed switched off: read what it does, then turn it on.
+        public static var installFooter: Swift.String {
+            return VGLocalization.shared.string("plugins.installFooter")
+        }
+
+        /// «{name}» installed — turn it on in the list
+        public static func installed(name: Swift.String) -> Swift.String {
+            return VGLocalization.shared.format("plugins.installed", [("name", name)])
+        }
+
+        /// Not a plugin: the file needs a «// @id name» line
+        public static var invalid: Swift.String {
+            return VGLocalization.shared.string("plugins.invalid")
+        }
+
+        /// plugins scripts javascript js commands extensions
+        public static var keywords: Swift.String {
+            return VGLocalization.shared.string("plugins.keywords")
+        }
+
+        /// An https link to a .js file
+        public static var linkInfo: Swift.String {
+            return VGLocalization.shared.string("plugins.linkInfo")
+        }
+
+        /// Only https links work
+        public static var linkInvalid: Swift.String {
+            return VGLocalization.shared.string("plugins.linkInvalid")
+        }
+
+        /// Commands start with a dot: «.name text». A plugin can change or stop your outgoing messages and hide incoming ones.
+        public static var listFooter: Swift.String {
+            return VGLocalization.shared.string("plugins.listFooter")
+        }
+
+        /// Installed
+        public static var listHeader: Swift.String {
+            return VGLocalization.shared.string("plugins.listHeader")
+        }
+
+        /// Remove
+        public static var remove: Swift.String {
+            return VGLocalization.shared.string("plugins.remove")
+        }
+
+        /// Add example plugin
+        public static var sample: Swift.String {
+            return VGLocalization.shared.string("plugins.sample")
+        }
+
+        /// .rev and .shrug commands — a starting point for your own
+        public static var sampleInfo: Swift.String {
+            return VGLocalization.shared.string("plugins.sampleInfo")
+        }
+
+        /// Error
+        public static var stateError: Swift.String {
+            return VGLocalization.shared.string("plugins.stateError")
+        }
+
+        /// Off
+        public static var stateOff: Swift.String {
+            return VGLocalization.shared.string("plugins.stateOff")
+        }
+
+        /// On
+        public static var stateOn: Swift.String {
+            return VGLocalization.shared.string("plugins.stateOn")
+        }
+    }
+
     public enum RegDate {
         public enum Age {
             /// ≈ {age}

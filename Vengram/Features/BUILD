@@ -36,6 +36,8 @@ swift_library(
         "//Vengram/Features/Encryption:VGEncryption",
         # AstraGram + FullGram + Darkgram: «ИИ»
         "//Vengram/Features/AI:VGAI",
+        # AstraGram: «Плагины»
+        "//Vengram/Features/Plugins:VGPlugins",
     ],
     visibility = [
         "//visibility:public",

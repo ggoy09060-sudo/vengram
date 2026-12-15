@@ -18,6 +18,7 @@ import VGRegDate
 import VGSessionBackup
 import VGEncryption
 import VGAI
+import VGPlugins
 
 /// Aggregator of the feature modules, called from `AppDelegate` (see FOUNDATION_SPEC §2):
 /// `VGCore.bootstrap` → `VGFeatures.registerAll()` → `VGCore.runGlobalMigrations()` →
@@ -50,5 +51,7 @@ public enum VGFeatures {
         VGEncryptionModule.register()
         // AstraGram + FullGram + Darkgram: «ИИ» with the user's own key.
         VGAIModule.register()
+        // AstraGram: «Плагины» (JavaScript).
+        VGPluginsModule.register()
     }
 }
