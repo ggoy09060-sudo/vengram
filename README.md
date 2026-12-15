@@ -17,11 +17,11 @@ Vengram combines features from several open-source Telegram clients for iOS. Eac
 | [Ghostgram](https://github.com/ichmagmaus111/ghostgram) | GPL-2.0 | Module framework and settings menu; ghost mode, deleted/edited messages, chat protection, voice, calls & media, interface, export (done) |
 | [Wraithgram](https://github.com/yyqyu/Wraithgram) | GPL-2.0 | Account session backup (Keychain) (done) |
 | [AstraGram](https://github.com/dedsec-reth0/astragram) | GPL-2.0 | AI with your own key (OpenAI-compatible: OpenAI, OpenRouter, Groq, DeepSeek, Gemini, xAI, Anthropic), JavaScript plugins (Astra/AyuGram API), message templates, CI workflow (done); hide stories, bookmarks, user ID, keyword filter — already in Ghostgram |
-| [FullGram](https://github.com/shermanko/FullGram) | see repo | Anti-scam warnings and risky-file check (done); settings search — already in Ghostgram's menu; lyrics, profanity bleep (later) |
+| [FullGram](https://github.com/shermanko/FullGram) | see repo | Anti-scam warnings and risky-file check, song lyrics (LRCLIB / lyrics.ovh, synced with the player), bleeping swear words in voice messages (done); settings search — already in Ghostgram's menu |
 | [TrollGram](https://github.com/vnikolas2009/TrollGram) | see repo | Privacy toggles — already covered by Ghostgram's ghost mode |
-| [ViboGram](https://github.com/vibeDN/ViboGram) | see repo | Text effects in Margelet's format: rainbow, big, small, dim (done); message archive — covered by anti-delete; Python plugins (later: the runtime needs a checksummed download) |
+| [ViboGram](https://github.com/vibeDN/ViboGram) | see repo | Text effects in Margelet's format: rainbow, big, small, dim (done); message archive — covered by anti-delete; Python plugins — not taken: ViboGram's runtime only runs a file once (no plugin API), adds ~70 MB, and exteraGram plugins need Android's Java classes |
 | [Darkgram](https://github.com/leshaed/darkgra) | see repo | Password encryption of messages (done, rewritten: AES-GCM; reads DGE1); voice lab — covered by the voice changer |
-| [TGExtra](https://github.com/Aj3radi/TGExtra), [Mx](https://github.com/fightroad/mxgram) | see repo | Contacts' profile change log, keyword alerts, mute all, ghost-mode schedule, online alerts (done); download boost and call confirmation — already in Ghostgram; video → voice (later) |
+| [TGExtra](https://github.com/Aj3radi/TGExtra), [Mx](https://github.com/fightroad/mxgram) | see repo | Contacts' profile change log, keyword alerts, mute all, ghost-mode schedule, online alerts, sound of a video/music as a voice message, keeping deleted stories until their expiry, fast videos saved at 30 fps (done); download boost and call confirmation — already in Ghostgram |
 
 ### What Vengram leaves out on purpose
 
