@@ -37,5 +37,15 @@
   "tools.textEffects.rainbow": "تأثير: قوس قزح",
   "tools.textEffects.big": "تأثير: كبير",
   "tools.textEffects.small": "تأثير: صغير",
-  "tools.textEffects.dim": "تأثير: باهت"
+  "tools.textEffects.dim": "تأثير: باهت",
+  "tools.profileLog.toggle": "سجل الملفات الشخصية",
+  "tools.profileLog.toggleInfo": "تذكّر متى تغيّر جهات الاتصال الاسم أو @اسم المستخدم أو الصورة",
+  "tools.profileLog.keywords": "سجل ملف شخصي اسم صورة تغييرات جهات",
+  "tools.profileLog.title": "تغييرات الملفات",
+  "tools.profileLog.empty": "لا توجد تغييرات بعد",
+  "tools.profileLog.footer": "جهات الاتصال فقط وعلى هذا الجهاز فقط. أول فحص يحفظ الجميع، وتظهر التغييرات بعده. اضغط على سجل لمسح السجل.",
+  "tools.profileLog.name": "الاسم: {old} ← {new}",
+  "tools.profileLog.username": "اسم المستخدم: {old} ← {new}",
+  "tools.profileLog.photo": "غيّر صورة الملف",
+  "tools.profileLog.clear": "مسح السجل"
 }

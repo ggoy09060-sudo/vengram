@@ -39,6 +39,8 @@ public enum VGMessagesModule {
         VGToolsMenu.register()
         // ViboGram (Margelet format): text effects.
         VGTextEffects.register()
+        // TGExtra: «Журнал профилей».
+        VGProfileLog.register()
         VGMessagesMigrations.register()
 
         // Placeholders of dropped pushes the notification extension did not live to remove

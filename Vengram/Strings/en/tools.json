@@ -33,5 +33,15 @@
   "tools.textEffects.rainbow": "Effect: rainbow",
   "tools.textEffects.big": "Effect: big",
   "tools.textEffects.small": "Effect: small",
-  "tools.textEffects.dim": "Effect: dim"
+  "tools.textEffects.dim": "Effect: dim",
+  "tools.profileLog.toggle": "Profile log",
+  "tools.profileLog.toggleInfo": "Remember when contacts change their name, @username or photo",
+  "tools.profileLog.keywords": "profile log history name username photo changes contacts",
+  "tools.profileLog.title": "Profile changes",
+  "tools.profileLog.empty": "No changes yet",
+  "tools.profileLog.footer": "Only contacts, only on this device. The first check remembers everyone; changes after it are listed. Tap an entry to clear the log.",
+  "tools.profileLog.name": "Name: {old} → {new}",
+  "tools.profileLog.username": "Username: {old} → {new}",
+  "tools.profileLog.photo": "Changed the profile photo",
+  "tools.profileLog.clear": "Clear the log"
 }

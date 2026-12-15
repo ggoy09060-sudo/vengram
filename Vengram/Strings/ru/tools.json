@@ -35,5 +35,15 @@
   "tools.textEffects.rainbow": "Эффект: радуга",
   "tools.textEffects.big": "Эффект: крупно",
   "tools.textEffects.small": "Эффект: мелко",
-  "tools.textEffects.dim": "Эффект: приглушить"
+  "tools.textEffects.dim": "Эффект: приглушить",
+  "tools.profileLog.toggle": "Журнал профилей",
+  "tools.profileLog.toggleInfo": "Запоминать, когда контакты меняют имя, @username или фото",
+  "tools.profileLog.keywords": "журнал профилей история имя юзернейм фото изменения контакты",
+  "tools.profileLog.title": "Изменения профилей",
+  "tools.profileLog.empty": "Изменений пока нет",
+  "tools.profileLog.footer": "Только контакты и только на этом устройстве. Первая проверка запоминает всех, дальше в списке появляются изменения. Нажмите на запись, чтобы очистить журнал.",
+  "tools.profileLog.name": "Имя: {old} → {new}",
+  "tools.profileLog.username": "Юзернейм: {old} → {new}",
+  "tools.profileLog.photo": "Сменил фото профиля",
+  "tools.profileLog.clear": "Очистить журнал"
 }

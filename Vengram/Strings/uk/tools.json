@@ -35,5 +35,15 @@
   "tools.textEffects.rainbow": "Ефект: веселка",
   "tools.textEffects.big": "Ефект: великий",
   "tools.textEffects.small": "Ефект: дрібний",
-  "tools.textEffects.dim": "Ефект: приглушити"
+  "tools.textEffects.dim": "Ефект: приглушити",
+  "tools.profileLog.toggle": "Журнал профілів",
+  "tools.profileLog.toggleInfo": "Запам'ятовувати, коли контакти змінюють ім'я, @username чи фото",
+  "tools.profileLog.keywords": "журнал профілів історія ім'я юзернейм фото зміни контакти",
+  "tools.profileLog.title": "Зміни профілів",
+  "tools.profileLog.empty": "Змін поки немає",
+  "tools.profileLog.footer": "Лише контакти й лише на цьому пристрої. Перша перевірка запам'ятовує всіх, далі в списку з'являються зміни. Натисніть на запис, щоб очистити журнал.",
+  "tools.profileLog.name": "Ім'я: {old} → {new}",
+  "tools.profileLog.username": "Юзернейм: {old} → {new}",
+  "tools.profileLog.photo": "Змінив фото профілю",
+  "tools.profileLog.clear": "Очистити журнал"
 }

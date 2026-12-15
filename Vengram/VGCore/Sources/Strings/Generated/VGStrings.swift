@@ -12001,6 +12001,58 @@ public enum VGStrings {
             }
         }
 
+        public enum ProfileLog {
+            /// Clear the log
+            public static var clear: Swift.String {
+                return VGLocalization.shared.string("tools.profileLog.clear")
+            }
+
+            /// No changes yet
+            public static var empty: Swift.String {
+                return VGLocalization.shared.string("tools.profileLog.empty")
+            }
+
+            /// Only contacts, only on this device. The first check remembers everyone; changes after it are listed. Tap an entry to clear the log.
+            public static var footer: Swift.String {
+                return VGLocalization.shared.string("tools.profileLog.footer")
+            }
+
+            /// profile log history name username photo changes contacts
+            public static var keywords: Swift.String {
+                return VGLocalization.shared.string("tools.profileLog.keywords")
+            }
+
+            /// Name: {old} → {new}
+            public static func name(old: Swift.String, new: Swift.String) -> Swift.String {
+                return VGLocalization.shared.format("tools.profileLog.name", [("old", old), ("new", new)])
+            }
+
+            /// Changed the profile photo
+            public static var photo: Swift.String {
+                return VGLocalization.shared.string("tools.profileLog.photo")
+            }
+
+            /// Profile changes
+            public static var title: Swift.String {
+                return VGLocalization.shared.string("tools.profileLog.title")
+            }
+
+            /// Profile log
+            public static var toggle: Swift.String {
+                return VGLocalization.shared.string("tools.profileLog.toggle")
+            }
+
+            /// Remember when contacts change their name, @username or photo
+            public static var toggleInfo: Swift.String {
+                return VGLocalization.shared.string("tools.profileLog.toggleInfo")
+            }
+
+            /// Username: {old} → {new}
+            public static func username(old: Swift.String, new: Swift.String) -> Swift.String {
+                return VGLocalization.shared.format("tools.profileLog.username", [("old", old), ("new", new)])
+            }
+        }
+
         public enum Templates {
             /// Add template
             public static var add: Swift.String {
