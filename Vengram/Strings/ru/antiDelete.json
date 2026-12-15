@@ -136,5 +136,13 @@
   "antiDelete.versions.current": "Сейчас",
   "antiDelete.versions.gone": "Сообщения больше нет.",
   "antiDelete.versions.none": "Прежних версий нет.",
-  "antiDelete.versions.title": "История правок"
+  "antiDelete.versions.title": "История правок",
+  "antiDelete.stories.toggle": "Сохранять удалённые истории",
+  "antiDelete.stories.toggleInfo": "Если кто-то удалит историю, которую вы уже загрузили, её копия останется на этом устройстве до времени, когда история истекла бы сама",
+  "antiDelete.stories.keywords": "удалённые истории сохранять архив",
+  "antiDelete.stories.title": "Удалённые истории",
+  "antiDelete.stories.empty": "Удалённых историй пока нет",
+  "antiDelete.stories.footer": "Хранятся до исходного срока истории и только на этом устройстве. Смахните, чтобы удалить.",
+  "antiDelete.stories.photo": "Фото",
+  "antiDelete.stories.video": "Видео"
 }

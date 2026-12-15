@@ -20,6 +20,8 @@ public enum VGAntiDeleteModule {
         VGAntiDeleteMenu.register()
         VGAntiDeleteMigrations.register()
         VGAntiDeleteQuickActions.register()
+        // TGExtra: «Удалённые истории».
+        VGDeletedStories.register()
 
         // Bubbles of every type: transparency, status marks, the local edit, previous versions.
         VGMessageDecorationHooks.decorations.register({ decoration, context in

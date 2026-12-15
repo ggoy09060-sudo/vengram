@@ -122,5 +122,13 @@
   "antiDelete.versions.current": "Now",
   "antiDelete.versions.gone": "The message is gone.",
   "antiDelete.versions.none": "No previous versions.",
-  "antiDelete.versions.title": "Edit history"
+  "antiDelete.versions.title": "Edit history",
+  "antiDelete.stories.toggle": "Keep deleted stories",
+  "antiDelete.stories.toggleInfo": "When someone deletes a story you have already loaded, its copy stays on this device until the story would have expired",
+  "antiDelete.stories.keywords": "deleted stories keep archive",
+  "antiDelete.stories.title": "Deleted Stories",
+  "antiDelete.stories.empty": "No deleted stories yet",
+  "antiDelete.stories.footer": "Kept until the story's original expiry, only on this device. Swipe to remove.",
+  "antiDelete.stories.photo": "Photo",
+  "antiDelete.stories.video": "Video"
 }

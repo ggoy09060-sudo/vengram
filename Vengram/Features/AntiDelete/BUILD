@@ -13,6 +13,9 @@ swift_library(
     copts = [
         "-warnings-as-errors",
     ],
+    linkopts = [
+        "-framework QuickLook",
+    ],
     deps = [
         "//Vengram/VGCore:VGCore",
         "//Vengram/VGHooks:VGHooks",

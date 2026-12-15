@@ -2727,6 +2727,8 @@ func _internal_dropStoryFromActiveList(transaction: Transaction, storyId: StoryI
     guard entries.contains(where: { $0.id == storyId.id }) else {
         return
     }
+    // VENGRAM: a story found missing may be archived on the device first (VGStoryHooks, notification only)
+    vgNotifyStoryDeleted(transaction: transaction, peerId: storyId.peerId, id: storyId.id)
     let updated = entries.filter { $0.id != storyId.id }.compactMap { entry -> StoryItemsTableEntry? in
         guard let stored = transaction.getStory(id: StoryId(peerId: storyId.peerId, id: entry.id)) else {
             return entry
@@ -3636,6 +3638,8 @@ func _internal_applyStoryUpdate(transaction: Transaction, peerId: PeerId, story:
     let originalEntries = transaction.getStoryItems(peerId: peerId)
     let storyId = StoryId(peerId: peerId, id: story.id)
     if case .storyItemDeleted = story {
+        // VENGRAM: a deleted story may be archived on the device first (VGStoryHooks, notification only)
+        vgNotifyStoryDeleted(transaction: transaction, peerId: peerId, id: story.id)
         storyReactionContext?.markDeleted(storyId)
         _internal_removeStoryFromListCaches(transaction: transaction, peerId: peerId, id: story.id)
         let updatedEntries = originalEntries.filter { $0.id != story.id }

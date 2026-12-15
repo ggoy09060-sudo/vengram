@@ -763,6 +763,48 @@ public enum VGStrings {
             }
         }
 
+        public enum Stories {
+            /// No deleted stories yet
+            public static var empty: Swift.String {
+                return VGLocalization.shared.string("antiDelete.stories.empty")
+            }
+
+            /// Kept until the story's original expiry, only on this device. Swipe to remove.
+            public static var footer: Swift.String {
+                return VGLocalization.shared.string("antiDelete.stories.footer")
+            }
+
+            /// deleted stories keep archive
+            public static var keywords: Swift.String {
+                return VGLocalization.shared.string("antiDelete.stories.keywords")
+            }
+
+            /// Photo
+            public static var photo: Swift.String {
+                return VGLocalization.shared.string("antiDelete.stories.photo")
+            }
+
+            /// Deleted Stories
+            public static var title: Swift.String {
+                return VGLocalization.shared.string("antiDelete.stories.title")
+            }
+
+            /// Keep deleted stories
+            public static var toggle: Swift.String {
+                return VGLocalization.shared.string("antiDelete.stories.toggle")
+            }
+
+            /// When someone deletes a story you have already loaded, its copy stays on this device until the story would have expired
+            public static var toggleInfo: Swift.String {
+                return VGLocalization.shared.string("antiDelete.stories.toggleInfo")
+            }
+
+            /// Video
+            public static var video: Swift.String {
+                return VGLocalization.shared.string("antiDelete.stories.video")
+            }
+        }
+
         public enum Versions {
             /// A long press copies a version with its formatting.
             public static var copyHint: Swift.String {

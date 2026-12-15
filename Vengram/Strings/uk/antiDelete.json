@@ -136,5 +136,13 @@
   "antiDelete.versions.current": "Зараз",
   "antiDelete.versions.gone": "Повідомлення більше немає.",
   "antiDelete.versions.none": "Попередніх версій немає.",
-  "antiDelete.versions.title": "Історія правок"
+  "antiDelete.versions.title": "Історія правок",
+  "antiDelete.stories.toggle": "Зберігати видалені історії",
+  "antiDelete.stories.toggleInfo": "Якщо хтось видалить історію, яку ви вже завантажили, її копія залишиться на цьому пристрої до часу, коли історія сама б зникла",
+  "antiDelete.stories.keywords": "видалені історії зберігати архів",
+  "antiDelete.stories.title": "Видалені історії",
+  "antiDelete.stories.empty": "Видалених історій поки немає",
+  "antiDelete.stories.footer": "Зберігаються до початкового строку історії й лише на цьому пристрої. Змахніть, щоб видалити.",
+  "antiDelete.stories.photo": "Фото",
+  "antiDelete.stories.video": "Відео"
 }

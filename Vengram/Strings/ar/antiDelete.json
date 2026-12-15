@@ -150,5 +150,13 @@
   "antiDelete.versions.current": "الآن",
   "antiDelete.versions.gone": "لم تعد الرسالة موجودة.",
   "antiDelete.versions.none": "لا توجد نسخ سابقة.",
-  "antiDelete.versions.title": "سجل التعديلات"
+  "antiDelete.versions.title": "سجل التعديلات",
+  "antiDelete.stories.toggle": "الاحتفاظ بالقصص المحذوفة",
+  "antiDelete.stories.toggleInfo": "إذا حذف أحدهم قصة سبق أن حمّلتها، تبقى نسختها على هذا الجهاز حتى موعد انتهائها الأصلي",
+  "antiDelete.stories.keywords": "قصص محذوفة احتفاظ أرشيف",
+  "antiDelete.stories.title": "القصص المحذوفة",
+  "antiDelete.stories.empty": "لا توجد قصص محذوفة بعد",
+  "antiDelete.stories.footer": "تُحفظ حتى موعد انتهاء القصة الأصلي وعلى هذا الجهاز فقط. اسحب للحذف.",
+  "antiDelete.stories.photo": "صورة",
+  "antiDelete.stories.video": "فيديو"
 }
