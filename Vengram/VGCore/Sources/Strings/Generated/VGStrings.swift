@@ -10968,6 +10968,185 @@ public enum VGStrings {
         }
     }
 
+    public enum SessionBackup {
+        /// Last backup: {date}
+        public static func lastBackup(date: Swift.String) -> Swift.String {
+            return VGLocalization.shared.format("sessionBackup.lastBackup", [("date", date)])
+        }
+
+        /// Sessions are stored in this device's Keychain and never leave it. To keep them when you restore a device from a backup, the OS backup must be encrypted.
+        public static var notice: Swift.String {
+            return VGLocalization.shared.string("sessionBackup.notice")
+        }
+
+        public enum Actions {
+            /// Back up to Keychain
+            public static var backup: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.actions.backup")
+            }
+
+            /// Delete backup from Keychain
+            public static var deleteAll: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.actions.deleteAll")
+            }
+
+            /// Delete from backup
+            public static var deleteOne: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.actions.deleteOne")
+            }
+
+            /// Remove from app
+            public static var removeFromApp: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.actions.removeFromApp")
+            }
+
+            /// Restore from Keychain
+            public static var restore: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.actions.restore")
+            }
+        }
+
+        public enum Auth {
+            /// Open the account backup
+            public static var reason: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.auth.reason")
+            }
+        }
+
+        public enum Auto {
+            /// Back up an account whenever it signs in or its session data changes
+            public static var info: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.auto.info")
+            }
+
+            /// Auto backup
+            public static var title: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.auto.title")
+            }
+        }
+
+        public enum DeleteAll {
+            /// Delete
+            public static var confirm: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.deleteAll.confirm")
+            }
+
+            /// All sessions will be deleted from the Keychain.
+            public static var text: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.deleteAll.text")
+            }
+
+            /// Delete all sessions?
+            public static var title: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.deleteAll.title")
+            }
+        }
+
+        public enum DeleteOne {
+            /// The session of {name} will be deleted from the Keychain.
+            public static func text(name: Swift.String) -> Swift.String {
+                return VGLocalization.shared.format("sessionBackup.deleteOne.text", [("name", name)])
+            }
+
+            /// Delete 1 (one) session?
+            public static var title: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.deleteOne.title")
+            }
+        }
+
+        public enum Menu {
+            /// backup keychain session account restore login code swiftgram
+            public static var keywords: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.menu.keywords")
+            }
+
+            /// Sessions in this device's Keychain: sign back in without a code
+            public static var subtitle: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.menu.subtitle")
+            }
+
+            /// Account backup
+            public static var title: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.menu.title")
+            }
+        }
+
+        public enum RemoveFromApp {
+            /// Remove
+            public static var confirm: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.removeFromApp.confirm")
+            }
+
+            /// The session of {name} WILL BE REMOVED from Vengram. The session stays active on the server so that you can restore it later. A copy is saved to the Keychain ...
+            public static func text(name: Swift.String) -> Swift.String {
+                return VGLocalization.shared.format("sessionBackup.removeFromApp.text", [("name", name)])
+            }
+
+            /// Remove account from the app?
+            public static var title: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.removeFromApp.title")
+            }
+        }
+
+        public enum Result {
+            /// Backed up: {count}
+            public static func backedUp(count: Swift.Int) -> Swift.String {
+                return VGLocalization.shared.format("sessionBackup.result.backedUp", [("count", Swift.String(count))])
+            }
+
+            /// Could not write to the Keychain
+            public static var failed: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.result.failed")
+            }
+
+            /// Nothing to restore
+            public static var nothingToRestore: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.result.nothingToRestore")
+            }
+
+            /// OK. Restored: {count}
+            public static func restored(count: Swift.Int) -> Swift.String {
+                return VGLocalization.shared.format("sessionBackup.result.restored", [("count", Swift.String(count))])
+            }
+        }
+
+        public enum Screen {
+            /// Account backup
+            public static var title: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.screen.title")
+            }
+        }
+
+        public enum Sessions {
+            /// No sessions in the Keychain yet
+            public static var empty: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.sessions.empty")
+            }
+
+            /// Sessions
+            public static var header: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.sessions.header")
+            }
+
+            /// Account
+            public static var unnamed: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.sessions.unnamed")
+            }
+        }
+
+        public enum State {
+            /// Signed in
+            public static var loggedIn: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.state.loggedIn")
+            }
+
+            /// Signed out
+            public static var loggedOut: Swift.String {
+                return VGLocalization.shared.string("sessionBackup.state.loggedOut")
+            }
+        }
+    }
+
     public enum Subtitles {
         /// Telegram’s transcription has no timings — the lines are placed approximately
         public static var estimatedTiming: Swift.String {

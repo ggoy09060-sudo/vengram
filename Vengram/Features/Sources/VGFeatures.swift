@@ -15,6 +15,7 @@ import VGVless
 import VGProfileExport
 import VGExtras
 import VGRegDate
+import VGSessionBackup
 
 /// Aggregator of the feature modules, called from `AppDelegate` (see FOUNDATION_SPEC §2):
 /// `VGCore.bootstrap` → `VGFeatures.registerAll()` → `VGCore.runGlobalMigrations()` →
@@ -41,5 +42,7 @@ public enum VGFeatures {
         VGExtrasModule.register()
         // W7-RD2: «Дата регистрации».
         VGRegDateModule.register()
+        // Wraithgram: «Бэкап аккаунтов» (Keychain, no server).
+        VGSessionBackupModule.register()
     }
 }

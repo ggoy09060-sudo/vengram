@@ -30,6 +30,8 @@ swift_library(
         "//Vengram/Features/Extras:VGExtras",
         # W7-RD2: «Дата регистрации»
         "//Vengram/Features/RegDate:VGRegDate",
+        # Wraithgram: «Бэкап аккаунтов»
+        "//Vengram/Features/SessionBackup:VGSessionBackup",
     ],
     visibility = [
         "//visibility:public",

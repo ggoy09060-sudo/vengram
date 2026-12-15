@@ -27,6 +27,15 @@ public enum VGSecurityModule {
         VGAccountSwitchGuard.shared.register()
         VGAccountHeaderButton.register()
 
+        // The common check for the features that sit below this module (account backup, from Wraithgram).
+        VGLocalAuthHooks.requestCheck.register({ context, reason, passcodeOnly, completion in
+            if passcodeOnly && !VGAuthEnvironment.shared.state.hasTelegramPasscode {
+                completion(true)
+                return
+            }
+            VGLocalAuthGate.shared.authenticate(context: context, reason: reason, completion: completion)
+        })
+
         VGChatListHooks.folders.register({ signal, context in
             return VGSecretFolder.shared.folders(signal, context: context)
         })
