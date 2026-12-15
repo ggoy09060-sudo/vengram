@@ -5728,6 +5728,115 @@ public enum VGStrings {
         }
     }
 
+    public enum Encryption {
+        public enum Menu {
+            /// Darkgram's default password
+            public static var darkgramDefault: Swift.String {
+                return VGLocalization.shared.string("encryption.menu.darkgramDefault")
+            }
+
+            /// Messages from Darkgram (DGE1) are read too. With this on, chats without a password try Darkgram's default password 0000.
+            public static var darkgramFooter: Swift.String {
+                return VGLocalization.shared.string("encryption.menu.darkgramFooter")
+            }
+
+            /// Encrypted messages
+            public static var enable: Swift.String {
+                return VGLocalization.shared.string("encryption.menu.enable")
+            }
+
+            /// Read and send messages encrypted with a password you agree on with the other person
+            public static var enableInfo: Swift.String {
+                return VGLocalization.shared.string("encryption.menu.enableInfo")
+            }
+
+            /// How to use
+            public static var howTo: Swift.String {
+                return VGLocalization.shared.string("encryption.menu.howTo")
+            }
+
+            /// Agree on a password with the other person. In the chat's profile open «…» → «Set encryption password» on both sides. Then long-press Send → «Encrypt», or tur...
+            public static var howToInfo: Swift.String {
+                return VGLocalization.shared.string("encryption.menu.howToInfo")
+            }
+
+            /// encryption password cipher secret aes darkgram
+            public static var keywords: Swift.String {
+                return VGLocalization.shared.string("encryption.menu.keywords")
+            }
+        }
+
+        public enum Message {
+            /// Encrypted message: set the chat's password to read it
+            public static var locked: Swift.String {
+                return VGLocalization.shared.string("encryption.message.locked")
+            }
+        }
+
+        public enum Profile {
+            /// Stop encrypting my messages
+            public static var autoOff: Swift.String {
+                return VGLocalization.shared.string("encryption.profile.autoOff")
+            }
+
+            /// Encrypt my messages
+            public static var autoOn: Swift.String {
+                return VGLocalization.shared.string("encryption.profile.autoOn")
+            }
+
+            /// Change encryption password
+            public static var changePassword: Swift.String {
+                return VGLocalization.shared.string("encryption.profile.changePassword")
+            }
+
+            /// Remove encryption password
+            public static var removePassword: Swift.String {
+                return VGLocalization.shared.string("encryption.profile.removePassword")
+            }
+
+            /// Set encryption password
+            public static var setPassword: Swift.String {
+                return VGLocalization.shared.string("encryption.profile.setPassword")
+            }
+        }
+
+        public enum Prompt {
+            /// Password
+            public static var placeholder: Swift.String {
+                return VGLocalization.shared.string("encryption.prompt.placeholder")
+            }
+
+            /// The other person must set the same password. It stays on this device only.
+            public static var subtitle: Swift.String {
+                return VGLocalization.shared.string("encryption.prompt.subtitle")
+            }
+
+            /// Encryption password
+            public static var title: Swift.String {
+                return VGLocalization.shared.string("encryption.prompt.title")
+            }
+        }
+
+        public enum Send {
+            /// Encrypt
+            public static var encrypt: Swift.String {
+                return VGLocalization.shared.string("encryption.send.encrypt")
+            }
+        }
+
+        public enum Toast {
+            /// Your messages in this chat are sent as usual
+            public static var autoOff: Swift.String {
+                return VGLocalization.shared.string("encryption.toast.autoOff")
+            }
+
+            /// Your messages in this chat are encrypted now
+            public static var autoOn: Swift.String {
+                return VGLocalization.shared.string("encryption.toast.autoOn")
+            }
+        }
+    }
+
     public enum Extras {
         public enum Autolock {
             /// If away for {count} seconds
@@ -9663,6 +9772,16 @@ public enum VGStrings {
                 /// Keep deleted messages and edit history
                 public static var antiDeleteInfo: Swift.String {
                     return VGLocalization.shared.string("menu.tab.messages.antiDeleteInfo")
+                }
+
+                /// Encryption
+                public static var encryption: Swift.String {
+                    return VGLocalization.shared.string("menu.tab.messages.encryption")
+                }
+
+                /// Messages only those with the chat's password can read
+                public static var encryptionInfo: Swift.String {
+                    return VGLocalization.shared.string("menu.tab.messages.encryptionInfo")
                 }
 
                 /// Chat Export

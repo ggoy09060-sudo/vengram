@@ -1,0 +1,21 @@
+{
+  "encryption.menu.enable": "Encrypted messages",
+  "encryption.menu.enableInfo": "Read and send messages encrypted with a password you agree on with the other person",
+  "encryption.menu.keywords": "encryption password cipher secret aes darkgram",
+  "encryption.menu.howTo": "How to use",
+  "encryption.menu.howToInfo": "Agree on a password with the other person. In the chat's profile open «…» → «Set encryption password» on both sides. Then long-press Send → «Encrypt», or turn on «Encrypt my messages» in the same menu.",
+  "encryption.menu.darkgramDefault": "Darkgram's default password",
+  "encryption.menu.darkgramFooter": "Messages from Darkgram (DGE1) are read too. With this on, chats without a password try Darkgram's default password 0000.",
+  "encryption.profile.setPassword": "Set encryption password",
+  "encryption.profile.changePassword": "Change encryption password",
+  "encryption.profile.removePassword": "Remove encryption password",
+  "encryption.profile.autoOn": "Encrypt my messages",
+  "encryption.profile.autoOff": "Stop encrypting my messages",
+  "encryption.toast.autoOn": "Your messages in this chat are encrypted now",
+  "encryption.toast.autoOff": "Your messages in this chat are sent as usual",
+  "encryption.prompt.title": "Encryption password",
+  "encryption.prompt.subtitle": "The other person must set the same password. It stays on this device only.",
+  "encryption.prompt.placeholder": "Password",
+  "encryption.send.encrypt": "Encrypt",
+  "encryption.message.locked": "Encrypted message: set the chat's password to read it"
+}

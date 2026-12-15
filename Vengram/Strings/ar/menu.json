@@ -195,5 +195,7 @@
   "menu.tab.security.chatProtectionInfo": "رموز مرور المحادثات، المجلد السري، لقطات الشاشة",
   "menu.tab.security.passcode": "رمز المرور",
   "menu.tab.security.passcodeInfo": "إضافات إلى رمز المرور المدمج",
-  "menu.title": "Vengram"
+  "menu.title": "Vengram",
+  "menu.tab.messages.encryption": "التشفير",
+  "menu.tab.messages.encryptionInfo": "رسائل لا يقرؤها إلا من يملك كلمة مرور المحادثة"
 }

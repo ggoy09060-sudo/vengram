@@ -16,6 +16,7 @@ import VGProfileExport
 import VGExtras
 import VGRegDate
 import VGSessionBackup
+import VGEncryption
 
 /// Aggregator of the feature modules, called from `AppDelegate` (see FOUNDATION_SPEC §2):
 /// `VGCore.bootstrap` → `VGFeatures.registerAll()` → `VGCore.runGlobalMigrations()` →
@@ -44,5 +45,7 @@ public enum VGFeatures {
         VGRegDateModule.register()
         // Wraithgram: «Бэкап аккаунтов» (Keychain, no server).
         VGSessionBackupModule.register()
+        // Darkgram (rewritten): «Шифрование» — messages encrypted with a chat password.
+        VGEncryptionModule.register()
     }
 }

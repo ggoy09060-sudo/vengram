@@ -187,5 +187,7 @@
   "menu.tab.security.chatProtectionInfo": "Пароль на чаты, секретная папка, скриншоты",
   "menu.tab.security.passcode": "Код-пароль",
   "menu.tab.security.passcodeInfo": "Дополнения к штатному код-паролю",
-  "menu.title": "Vengram"
+  "menu.title": "Vengram",
+  "menu.tab.messages.encryption": "Шифрование",
+  "menu.tab.messages.encryptionInfo": "Сообщения, которые прочтёт только тот, у кого есть пароль чата"
 }

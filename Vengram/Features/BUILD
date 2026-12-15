@@ -32,6 +32,8 @@ swift_library(
         "//Vengram/Features/RegDate:VGRegDate",
         # Wraithgram: «Бэкап аккаунтов»
         "//Vengram/Features/SessionBackup:VGSessionBackup",
+        # Darkgram (rewritten): «Шифрование»
+        "//Vengram/Features/Encryption:VGEncryption",
     ],
     visibility = [
         "//visibility:public",

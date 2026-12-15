@@ -1,0 +1,21 @@
+{
+  "encryption.menu.enable": "Зашифрованные сообщения",
+  "encryption.menu.enableInfo": "Читать и отправлять сообщения, зашифрованные паролем, о котором вы договорились с собеседником",
+  "encryption.menu.keywords": "шифрование пароль шифр секрет aes darkgram",
+  "encryption.menu.howTo": "Как пользоваться",
+  "encryption.menu.howToInfo": "Договоритесь с собеседником о пароле. В профиле чата откройте «…» → «Задать пароль шифрования» у обоих. Потом зажмите «Отправить» → «Зашифровать» или включите «Шифровать мои сообщения» в том же меню.",
+  "encryption.menu.darkgramDefault": "Стандартный пароль Darkgram",
+  "encryption.menu.darkgramFooter": "Сообщения из Darkgram (DGE1) тоже читаются. Если включено, в чатах без пароля пробуется стандартный пароль Darkgram 0000.",
+  "encryption.profile.setPassword": "Задать пароль шифрования",
+  "encryption.profile.changePassword": "Сменить пароль шифрования",
+  "encryption.profile.removePassword": "Удалить пароль шифрования",
+  "encryption.profile.autoOn": "Шифровать мои сообщения",
+  "encryption.profile.autoOff": "Не шифровать мои сообщения",
+  "encryption.toast.autoOn": "Теперь ваши сообщения в этом чате шифруются",
+  "encryption.toast.autoOff": "Ваши сообщения в этом чате отправляются как обычно",
+  "encryption.prompt.title": "Пароль шифрования",
+  "encryption.prompt.subtitle": "Собеседник должен задать такой же пароль. Он хранится только на этом устройстве.",
+  "encryption.prompt.placeholder": "Пароль",
+  "encryption.send.encrypt": "Зашифровать",
+  "encryption.message.locked": "Зашифрованное сообщение: задайте пароль чата, чтобы прочитать"
+}

@@ -71,6 +71,7 @@ extension VGMenuTabID {
     public static let messagesTranslation = VGMenuTabID("messages.translation")
     public static let messagesMenuGestures = VGMenuTabID("messages.menuGestures")
     public static let messagesExport = VGMenuTabID("messages.export")
+    public static let messagesEncryption = VGMenuTabID("messages.encryption")
     // Media and calls
     public static let mediaVoice = VGMenuTabID("media.voice")
     public static let mediaCameraVideoMessages = VGMenuTabID("media.cameraVideoMessages")
@@ -148,6 +149,7 @@ private func vgSkeletonTabs() -> [VGSkeletonTab] {
         VGSkeletonTab(id: .messagesTranslation, section: .messagesTabs, order: 400, title: { VGStrings.Menu.Tab.Messages.translation }, info: { VGStrings.Menu.Tab.Messages.translationInfo }, icon: .bundle("Chat/Context Menu/Translate"), emoji: "🌐"),
         VGSkeletonTab(id: .messagesMenuGestures, section: .messagesTabs, order: 500, title: { VGStrings.Menu.Tab.Messages.menuGestures }, info: { VGStrings.Menu.Tab.Messages.menuGesturesInfo }, icon: .bundle("Chat/Context Menu/List"), emoji: "👆"),
         VGSkeletonTab(id: .messagesExport, section: .messagesTabs, order: 600, title: { VGStrings.Menu.Tab.Messages.export }, info: { VGStrings.Menu.Tab.Messages.exportInfo }, icon: .bundle("Chat/Context Menu/Share"), emoji: "📦"),
+        VGSkeletonTab(id: .messagesEncryption, section: .messagesTabs, order: 650, title: { VGStrings.Menu.Tab.Messages.encryption }, info: { VGStrings.Menu.Tab.Messages.encryptionInfo }, icon: .bundle("Chat/Context Menu/Lock"), emoji: "🔏"),
 
         VGSkeletonTab(id: .mediaVoice, section: .mediaTabs, order: 100, title: { VGStrings.Menu.Tab.Media.voice }, info: { VGStrings.Menu.Tab.Media.voiceInfo }, icon: .bundle("Chat/Context Menu/VoiceChat"), emoji: "🎙"),
         VGSkeletonTab(id: .mediaCameraVideoMessages, section: .mediaTabs, order: 200, title: { VGStrings.Menu.Tab.Media.cameraVideoMessages }, info: { VGStrings.Menu.Tab.Media.cameraVideoMessagesInfo }, icon: .bundle("Chat/Context Menu/Camera"), emoji: "📹"),

@@ -1,0 +1,21 @@
+{
+  "encryption.menu.enable": "الرسائل المشفّرة",
+  "encryption.menu.enableInfo": "قراءة وإرسال رسائل مشفّرة بكلمة مرور تتفق عليها مع الطرف الآخر",
+  "encryption.menu.keywords": "تشفير كلمة مرور سر aes darkgram",
+  "encryption.menu.howTo": "طريقة الاستخدام",
+  "encryption.menu.howToInfo": "اتفق مع الطرف الآخر على كلمة مرور. في ملف المحادثة افتح «…» ← «تعيين كلمة مرور التشفير» لدى الطرفين. ثم اضغط مطولًا على «إرسال» ← «تشفير»، أو فعّل «تشفير رسائلي» من القائمة نفسها.",
+  "encryption.menu.darkgramDefault": "كلمة مرور Darkgram الافتراضية",
+  "encryption.menu.darkgramFooter": "تُقرأ رسائل Darkgram (DGE1) أيضًا. عند التفعيل تُجرَّب كلمة مرور Darkgram الافتراضية 0000 في المحادثات التي لا تملك كلمة مرور.",
+  "encryption.profile.setPassword": "تعيين كلمة مرور التشفير",
+  "encryption.profile.changePassword": "تغيير كلمة مرور التشفير",
+  "encryption.profile.removePassword": "حذف كلمة مرور التشفير",
+  "encryption.profile.autoOn": "تشفير رسائلي",
+  "encryption.profile.autoOff": "إيقاف تشفير رسائلي",
+  "encryption.toast.autoOn": "صارت رسائلك في هذه المحادثة مشفّرة",
+  "encryption.toast.autoOff": "تُرسل رسائلك في هذه المحادثة كالمعتاد",
+  "encryption.prompt.title": "كلمة مرور التشفير",
+  "encryption.prompt.subtitle": "يجب أن يعيّن الطرف الآخر كلمة المرور نفسها. تبقى على هذا الجهاز فقط.",
+  "encryption.prompt.placeholder": "كلمة المرور",
+  "encryption.send.encrypt": "تشفير",
+  "encryption.message.locked": "رسالة مشفّرة: عيّن كلمة مرور المحادثة لقراءتها"
+}

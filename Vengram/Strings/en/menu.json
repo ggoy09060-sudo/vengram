@@ -179,5 +179,7 @@
   "menu.tab.security.chatProtectionInfo": "Chat passwords, secret folder, screenshots",
   "menu.tab.security.passcode": "Passcode",
   "menu.tab.security.passcodeInfo": "Additions to the built-in passcode",
-  "menu.title": "Vengram"
+  "menu.title": "Vengram",
+  "menu.tab.messages.encryption": "Encryption",
+  "menu.tab.messages.encryptionInfo": "Messages only those with the chat's password can read"
 }
